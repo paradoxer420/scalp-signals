@@ -1,0 +1,8 @@
+25 coins; days per coin median 1310
+span 2022-10-27 to 2026-12-04 cut 2024-11-14
+don long-only : ALL n=312 win 37% avg 11.52% PF 2.36 | older n=133 win 44% avg 18.45% PF 3.77 | newer n=179 win 31% avg 6.37% PF 1.65 | equal-risk equity x2.94 (older x1.56, newer x1.89) maxDD 11%
+don long+short: ALL n=641 win 37% avg 4.58% PF 1.53 | older n=263 win 37% avg 7.11% PF 1.93 | newer n=378 win 37% avg 2.82% PF 1.31 | equal-risk equity x2.54 (older x1.34, newer x1.89) maxDD 18%
+ema long-only : ALL n=559 win 20% avg 6.83% PF 2.34 | older n=234 win 23% avg 10.49% PF 3.53 | newer n=325 win 18% avg 4.19% PF 1.73 | equal-risk equity x2.83 (older x1.42, newer x2.00) maxDD 10%
+ema long+short: ALL n=1079 win 24% avg 3.62% PF 1.70 | older n=444 win 25% avg 4.96% PF 2.12 | newer n=635 win 24% avg 2.69% PF 1.47 | equal-risk equity x3.03 (older x1.33, newer x2.28) maxDD 14%
+ema2 long-only : ALL n=349 win 18% avg 5.78% PF 1.93 | older n=148 win 26% avg 13.23% PF 3.68 | newer n=201 win 12% avg 0.29% PF 1.04 | equal-risk equity x1.81 (older x1.43, newer x1.27) maxDD 12%
+ema2 long+short: ALL n=670 win 22% avg 2.38% PF 1.37 | older n=268 win 25% avg 6.15% PF 2.11 | newer n=402 win 20% avg -0.12% PF 0.98 | equal-risk equity x1.72 (older x1.32, newer x1.30) maxDD 15%

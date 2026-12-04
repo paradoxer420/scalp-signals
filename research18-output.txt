@@ -1,0 +1,4 @@
+cap none long-only: ALL n=559 win 20% avg 6.83% PF 2.34 | older n=234 win 23% avg 10.49% PF 3.53 | newer n=325 win 18% avg 4.19% PF 1.73 | sizedsum older 77% newer 34% (sum of per-trade account %, 0.5% risk each)
+cap none long+short: ALL n=1079 win 24% avg 3.62% PF 1.70 | older n=444 win 25% avg 4.96% PF 2.12 | newer n=635 win 24% avg 2.69% PF 1.47 | sizedsum older 71% newer 48% (sum of per-trade account %, 0.5% risk each)
+cap 20% long-only: ALL n=308 win 24% avg 5.26% PF 2.39 | older n=149 win 27% avg 10.12% PF 4.25 | newer n=159 win 21% avg 0.70% PF 1.16 | sizedsum older 60% newer 5% (sum of per-trade account %, 0.5% risk each)
+cap 20% long+short: ALL n=577 win 25% avg 3.21% PF 1.94 | older n=270 win 26% avg 5.17% PF 2.60 | newer n=307 win 25% avg 1.48% PF 1.42 | sizedsum older 56% newer 16% (sum of per-trade account %, 0.5% risk each)
