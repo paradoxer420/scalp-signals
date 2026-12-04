@@ -116,3 +116,7 @@ The scalp room lost slightly after fees on the unseen week (pooled PF 0.92), so 
 - Tried and rejected in the same test: Donchian 20/10 channel (works but not chosen: EMA20/50 has the larger sample), EMA50/100 (PF 1.04 / 0.98 in the newer half, no edge).
 - Caveats: today's biggest coins only (dead coins missing, which flatters longs), perpetual funding not modelled, trades across coins are correlated (max 10 open, 0.5% risk each), 18+ strategy variants were tried across all research files.
 - The page recomputes the rule live from the daily candles it already loads, shows fresh entries (opened in the last 2 days), keeps older open trends in a collapsed list, and pings on a new fresh entry when alerts are on. Settings are collapsed, and a "Today" verdict is at the top.
+
+### Swing funding costs (research19.mjs) and the forward log
+Real Binance funding history applied to the 577 swing trades (longs pay, shorts receive): average cost 0.18% per trade over an 18-day hold; profit factor 1.88 overall, 2.49 older half, 1.39 newer half (was 1.94 / 2.60 / 1.42). The funding caveat is therefore small, not zero.
+The page keeps a **forward log** in this device's localStorage (`swing_log`): every fresh swing entry seen on the page (within 2 days of the flip) is recorded once, then settled from later daily candles by the same rule. It shows closed trades' profit factor and the account effect at 0.5% risk each. Judge the strategy on this after 20+ closed trades. It only records while the page is open near the flip day, and it is per device.

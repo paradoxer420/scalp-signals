@@ -1,0 +1,4 @@
+avg funding cost per trade 0.181% avg hold days 18.4
+no funding  ALL n=577 win 25% avg 3.21% PF 1.94 | older n=270 win 26% avg 5.17% PF 2.60 | newer n=307 win 25% avg 1.48% PF 1.42
+with funding ALL n=577 win 25% avg 3.03% PF 1.88 | older n=270 win 25% avg 4.87% PF 2.49 | newer n=307 win 25% avg 1.40% PF 1.39
+longs vs shorts avg funding cost: see sign; total cost sum 105% over 577 trades
