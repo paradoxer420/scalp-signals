@@ -1,0 +1,21 @@
+BTCUSDT 73286 candles 109 weekends
+ETHUSDT 73286 candles 109 weekends
+abs weekend gap % median 1.13 p75 2.35 max 14.27
+fade gap>=0.5% fill 100%: ALL n=154 win 47% avg 0.12% PF 1.13 | older n=77 win 45% avg 0.15% PF 1.13 | newer n=77 win 48% avg 0.09% PF 1.13
+fade gap>=0.5% fill 80%: ALL n=152 win 46% avg 0.03% PF 1.04 | older n=76 win 43% avg 0.04% PF 1.04 | newer n=76 win 49% avg 0.02% PF 1.04
+fade gap>=1% fill 100%: ALL n=122 win 48% avg 0.24% PF 1.25 | older n=61 win 44% avg 0.28% PF 1.23 | newer n=61 win 51% avg 0.19% PF 1.27
+fade gap>=1% fill 80%: ALL n=122 win 46% avg 0.12% PF 1.13 | older n=61 win 41% avg 0.13% PF 1.11 | newer n=61 win 51% avg 0.11% PF 1.17
+fade gap>=2% fill 100%: ALL n=58 win 52% avg 0.56% PF 1.44 | older n=29 win 52% avg 0.79% PF 1.46 | newer n=29 win 52% avg 0.33% PF 1.39
+fade gap>=2% fill 80%: ALL n=58 win 45% avg 0.30% PF 1.25 | older n=29 win 45% avg 0.51% PF 1.33 | newer n=29 win 45% avg 0.10% PF 1.11
+ext gap>=0.5% fill 100%: ALL n=84 win 45% avg 0.08% PF 1.09 | older n=42 win 43% avg -0.04% PF 0.96 | newer n=42 win 48% avg 0.20% PF 1.27
+ext gap>=0.5% fill 80%: ALL n=84 win 48% avg 0.15% PF 1.20 | older n=42 win 45% avg 0.10% PF 1.11 | newer n=42 win 50% avg 0.21% PF 1.33
+ext gap>=1% fill 100%: ALL n=67 win 49% avg 0.23% PF 1.25 | older n=33 win 45% avg 0.09% PF 1.08 | newer n=34 win 53% avg 0.37% PF 1.50
+ext gap>=1% fill 80%: ALL n=67 win 51% avg 0.31% PF 1.40 | older n=33 win 48% avg 0.29% PF 1.32 | newer n=34 win 53% avg 0.33% PF 1.50
+ext gap>=2% fill 100%: ALL n=27 win 56% avg 0.41% PF 1.33 | older n=13 win 46% avg 0.02% PF 1.01 | newer n=14 win 64% avg 0.77% PF 1.98
+ext gap>=2% fill 80%: ALL n=27 win 52% avg 0.54% PF 1.50 | older n=13 win 46% avg 0.44% PF 1.31 | newer n=14 win 57% avg 0.63% PF 1.83
+mom gap>=0.5% fill 100%: ALL n=55 win 42% avg -0.22% PF 0.79 | older n=27 win 41% avg -0.15% PF 0.89 | newer n=28 win 43% avg -0.29% PF 0.60
+mom gap>=0.5% fill 80%: ALL n=53 win 38% avg -0.44% PF 0.57 | older n=26 win 35% avg -0.41% PF 0.69 | newer n=27 win 41% avg -0.47% PF 0.38
+mom gap>=1% fill 100%: ALL n=45 win 38% avg -0.23% PF 0.80 | older n=22 win 32% avg -0.21% PF 0.87 | newer n=23 win 43% avg -0.24% PF 0.66
+mom gap>=1% fill 80%: ALL n=45 win 33% avg -0.49% PF 0.57 | older n=22 win 27% avg -0.49% PF 0.68 | newer n=23 win 39% avg -0.50% PF 0.37
+mom gap>=2% fill 100%: ALL n=25 win 36% avg -0.10% PF 0.94 | older n=12 win 42% avg 0.28% PF 1.13 | newer n=13 win 31% avg -0.46% PF 0.54
+mom gap>=2% fill 80%: ALL n=25 win 28% avg -0.52% PF 0.66 | older n=12 win 33% avg -0.22% PF 0.89 | newer n=13 win 23% avg -0.80% PF 0.25

@@ -255,8 +255,17 @@ function roomStat(s,tf,name,R,p,qq){const key=[s,tf,name,qq,RGF(),p.fee,p.shorts
 // fpre = funding squeeze: 1-15 min before a settlement, if PREDICTED funding (average premium since the last settlement, Binance's formula) is 0.05% or more either way, trade against the crowded side until the settlement.
 // bas = basis fade: perp premium over the index at 0.15% or more (either way) and turning back on the last two closed 5m candles: trade toward convergence (perp only, no spot leg), hold up to 60 minutes.
 // Not built: CEX-vs-DEX oracle lag and iceberg/spoof traps (need millisecond feeds and order-book depth history).
-const ELAB={fpre:'funding squeeze',bas:'basis fade'};let evRows=[],evTs=0;
+const ELAB={fpre:'funding squeeze',bas:'basis fade',cme:'CME gap fade'};let evRows=[],evTs=0;
 const lastAtr=C=>{const a=atr(C);return a[a.length-1]};
+// CME gap fade (research15.mjs): Binance BTC/ETH weekend move vs the Friday 16:00 CT close, 30-90 min after the Sunday 17:00 CT reopen; trade back toward the Friday close if the gap is 1%+. Stop max(1%, half the distance), time stop 24h.
+const ctp=ts=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date(ts)).map(x=>[x.type,x.value]));
+async function cmeRows(J){const c=ctp(Date.now()),mins=(+c.hour%24-17)*60+ +c.minute;if(c.weekday!=='Sun'||mins<30||mins>90)return[];const out=[];
+ for(const s of['BTCUSDT','ETHUSDT']){if(!SYMS.includes(s))continue;const K=(await J(`klines?symbol=${s}&interval=15m&limit=300`)).map(k=>[k[0],+k[1],+k[4]]);let oi=-1,fi=-1;
+  for(let i=K.length-1;i>0;i--){const a=ctp(K[i][0]);if(oi<0&&a.weekday==='Sun'&&+a.hour%24===17&&+a.minute===0)oi=i;if(oi>=0&&a.weekday==='Fri'&&+a.hour%24===15&&+a.minute===45){fi=i;break}}
+  if(oi<0||fi<0)continue;const fri=K[fi][2],open=K[oi][1],gap=open/fri-1,px=K[K.length-1][2];if(Math.abs(gap)<0.01)continue;
+  const g=px<fri?1:-1,dist=Math.abs(fri-px);if(dist/px<0.003)continue;const sl=px-g*Math.max(0.01*px,dist/2),slp=Math.abs(px-sl)/px*100;
+  out.push({s,tf:'15m',g,age:0,px,pl:{ok:true,entry:px,sl,tp:fri},pf:0,net:0,wr:0,n:0,slp,t:K[oi][0]/1000,name:'cme',until:K[oi][0]/1000+86400,ev:`weekend gap ${(gap*100).toFixed(2)}% vs the Friday CME close ${fmt(fri)}; target = gap fill`,tested:{isPf:1.23,oosPf:1.27},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})}
+ return out}
 async function scanEvents(){if(Date.now()-evTs<60000)return;evTs=Date.now();
  const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{},J=u=>fetch('https://fapi.binance.com/fapi/v1/'+u,sg).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()}),p={...P(),auto:true};
  try{const all=(await J('premiumIndex')).filter(x=>SYMS.includes(x.symbol)),now=Date.now(),rows=[];
@@ -269,7 +278,7 @@ async function scanEvents(){if(Date.now()-evTs<60000)return;evTs=Date.now();
    const p1=+pk[pk.length-2][4],p0=+pk[pk.length-3][4],g=p1>=0.0015&&p1<p0?-1:p1<=-0.0015&&p1>p0?1:0;if(!g)continue;
    const C=k5.slice(0,-1).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]})),px=+x.markPrice,pl=plan(px,lastAtr(C),g,p,undefined),slp=Math.abs(px-pl.sl)/px*100;
    rows.push({s,tf:'15m',g,age:0,px,pl,pf:0,net:0,wr:0,n:0,slp,t:pk[pk.length-2][0]/1000,name:'bas',until:now/1000+3600,ev:`perp premium ${(p1*100).toFixed(2)}% over the index and turning back (perp only, no spot leg)`,tested:{isPf:0.87,oosPf:0.88},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})}
-  evRows=rows}catch(e){evRows=[]}
+  evRows=[...rows,...await cmeRows(J)]}catch(e){evRows=[]}
  renderEnter()}
 // warm the room's cache in small slices so a slow phone never freezes for seconds, then draw the room (cache hits are instant)
 let warming=false;
