@@ -26,8 +26,10 @@ th:first-child,td:first-child{text-align:left}tr.sc{cursor:pointer}tr.sc:hover{b
 <header><b>SCALP SIGNALS</b>
 <label>Coin <select id="sym"></select></label>
 <label title="Auto: Trend-flip on 5m, Pullback on 15m and 1h (the better one on the older data in the 50-coin test)">Strategy <select id="strat"><option value="auto" selected>Auto (best per timeframe)<option value="pb">Pullback<option value="flip">Trend-flip</select></label>
-<label title="Which strategies feed the signal room: all seven, only those that made money on the newer data in the 50-coin test (per timeframe; picked with hindsight, none made money on both halves), or just the one picked in Strategy">Room <select id="room"><option value="all" selected>All strategies<option value="held">Newer-data winners<option value="auto">Strategy above</select></label>
+<label title="Which strategies feed the signal room: all of them, only those that made money on the newer data in the 50-coin test (per timeframe; picked with hindsight, none made money on both halves), or just the one picked in Strategy">Room <select id="room"><option value="all" selected>All strategies<option value="held">Newer-data winners<option value="auto">Strategy above</select></label>
 <label title="How many of the biggest futures coins to scan. Fewer = lighter on your phone and on Binance.">Coins <select id="topn"><option>20<option>30<option selected>50</select></label>
+<label title="Hide signals whose stop is tighter than this % of price. Fees are about 0.1% round trip, so a 0.5% stop gives away a fifth of your risk to fees. Trades with stops under 0.7% lost the most in every test split. 0 = off.">Min stop % <input id="minstop" type="number" min="0" step="0.1" value="1" style="width:56px"></label>
+<label title="Add the 5m timeframe to the signal room. Off by default: 5m lost more to fees in the tests (unseen week profit factor 0.85 vs 1.01 on 15m)."><input id="inc5" type="checkbox"> include 5m</label>
 <label title="Only show coins whose backtest with the current strategy won at least this % of 10+ trades. 0 = off (then coins are filtered by profit factor 1.3+ instead)">Min win % <input id="minwin" type="number" min="0" max="100" value="0" style="width:58px"></label>
 <label title="Extra futures coins to always include, e.g. AAVE,SUI (crypto USDT perpetuals only)">Watchlist <input id="watch" placeholder="AAVE,SUI" style="width:96px"></label>
 <label>Timeframe <select id="tf"><option>1m<option selected>5m<option>15m<option>1h<option>4h</select></label>
@@ -44,7 +46,7 @@ th:first-child,td:first-child{text-align:left}tr.sc{cursor:pointer}tr.sc:hover{b
 <div class="card"><h3>Backtest (last ~500 candles, fees included, closed candles only)</h3><div id="bt"></div></div>
 </div><div>
 <div class="card" id="mkt"></div>
-<div class="card" style="border-color:var(--g)"><h3>Signal room (5m, 15m, 1h)</h3><div id="enter" class="mut">Loading…</div></div>
+<div class="card" style="border-color:var(--g)"><h3>Signal room (15m and 1h; 5m optional)</h3><div id="enter" class="mut">Loading…</div></div>
 <div class="card"><h3>Paper trading log (live test of every signal above)</h3><div id="paper" class="mut"></div><button id="clearpaper" style="margin-top:6px">Clear log</button> <button id="copypaper" style="margin-top:6px" title="Copies the whole log as text so you can paste it to me or save it">Copy log</button></div>
 <div class="card"><h3>Now</h3><div id="now"></div></div>
 <div class="card"><h3>Best coins for this strategy (backtest net %, click a bar)</h3><div id="rank" style="max-height:340px;overflow:auto"></div><div class="mut">Green = strategy made money on that coin recently (after fees). Grey = under 5 trades. ▶ = signal firing now. Past results; not a promise.</div></div>
@@ -103,22 +105,16 @@ function analyze(C,qtf,fm){const c=C.map(k=>k.c),e9=ema(c,9),e21=ema(c,21),rs=rs
   const d=lo?1:so?-1:0;sig[i]=d&&qok(i,d)?d:0});
  return{c,e9,e21,e50,rs,vw,at,L,S,sig,ax,st,ext,mode:pb?'pb':'flip',ok:(i,d)=>pb?sig[i]===d||sig[i-1]===d:(d>0?L:S)[i].every(Boolean)}}
 // ---------- extra strategies for the signal room (fixed definitions, no tuning; tested in research8.mjs) ----------
-// brk: first close beyond the previous 20-candle high/low with ADX>20 | st: Supertrend(10,3) flips, price on the right side of EMA50
 // sqz: Bollinger(20,2) width was in its lowest 20% of the last 100 candles within the last 5, then a close outside the band, on the right side of EMA21
-// macd: MACD(12,26,9) histogram crosses zero in the direction of the EMA50 trend | nr7: close beyond the high/low of the narrowest-range candle of the last 7.
-// All exit like trend-flip: stop 1.5 ATR, target RR x stop. Removed after the 48-hour check (profit factor below 1 there): vwp (VWAP reclaim 0.99), ovx (panic fade 0.71). Not added: rsi2 0.94, funding fade 0.96 (research11.mjs).
+// nr7: close beyond the high/low of the narrowest-range candle of the last 7. Both exit like trend-flip: stop 1.5 ATR, target RR x stop.
+// Removed after the unseen-week review (research12.mjs): breakout (week 0.85), supertrend (0.84), MACD flip (0.82); all three were also poor on older data. Earlier: vwp, ovx (48-hour check).
 function extraSignals(name,C,A){const N=C.length,c=C.map(k=>k.c),sig=Array(N).fill(0),{at,ax,e21,e50,vw,st,rs}=A;
- if(name==='brk'){for(let i=25;i<N;i++){if(!(at[i]>0)||!(ax[i]>20))continue;let hi=-Infinity,lo=Infinity,hi1=-Infinity,lo1=Infinity;
-   for(let j=i-20;j<i;j++){hi=Math.max(hi,C[j].h);lo=Math.min(lo,C[j].l)}for(let j=i-21;j<i-1;j++){hi1=Math.max(hi1,C[j].h);lo1=Math.min(lo1,C[j].l)}
-   if(c[i]>hi&&!(c[i-1]>hi1))sig[i]=1;else if(c[i]<lo&&!(c[i-1]<lo1))sig[i]=-1}}
- else if(name==='st'){for(let i=60;i<N;i++){if(!(at[i]>0))continue;if(st[i]===1&&st[i-1]===-1&&c[i]>e50[i])sig[i]=1;else if(st[i]===-1&&st[i-1]===1&&c[i]<e50[i])sig[i]=-1}}
- else if(name==='macd'){const e12=ema(c,12),e26=ema(c,26),ln=e12.map((x,i)=>x-e26[i]),sg=ema(ln,9),h=ln.map((x,i)=>x-sg[i]);for(let i=60;i<N;i++){if(!(at[i]>0))continue;if(h[i]>0&&h[i-1]<=0&&c[i]>e50[i])sig[i]=1;else if(h[i]<0&&h[i-1]>=0&&c[i]<e50[i])sig[i]=-1}}
- else if(name==='nr7'){for(let i=30;i<N;i++){if(!(at[i]>0))continue;const r=C[i-1].h-C[i-1].l;let nr=true;for(let j=i-7;j<i-1;j++)if(C[j].h-C[j].l<r)nr=false;if(!nr)continue;if(c[i]>C[i-1].h)sig[i]=1;else if(c[i]<C[i-1].l)sig[i]=-1}}
+ if(name==='nr7'){for(let i=30;i<N;i++){if(!(at[i]>0))continue;const r=C[i-1].h-C[i-1].l;let nr=true;for(let j=i-7;j<i-1;j++)if(C[j].h-C[j].l<r)nr=false;if(!nr)continue;if(c[i]>C[i-1].h)sig[i]=1;else if(c[i]<C[i-1].l)sig[i]=-1}}
  else if(name==='sqz'){const sma=[],sd=[],bw=[];for(let i=0;i<N;i++){if(i<19){sma[i]=sd[i]=bw[i]=NaN;continue}let m=0;for(let j=i-19;j<=i;j++)m+=c[j];m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(c[j]-m)**2;sma[i]=m;sd[i]=Math.sqrt(v/20);bw[i]=4*sd[i]/m}
   for(let i=120;i<N;i++){if(!(at[i]>0))continue;const w=bw.slice(i-100,i).sort((a,b)=>a-b),q=w[20];let sq=false;for(let j=i-5;j<i;j++)if(bw[j]<=q)sq=true;if(!sq)continue;
    if(c[i]>sma[i]+2*sd[i]&&!(c[i-1]>sma[i-1]+2*sd[i-1])&&c[i]>e21[i])sig[i]=1;else if(c[i]<sma[i]-2*sd[i]&&!(c[i-1]<sma[i-1]-2*sd[i-1])&&c[i]<e21[i])sig[i]=-1}}
  return{...A,sig,ext:[],mode:name,ok:(i,d)=>sig[i]===d||sig[i-1]===d}}
-const SNAME={flip:'trend-flip',pb:'pullback',brk:'breakout',st:'supertrend',sqz:'squeeze',macd:'MACD flip',nr7:'NR7 breakout'};
+const SNAME={flip:'trend-flip',pb:'pullback',sqz:'squeeze',nr7:'NR7 breakout'};
 // one analysis per strategy name: flip with the quality filter, pullback, or one of the extras on top of the plain analysis
 const analyzeS=(name,C,tf,qq)=>name==='flip'?analyze(C,qq?tf:0,'flip'):name==='pb'?analyze(C,0,'pb'):extraSignals(name,C,analyze(C,0,'flip'));
 const QF=()=>$('q').checked?$('tf').value:0;
@@ -239,12 +235,13 @@ function render(){const sym=$('sym').value||SYMS[0],tf=$('tf').value,p=P(),raw=c
  $('rank').innerHTML=none+rk2.map(x=>`<div onclick="$('sym').value='${x.s}';render()" style="cursor:pointer;display:flex;align-items:center;gap:6px;margin:2px 0${x.s===sym?';outline:1px solid var(--y)':''}"><span style="width:52px">${x.now?'▶ ':''}${x.s.replace('USDT','')}</span><div style="flex:1;height:10px;background:#ffffff0a"><div style="width:${Math.abs(x.net)/mx*100}%;height:100%;background:${x.n<5?'#667':x.net>=0?'var(--g)':'var(--r)'};margin-left:${x.net>=0?0:'auto'}"></div></div><span style="width:70px;text-align:right" class="mut">${x.net.toFixed(1)}% (${x.n})</span></div>`).join('');warmRoom()}
 // "Can enter now": fresh (<=1 candle) signals on 5m/15m/1h, all 3 checks still true, fee gate ok,
 // and the coin's own backtest strong (>=10 trades, net>0, profit factor>=1.3) with a stop <=4%
-const TFS=['5m','15m','1h'];let ats=0,enterSeen=null;
-async function loadOthers(){const tf=$('tf').value;await Promise.all(SYMS.flatMap(s=>TFS.filter(t=>t!==tf).map(async t=>{try{cache[s+t]=await load(s,t)}catch{}})))}
+// the room uses 15m and 1h by default: 5m trades lost clearly more to fees in the tests (unseen week: pooled profit factor 0.85 on 5m vs 1.01 on 15m)
+const roomTFS=()=>$('inc5').checked?['5m','15m','1h']:['15m','1h'];let ats=0,enterSeen=null;
+async function loadOthers(){const tf=$('tf').value;await Promise.all(SYMS.flatMap(s=>roomTFS().filter(t=>t!==tf).map(async t=>{try{cache[s+t]=await load(s,t)}catch{}})))}
 // SIGNAL ROOM: fresh (<=1 candle) signals from several strategies on 5m/15m/1h, fee gate ok, stop <=4%, and the coin's own backtest
 // with that strategy strong (10+ trades; win rate >= "Min win %" if set, else net>0 and profit factor>=1.3). Each row shows how the
 // strategy did on newer data in the 50-coin test (TESTED, from research8.mjs). Results are cached per candle so the room stays light.
-const TESTED={"5m":{"flip":{"isPf":0.9,"oosPf":1.21,"h48":1.01},"pb":{"isPf":0.86,"oosPf":0.95,"h48":0.96},"brk":{"isPf":0.76,"oosPf":0.88,"h48":1.16},"st":{"isPf":0.75,"oosPf":0.92,"h48":1.22},"sqz":{"isPf":0.77,"oosPf":0.93,"h48":0.94},"macd":{"isPf":0.75,"oosPf":0.95,"h48":1.19},"nr7":{"isPf":0.79,"oosPf":0.9,"h48":1.14}},"15m":{"flip":{"isPf":0.89,"oosPf":0.98,"h48":1.27},"pb":{"isPf":0.92,"oosPf":0.91,"h48":1.52},"brk":{"isPf":0.88,"oosPf":0.95,"h48":1.23},"st":{"isPf":0.96,"oosPf":0.86,"h48":1.36},"sqz":{"isPf":0.84,"oosPf":0.89,"h48":1.24},"macd":{"isPf":0.74,"oosPf":0.94,"h48":1.07},"nr7":{"isPf":0.88,"oosPf":0.84,"h48":1.23}},"1h":{"flip":{"isPf":0.91,"oosPf":1.09,"h48":1.21},"pb":{"isPf":0.96,"oosPf":0.89,"h48":2.17},"brk":{"isPf":0.92,"oosPf":0.92,"h48":1.01},"st":{"isPf":0.76,"oosPf":0.94,"h48":1.38},"sqz":{"isPf":0.81,"oosPf":1.05,"h48":1.02},"macd":{"isPf":0.78,"oosPf":0.91,"h48":1.08},"nr7":{"isPf":0.86,"oosPf":0.93,"h48":0.95}}}; // profit factor over 50 coins: older 60% / newer 40% of the data (research8, research11) and the last 48 hours (h48, research11)
+const TESTED={"5m":{"flip":{"isPf":0.9,"oosPf":1.21,"fwd":1},"pb":{"isPf":0.86,"oosPf":0.95,"fwd":0.78},"sqz":{"isPf":0.77,"oosPf":0.93,"fwd":0.82},"nr7":{"isPf":0.79,"oosPf":0.9,"fwd":0.92}},"15m":{"flip":{"isPf":0.89,"oosPf":0.98,"fwd":1.05},"pb":{"isPf":0.92,"oosPf":0.91,"fwd":1.13},"sqz":{"isPf":0.84,"oosPf":0.89,"fwd":1.07},"nr7":{"isPf":0.88,"oosPf":0.84,"fwd":1.09}},"1h":{"flip":{"isPf":0.91,"oosPf":1.09,"fwd":1.09},"pb":{"isPf":0.96,"oosPf":0.89,"fwd":1.17},"sqz":{"isPf":0.81,"oosPf":1.05,"fwd":1.33},"nr7":{"isPf":0.86,"oosPf":0.93,"fwd":1.04}}}; // profit factor over 50 coins: older 60% / newer 40% of the data (research8) and the unseen week 27 Nov to 4 Dec (fwd, research12)
 const STRATS=tf=>{const v=$('room').value;return v==='auto'?[SM(PERIOD[tf])]:v==='held'?Object.keys(SNAME).filter(n=>((TESTED[tf]||{})[n]||{}).oosPf>=1):Object.keys(SNAME)};
 const memo=new Map();
 function roomStat(s,tf,name,R,p,qq){const key=[s,tf,name,qq,RGF(),p.fee,p.shorts,R.length,R[R.length-2].t].join('|');let m=memo.get(key);if(m)return m;
@@ -255,31 +252,33 @@ function roomStat(s,tf,name,R,p,qq){const key=[s,tf,name,qq,RGF(),p.fee,p.shorts
 // warm the room's cache in small slices so a slow phone never freezes for seconds, then draw the room (cache hits are instant)
 let warming=false;
 async function warmRoom(){if(warming)return;warming=true;try{const p={...P(),auto:true},qq=$('q').checked;let k=0;
- for(const tf of TFS){const names=STRATS(tf);for(const s of SYMS){const R=cache[s+tf];if(!R||R.length<250)continue;for(const name of names){roomStat(s,tf,name,R,p,qq);if(++k%10===0)await new Promise(r=>setTimeout(r,0))}}}}
+ for(const tf of roomTFS()){const names=STRATS(tf);for(const s of SYMS){const R=cache[s+tf];if(!R||R.length<250)continue;for(const name of names){roomStat(s,tf,name,R,p,qq);if(++k%10===0)await new Promise(r=>setTimeout(r,0))}}}}
  catch(e){$('st').textContent='room error: '+e.message}finally{warming=false}renderEnter()}
-function renderEnter(){const p={...P(),auto:true},qq=$('q').checked,mw=+$('minwin').value||0,raw=[],near=[];let weak=0,have=0;
- TFS.forEach(tf=>{const names=STRATS(tf);SYMS.forEach(s=>{const R=cache[s+tf];if(!R||R.length<250)return;have++;names.forEach(name=>{const m=roomStat(s,tf,name,R,p,qq);if(!m.g)return;
+function renderEnter(){const p={...P(),auto:true},qq=$('q').checked,mw=+$('minwin').value||0,minstop=+$('minstop').value||0,raw=[],near=[];let weak=0,have=0,tight=0;
+ roomTFS().forEach(tf=>{const names=STRATS(tf);SYMS.forEach(s=>{const R=cache[s+tf];if(!R||R.length<250)return;have++;names.forEach(name=>{const m=roomStat(s,tf,name,R,p,qq);if(!m.g)return;
   const g=m.g,px=R[R.length-1].c,pl=plan(px,m.a,g,p,m.ext);if(!pl.ok)return;const slp=Math.abs(px-pl.sl)/px*100;
+  // fee drag: the round-trip fee is (2 x fee) / stop of your risk, so tight stops are hidden (stops under 0.7% lost the most in all three test splits)
+  if(slp<minstop){tight++;return}
   // with a min win rate set, that rule replaces the profit-factor rule; either way needs 10+ past trades and a stop of 4% or less
   if(m.n<10||slp>4||(mw?m.wr<mw:(m.pf<1.3||m.net<=0))){weak++;if(m.n>=10&&slp<=4)near.push({s,tf,g,wr:m.wr,n:m.n});return}
   raw.push({s,tf,g,age:m.age,px,pl,pf:m.pf,net:m.net,wr:m.wr,n:m.n,slp,t:m.t,name,tested:(TESTED[tf]||{})[name]||{},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})})})});
- // when several strategies signal the same coin, timeframe and direction, show ONE row (best past profit factor) tagged "N agree".
- // In the 50-coin test agreement did not reliably help (15m: profit factor 0.91 any, 0.93 for 2+, 0.95 for 3+ on newer data; no gain on 5m or 1h), so it is forward-tested in the paper log.
+ // when several strategies signal the same coin, timeframe and direction, show ONE row (best past profit factor) and list the others.
+ // Agreement is NOT treated as a quality sign: in the unseen week trades where 2+ others agreed did worse (profit factor 0.86 vs 0.95 alone). The paper log still records "2+ agree" separately.
  const grp=new Map();raw.forEach(r=>{const k=r.s+'|'+r.tf+'|'+r.g,e=grp.get(k);if(!e)grp.set(k,{...r,agree:[r.name]});else{const a=[...e.agree,r.name];if(r.pf>e.pf)Object.assign(e,r);e.agree=a}});
- const rows=[...grp.values()].sort((a,b)=>b.al-a.al||b.agree.length-a.agree.length||b.pf-a.pf);
+ const rows=[...grp.values()].sort((a,b)=>b.al-a.al||b.pf-a.pf);
  const seen=new Set(rows.map(r=>r.s+r.tf+r.name+r.t));if(enterSeen&&window.armed)rows.forEach(r=>{if(!enterSeen.has(r.s+r.tf+r.name+r.t))ping(r.s,r.g,r.tf)});enterSeen=seen;
  trackPaper(raw,rows);renderPaper();
  const risk=$('acc').value*$('risk').value/100;
  $('enter').innerHTML=(have?'':'Loading timeframes…')+rows.slice(0,12).map(r=>`<div onclick="$('sym').value='${r.s}';$('tf').value='${r.tf}';refresh()" style="cursor:pointer;padding:6px 0;border-bottom:1px solid var(--b)">
-  <div><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> ${r.tf} <span class="mut">·</span> <b>${r.agree.length>1?r.agree.length+' agree: '+r.agree.map(n=>SNAME[n]).join(' + '):SNAME[r.name]}</b> <span class="mut">· ${r.age?'1 candle old':'fresh'} · win ${r.wr.toFixed(0)}% · PF ${r.pf.toFixed(2)} (${r.net.toFixed(1)}%, ${r.n} trades)</span> <span style="color:${r.tested.isPf>=1&&r.tested.oosPf>=1?'var(--g)':r.tested.oosPf>=1?'var(--y)':'var(--r)'}" title="Profit factor of this strategy over 50 coins on the older 60% / newer 40% of the data. Above 1 = made money. Green = both, yellow = newer only, red = neither.">tested ${r.tested.isPf==null?'?':r.tested.isPf.toFixed(2)} / ${r.tested.oosPf==null?'?':r.tested.oosPf.toFixed(2)} · 48h ${r.tested.h48==null?'?':r.tested.h48.toFixed(2)}</span> ${r.al?'<b class="ok">✔✔ swing-aligned</b>':'<span class="mut">swing not aligned: smaller size</span>'}</div>
+  <div><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> ${r.tf} <span class="mut">·</span> <b>${SNAME[r.name]}</b>${r.agree.length>1?' <span class="mut">(also: '+r.agree.filter(n=>n!==r.name).map(n=>SNAME[n]).join(', ')+')</span>':''} <span class="mut">· ${r.age?'1 candle old':'fresh'} · win ${r.wr.toFixed(0)}% · PF ${r.pf.toFixed(2)} (${r.net.toFixed(1)}%, ${r.n} trades)</span> <span style="color:${r.tested.isPf>=1&&r.tested.oosPf>=1&&r.tested.fwd>=1?'var(--g)':(r.tested.oosPf>=1||r.tested.fwd>=1)?'var(--y)':'var(--r)'}" title="Profit factor of this strategy over 50 coins: older 60% / newer 40% of the data / the unseen week of 27 Nov to 4 Dec. Above 1 = made money after fees. Green = all three, yellow = some, red = none.">tested ${r.tested.isPf==null?'?':r.tested.isPf.toFixed(2)} / ${r.tested.oosPf==null?'?':r.tested.oosPf.toFixed(2)} / week ${r.tested.fwd==null?'?':r.tested.fwd.toFixed(2)}</span> ${r.al?'<b class="ok">✔✔ swing-aligned</b>':'<span class="mut">swing not aligned: smaller size</span>'}</div>
   <div class="mut">in ${fmt(r.px)} · <span class="no">SL ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">TP ${fmt(r.pl.tp)}</span> · size ≈ $${(risk/(r.slp/100)).toFixed(0)}</div></div>`).join('')
   +(rows.length?'':have?`<div>Nothing meets all the rules right now${mw?` (win rate ${mw}%+ over 10+ past trades)`:''}. Waiting is a valid position.</div>`+(mw&&near.length?`<div class="mut">Closest fresh signals by past win rate: ${near.sort((a,b)=>b.wr-a.wr).slice(0,3).map(r=>`${r.s.replace('USDT','')} ${r.tf} ${r.wr.toFixed(0)}% (${r.n} trades)`).join(', ')}.</div>`:''):'')
-  +`<div class="mut" style="margin-top:4px">${weak} weaker signals hidden (history too thin/negative, or stop over 4%). Tap a row to open its chart.</div><div class="mut" style="margin-top:4px"><b>Caveat:</b> "tested" shows each strategy's profit factor over 50 coins on older / newer data (above 1 made money, below 1 lost after fees). None of the seven made money on both the older and the newer data, so none is proven. "48h" is the last two days only: most trend strategies made money then, which says more about the market's mood than about skill. Requiring a trending market did not help. ${mw?`Win-rate filter: in the 50-coin test no coin reached 90% (best 52-59%, typical 35-40%) and a coin's past win rate did not predict its future win rate (correlation 0.04, -0.11, 0.27).`:''} Each coin's own history is only ~15-30 trades, mostly noise. Paper-trade first, small size, stop on the exchange, always.</div>`}
+  +`<div class="mut" style="margin-top:4px">${weak} weaker signals hidden (history too thin/negative, or stop over 4%)${tight?`, ${tight} more because the stop is under ${minstop}% (fees would eat over ${Math.round(2*p.fee*100/minstop*100)}% of your risk)`:''}. Tap a row to open its chart.</div>${rows.length>3?`<div class="mut" style="margin-top:4px"><b>${rows.length} signals:</b> coins move together, so many signals in one direction are mostly one bet. Take at most about 3 at once.</div>`:''}<div class="mut" style="margin-top:4px"><b>Caveat:</b> "tested" = each strategy's profit factor over 50 coins on older data / newer data / the unseen week of 27 Nov to 4 Dec (above 1 made money after fees). All four hover around break-even or below, so none is proven; the 2-day winners of last week were the worst this week. What helped most was avoiding tight stops and 5m, not any signal. Using limit orders (maker fee 0.02%) would have saved about 0.04% per trade. Trades where several strategies agreed did not do better. ${mw?`Win-rate filter: in the 50-coin test no coin reached 90% (best 52-59%, typical 35-40%) and a coin's past win rate did not predict its future win rate (correlation 0.04, -0.11, 0.27).`:''} Each coin's own history is only ~15-30 trades, mostly noise. Paper-trade first, small size, stop on the exchange, always.</div>`}
 // PAPER TRACKER: every signal the room shows is logged on this device with its entry/stop/target and settled by later candles
 // (stop first if both hit in one candle, or closed after 30/40 candles). It builds a real forward test of each strategy.
 let paper=[];try{paper=JSON.parse(localStorage.getItem('scalp_paper')||'[]')}catch{}
 const savePaper=()=>{try{localStorage.setItem('scalp_paper',JSON.stringify(paper.slice(-400)))}catch{}};
-const PLAB={...SNAME,agree:'2+ agree',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)'};
+const PLAB={...SNAME,agree:'2+ agree',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
 // every strategy's own signal is logged (so none is picked by its backtest), plus one "2+ agree" entry when several agree
 function trackPaper(raw,merged){const now=Date.now()/1000,fee=P().fee,add=(r,name)=>{const id=[r.s,r.tf,name,r.t].join('|');if(!paper.some(x=>x.id===id))paper.push({id,s:r.s,tf:r.tf,name,d:r.g,at:now,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,st:'open'})};
  raw.forEach(r=>add(r,r.name));merged.forEach(r=>{if(r.agree.length>=2)add(r,'agree')});
@@ -302,13 +301,13 @@ $('alert').onclick=async()=>{actx=new AudioContext();window.armed=true;try{Notif
 document.addEventListener('visibilitychange',async()=>{if(window.armed&&document.visibilityState==='visible')try{window.wl=await navigator.wakeLock.request('screen')}catch{}});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // settings are remembered on this device (phone or PC)
-const SAVE=['strat','tf','fee','rr','acc','risk','topn','watch','minwin','room','short','q','rg'];
+const SAVE=['strat','tf','fee','rr','acc','risk','topn','watch','minwin','minstop','inc5','room','short','q','rg'];
 $('copypaper').onclick=async()=>{const t=JSON.stringify(paper);try{await navigator.clipboard.writeText(t);$('copypaper').textContent='Copied ('+paper.length+')'}catch{prompt('Copy this text:',t)}setTimeout(()=>$('copypaper').textContent='Copy log',2500)};
 $('clearpaper').onclick=()=>{if(confirm('Delete the whole paper trading log on this device?')){paper=[];savePaper();renderPaper()}};
 try{const s=JSON.parse(localStorage.getItem('scalp')||'{}');SAVE.forEach(id=>{if(id in s){const e=$(id);e.type==='checkbox'?e.checked=s[id]:e.value=s[id]}})}catch{}
 const save=()=>{try{const s={};SAVE.forEach(id=>{const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('scalp',JSON.stringify(s))}catch{}};
-['sym','tf','fee','rr','acc','risk','short','q','strat','rg','topn','watch','minwin','room'].forEach(id=>$(id).onchange=()=>{if(id==='strat'&&$('strat').value!=='auto')$('rr').value=$('strat').value==='pb'?2:1.5;save();
- if(id==='topn'||id==='watch'){const keep=$('sym').value;top50().then(()=>{if(SYMS.includes(keep))$('sym').value=keep;ats=0;hts=0;enterSeen=null;busy=0;refresh()})}else id==='tf'?(busy=0,refresh()):render()});
+['sym','tf','fee','rr','acc','risk','short','q','strat','rg','topn','watch','minwin','room','minstop','inc5'].forEach(id=>$(id).onchange=()=>{if(id==='strat'&&$('strat').value!=='auto')$('rr').value=$('strat').value==='pb'?2:1.5;save();
+ if(id==='topn'||id==='watch'){const keep=$('sym').value;top50().then(()=>{if(SYMS.includes(keep))$('sym').value=keep;ats=0;hts=0;enterSeen=null;busy=0;refresh()})}else id==='tf'||id==='inc5'?(busy=0,ats=0,refresh()):render()});
 addEventListener('error',e=>{$('st').textContent='error: '+(e.message||'unknown')});addEventListener('unhandledrejection',e=>{$('st').textContent='error: '+((e.reason&&e.reason.message)||e.reason)});
 top50().then(()=>{refresh();setInterval(refresh,30000)}); // signals use closed candles, so 30 s polling is plenty and halves the load on Binance and your phone
 </script></body></html>
