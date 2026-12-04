@@ -184,7 +184,7 @@ async function refresh(){if(busy&&Date.now()-busy<40000)return;busy=Date.now();c
  if(Date.now()-hts>300000){hts=Date.now();loadHTF().then(render)}if(Date.now()-ats>120000){ats=Date.now();loadOthers().then(render)}
  const res=await Promise.allSettled(SYMS.map(async s=>{cache[s+tf]=await load(s,tf)})),bad=res.filter(r=>r.status==='rejected');
  $('st').textContent=bad.length&&bad.length===res.length?`data error (${(bad[0].reason&&bad[0].reason.message)||'no connection'}): Binance unreachable or rate-limited, retrying`:'updated '+new Date().toLocaleTimeString()+(bad.length?` (${bad.length} coins failed)`:'');
- busy=0;try{render()}catch(e){$('st').textContent='display error: '+e.message}}
+ busy=0;try{render()}catch(e){$('st').textContent='display error: '+e.message}scanEvents().then(()=>{try{render()}catch{}})}
 
 // ---------- chart ----------
 const chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#161b22'},textColor:'#d7dde5'},grid:{vertLines:{color:'#222a35'},horzLines:{color:'#222a35'}},timeScale:{timeVisible:true},autoSize:true});
@@ -251,6 +251,26 @@ function roomStat(s,tf,name,R,p,qq){const key=[s,tf,name,qq,RGF(),p.fee,p.shorts
  m={g:0};if(g&&(g>0||p.shorts)&&A.ok(n,g)){const T=backtest(C,A,{...p,auto:true}),w=T.filter(x=>x.pnl>0),gp=w.reduce((a,x)=>a+x.pnl,0),gl=-T.filter(x=>x.pnl<=0).reduce((a,x)=>a+x.pnl,0);
   m={g,age,a:A.at[n],ext:A.ext[n-age],t:C[n].t,n:T.length,wr:T.length?w.length/T.length*100:0,pf:gl?gp/gl:99,net:T.reduce((a,x)=>a+x.pnl,0)}}
  memo.set(key,m);if(memo.size>2500)memo.delete(memo.keys().next().value);return m}
+// EVENT STRATEGIES from the pasted ideas (research14.mjs). Both LOST in the tests (profit factor 0.8-0.9 older and newer), so they are tagged red and forward-tested in the paper log.
+// fpre = funding squeeze: 1-15 min before a settlement, if PREDICTED funding (average premium since the last settlement, Binance's formula) is 0.05% or more either way, trade against the crowded side until the settlement.
+// bas = basis fade: perp premium over the index at 0.15% or more (either way) and turning back on the last two closed 5m candles: trade toward convergence (perp only, no spot leg), hold up to 60 minutes.
+// Not built: CEX-vs-DEX oracle lag and iceberg/spoof traps (need millisecond feeds and order-book depth history).
+const ELAB={fpre:'funding squeeze',bas:'basis fade'};let evRows=[],evTs=0;
+const lastAtr=C=>{const a=atr(C);return a[a.length-1]};
+async function scanEvents(){if(Date.now()-evTs<60000)return;evTs=Date.now();
+ const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{},J=u=>fetch('https://fapi.binance.com/fapi/v1/'+u,sg).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()}),p={...P(),auto:true};
+ try{const all=(await J('premiumIndex')).filter(x=>SYMS.includes(x.symbol)),now=Date.now(),rows=[];
+  const pre=all.filter(x=>{const m=(x.nextFundingTime-now)/60000;return m>1&&m<=15&&Math.abs(x.markPrice/x.indexPrice-1)>=0.0002}).slice(0,8),bas=all.filter(x=>Math.abs(x.markPrice/x.indexPrice-1)>=0.0015).slice(0,8);
+  for(const x of pre){const s=x.symbol,R15=cache[s+'15m'];if(!R15)continue;const pk=await J(`premiumIndexKlines?symbol=${s}&interval=5m&limit=110`),T=x.nextFundingTime/1000,v=pk.filter(k=>k[0]/1000>=T-8*3600&&k[0]/1000<T-900).map(k=>+k[4]);if(v.length<10)continue;
+   const Pm=v.reduce((a,b)=>a+b,0)/v.length,pF=Pm+Math.max(-0.0005,Math.min(0.0005,0.0001-Pm));if(Math.abs(pF)<0.0005)continue;
+   const g=pF<0?1:-1,px=+x.markPrice,pl=plan(px,lastAtr(R15.slice(0,-1)),g,p,undefined),slp=Math.abs(px-pl.sl)/px*100;
+   rows.push({s,tf:'15m',g,age:0,px,pl,pf:0,net:0,wr:0,n:0,slp,t:T,name:'fpre',until:T,ev:`predicted funding ${(pF*100).toFixed(3)}% (${pF<0?'shorts pay':'longs pay'}), settles in ${Math.round((x.nextFundingTime-now)/60000)} min`,tested:{isPf:0.90,oosPf:0.79},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})}
+  for(const x of bas){const s=x.symbol,pk=await J(`premiumIndexKlines?symbol=${s}&interval=5m&limit=4`),k5=await J(`klines?symbol=${s}&interval=5m&limit=60`);if(pk.length<3||k5.length<20)continue;
+   const p1=+pk[pk.length-2][4],p0=+pk[pk.length-3][4],g=p1>=0.0015&&p1<p0?-1:p1<=-0.0015&&p1>p0?1:0;if(!g)continue;
+   const C=k5.slice(0,-1).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]})),px=+x.markPrice,pl=plan(px,lastAtr(C),g,p,undefined),slp=Math.abs(px-pl.sl)/px*100;
+   rows.push({s,tf:'15m',g,age:0,px,pl,pf:0,net:0,wr:0,n:0,slp,t:pk[pk.length-2][0]/1000,name:'bas',until:now/1000+3600,ev:`perp premium ${(p1*100).toFixed(2)}% over the index and turning back (perp only, no spot leg)`,tested:{isPf:0.87,oosPf:0.88},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})}
+  evRows=rows}catch(e){evRows=[]}
+ renderEnter()}
 // warm the room's cache in small slices so a slow phone never freezes for seconds, then draw the room (cache hits are instant)
 let warming=false;
 async function warmRoom(){if(warming)return;warming=true;try{const p={...P(),auto:true},qq=$('q').checked;let k=0;
@@ -266,13 +286,14 @@ function renderEnter(){const p={...P(),auto:true},qq=$('q').checked,mw=+$('minwi
   raw.push({s,tf,g,age:m.age,px,pl,pf:m.pf,net:m.net,wr:m.wr,n:m.n,slp,t:m.t,name,tested:(TESTED[tf]||{})[name]||{},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})})})});
  // when several strategies signal the same coin, timeframe and direction, show ONE row (best past profit factor) and list the others.
  // Agreement is NOT treated as a quality sign: in the unseen week trades where 2+ others agreed did worse (profit factor 0.86 vs 0.95 alone). The paper log still records "2+ agree" separately.
- const grp=new Map();raw.forEach(r=>{const k=r.s+'|'+r.tf+'|'+r.g,e=grp.get(k);if(!e)grp.set(k,{...r,agree:[r.name]});else{const a=[...e.agree,r.name];if(r.pf>e.pf)Object.assign(e,r);e.agree=a}});
+ if($('room').value==='all')evRows.forEach(r=>{if(r.g<0&&!p.shorts)return;if(r.slp<minstop){tight++;return}if(r.slp>4){weak++;return}raw.push(r)});
+ const grp=new Map();raw.forEach(r=>{const k=r.s+'|'+r.tf+'|'+r.g+(r.ev?'|'+r.name:''),e=grp.get(k);if(!e)grp.set(k,{...r,agree:[r.name]});else{const a=[...e.agree,r.name];if(r.pf>e.pf)Object.assign(e,r);e.agree=a}});
  const rows=[...grp.values()].sort((a,b)=>b.al-a.al||b.pf-a.pf);
  const seen=new Set(rows.map(r=>r.s+r.tf+r.name+r.t));if(enterSeen&&window.armed)rows.forEach(r=>{if(!enterSeen.has(r.s+r.tf+r.name+r.t))ping(r.s,r.g,r.tf)});enterSeen=seen;
  trackPaper(raw,rows);renderPaper();roomRows=rows;
  const risk=$('acc').value*$('risk').value/100;
  $('enter').innerHTML=(have?'':'Loading timeframes…')+rows.slice(0,12).map((r,i)=>`<div onclick="pickRow(${i})" style="cursor:pointer;padding:6px 0;border-bottom:1px solid var(--b)">
-  <div><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> ${r.tf} <span class="mut">·</span> <b>${SNAME[r.name]}</b>${r.agree.length>1?' <span class="mut">(also: '+r.agree.filter(n=>n!==r.name).map(n=>SNAME[n]).join(', ')+')</span>':''} <span class="mut">· ${r.age?'1 candle old':'fresh'} · win ${r.wr.toFixed(0)}% · PF ${r.pf.toFixed(2)} (${r.net.toFixed(1)}%, ${r.n} trades)</span> <span style="color:${r.tested.isPf>=1&&r.tested.oosPf>=1&&r.tested.fwd>=1?'var(--g)':(r.tested.oosPf>=1||r.tested.fwd>=1)?'var(--y)':'var(--r)'}" title="Profit factor of this strategy over 50 coins: older 60% / newer 40% of the data / the unseen week of 27 Nov to 4 Dec. Above 1 = made money after fees. Green = all three, yellow = some, red = none.">tested ${r.tested.isPf==null?'?':r.tested.isPf.toFixed(2)} / ${r.tested.oosPf==null?'?':r.tested.oosPf.toFixed(2)} / week ${r.tested.fwd==null?'?':r.tested.fwd.toFixed(2)}</span> ${r.al?'<b class="ok">✔✔ swing-aligned</b>':'<span class="mut">swing not aligned: smaller size</span>'}</div>
+  <div><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> ${r.tf} <span class="mut">·</span> <b>${SNAME[r.name]||ELAB[r.name]}</b>${r.agree.length>1?' <span class="mut">(also: '+r.agree.filter(n=>n!==r.name).map(n=>SNAME[n]||ELAB[n]).join(', ')+')</span>':''} <span class="mut">· ${r.ev?'event: '+r.ev:(r.age?'1 candle old':'fresh')+' · win '+r.wr.toFixed(0)+'% · PF '+r.pf.toFixed(2)+' ('+r.net.toFixed(1)+'%, '+r.n+' trades)'}</span> <span style="color:${r.tested.isPf>=1&&r.tested.oosPf>=1&&r.tested.fwd>=1?'var(--g)':(r.tested.oosPf>=1||r.tested.fwd>=1)?'var(--y)':'var(--r)'}" title="Profit factor of this strategy over 50 coins: older 60% / newer 40% of the data / the unseen week of 27 Nov to 4 Dec. Above 1 = made money after fees. Green = all three, yellow = some, red = none.">tested ${r.tested.isPf==null?'?':r.tested.isPf.toFixed(2)} / ${r.tested.oosPf==null?'?':r.tested.oosPf.toFixed(2)} / week ${r.tested.fwd==null?'?':r.tested.fwd.toFixed(2)}</span> ${r.al?'<b class="ok">✔✔ swing-aligned</b>':'<span class="mut">swing not aligned: smaller size</span>'}</div>
   <div class="mut">in ${fmt(r.px)} · <span class="no">SL ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">TP ${fmt(r.pl.tp)}</span> · size ≈ $${(risk/(r.slp/100)).toFixed(0)}</div></div>`).join('')
   +(rows.length?'':have?`<div>Nothing meets all the rules right now${mw?` (win rate ${mw}%+ over 10+ past trades)`:''}. Waiting is a valid position.</div>`+(mw&&near.length?`<div class="mut">Closest fresh signals by past win rate: ${near.sort((a,b)=>b.wr-a.wr).slice(0,3).map(r=>`${r.s.replace('USDT','')} ${r.tf} ${r.wr.toFixed(0)}% (${r.n} trades)`).join(', ')}.</div>`:''):'')
   +`<div class="mut" style="margin-top:4px">${weak} weaker signals hidden (history too thin/negative, or stop over 4%)${tight?`, ${tight} more because the stop is under ${minstop}% (fees would eat over ${Math.round(2*p.fee*100/minstop*100)}% of your risk)`:''}. Tap a row to open its chart.</div>${rows.length>3?`<div class="mut" style="margin-top:4px"><b>${rows.length} signals:</b> coins move together, so many signals in one direction are mostly one bet. Take at most about 3 at once.</div>`:''}<div class="mut" style="margin-top:4px"><b>Caveat:</b> "tested" = each strategy's profit factor over 50 coins on older data / newer data / the unseen week of 27 Nov to 4 Dec (above 1 made money after fees). All four hover around break-even or below, so none is proven; the 2-day winners of last week were the worst this week. What helped most was avoiding tight stops and 5m, not any signal. Using limit orders (maker fee 0.02%) would have saved about 0.04% per trade. Trades where several strategies agreed did not do better. ${mw?`Win-rate filter: in the 50-coin test no coin reached 90% (best 52-59%, typical 35-40%) and a coin's past win rate did not predict its future win rate (correlation 0.04, -0.11, 0.27).`:''} Each coin's own history is only ~15-30 trades, mostly noise. Paper-trade first, small size, stop on the exchange, always.</div>`}
@@ -280,13 +301,13 @@ function renderEnter(){const p={...P(),auto:true},qq=$('q').checked,mw=+$('minwi
 // (stop first if both hit in one candle, or closed after 30/40 candles). It builds a real forward test of each strategy.
 let paper=[];try{paper=JSON.parse(localStorage.getItem('scalp_paper')||'[]')}catch{}
 const savePaper=()=>{try{localStorage.setItem('scalp_paper',JSON.stringify(paper.slice(-400)))}catch{}};
-const PLAB={...SNAME,agree:'2+ agree',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
+const PLAB={...SNAME,...ELAB,agree:'2+ agree',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
 // every strategy's own signal is logged (so none is picked by its backtest), plus one "2+ agree" entry when several agree
-function trackPaper(raw,merged){const now=Date.now()/1000,fee=P().fee,add=(r,name)=>{const id=[r.s,r.tf,name,r.t].join('|');if(!paper.some(x=>x.id===id))paper.push({id,s:r.s,tf:r.tf,name,d:r.g,at:now,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,st:'open'})};
+function trackPaper(raw,merged){const now=Date.now()/1000,fee=P().fee,add=(r,name)=>{const id=[r.s,r.tf,name,r.t].join('|');if(!paper.some(x=>x.id===id))paper.push({id,s:r.s,tf:r.tf,name,d:r.g,at:now,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,until:r.until,st:'open'})};
  raw.forEach(r=>add(r,r.name));merged.forEach(r=>{if(r.agree.length>=2)add(r,'agree')});
  paper.forEach(x=>{if(x.st!=='open')return;const R=cache[x.s+x.tf];if(!R)return;let n=0;
   for(const k of R.slice(0,-1)){if(k.t<=x.at)continue;n++;let ex=null,st=null;
-   if(x.d>0?k.l<=x.sl:k.h>=x.sl){ex=x.sl;st='sl'}else if(x.d>0?k.h>=x.tp:k.l<=x.tp){ex=x.tp;st='tp'}else if(n>=(x.name==='pb'?40:30)){ex=k.c;st='time'}
+   if(x.d>0?k.l<=x.sl:k.h>=x.sl){ex=x.sl;st='sl'}else if(x.d>0?k.h>=x.tp:k.l<=x.tp){ex=x.tp;st='tp'}else if(x.until?k.t+(R[1].t-R[0].t)>=x.until:n>=(x.name==='pb'?40:30)){ex=k.c;st='time'}
    if(st){x.st=st;x.pnl=x.d*(ex-x.entry)/x.entry*100-2*fee*100;break}}});savePaper()}
 function renderPaper(){const by={};paper.forEach(x=>{const b=by[x.name]=by[x.name]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
  const names=Object.keys(by);const last=[...paper].reverse().slice(0,6);
@@ -310,14 +331,14 @@ async function openMemo(r){const box=$('memo');box.innerHTML='Loading derivative
  const oiv=oih.status==='fulfilled'&&oih.value.length>1?oih.value:null,oiNow=oiv?+oiv[oiv.length-1].sumOpenInterestValue:null,oiCh=oiv?(oiNow/+oiv[0].sumOpenInterestValue-1)*100:null;
  const lsr=ls.status==='fulfilled'&&ls.value.length?ls.value[0]:null,lsv=lsr?+lsr.longShortRatio:null;
  const flevel=f==null?null:Math.abs(f)>=0.05?'crowded':Math.abs(f)>=0.02?'elevated':'normal',crowdedWithMe=f!=null&&((g>0&&f>=0.02)||(g<0&&f<=-0.02));
- const t=r.tested||{},sameDir=roomRows.filter(x=>x.g===g).length,nm=SNAME[r.name],T=g>0?'LONG':'SHORT',age=r.age?'1 candle old':'fresh';
+ const t=r.tested||{},sameDir=roomRows.filter(x=>x.g===g).length,nm=SNAME[r.name]||ELAB[r.name],T=g>0?'LONG':'SHORT',age=r.age?'1 candle old':'fresh';
  const trendFits=(adx>=25&&trendDir===g),rangeBad=adx<20,breadthWith=br!=null&&Math.abs(br)>=0.5&&Math.sign(br)===g;
  const bull=[`${nm} fired on the closed ${tf} candle (${age})`,r.al?'4h and 1d trends both agree with the direction':null,trendFits?`Trend strength is real: ADX ${adx.toFixed(0)}, EMA21 ${gap>0?'above':'below'} EMA50 by ${Math.abs(gap).toFixed(1)} ATR`:null,breadthWith?`Market breadth backs the direction (${(br*100).toFixed(0)}% net)`:null,
   f!=null&&((g>0&&f<=-0.01)||(g<0&&f>=0.02))?`Funding (${f.toFixed(3)}%) means the crowd is on the other side: squeeze fuel`:null,
   oiCh!=null&&ret24!=null&&((g>0&&ret24>0&&oiCh>0)||(g<0&&ret24<0&&oiCh>0))?`Price and open interest both moving your way (${ret24.toFixed(1)}% / ${oiCh.toFixed(1)}% in 24h): new money behind it`:null,
   vol>=100e6?`Deep liquidity: $${(vol/1e6).toFixed(0)}M traded in 24h`:null].filter(Boolean);
  const bear=[`Track record (profit factor, below 1 = lost after fees): ${nm} on ${tf} was ${t.isPf==null?'?':t.isPf.toFixed(2)} older / ${t.oosPf==null?'?':t.oosPf.toFixed(2)} newer / ${t.fwd==null?'?':t.fwd.toFixed(2)} on the unseen week`,
-  `Fees: round trip costs ${feeR.toFixed(2)}R here. At a 2R target you must win ${be1.toFixed(0)}% of the time just to break even (this strategy won ${r.wr.toFixed(0)}% on this coin's recent backtest)`,
+  `Fees: round trip costs ${feeR.toFixed(2)}R here. At a 2R target you must win ${be1.toFixed(0)}% of the time just to break even${r.ev?' (event strategy: no per-coin backtest, only the 50-coin test above)':` (this strategy won ${r.wr.toFixed(0)}% on this coin's recent backtest)`}`,
   !r.al?'4h / 1d trends do NOT both agree: you are trading without the bigger trend':null,bBTC4===-g?'BTC 4h trend is against this direction':null,
   crowdedWithMe?`Funding ${f.toFixed(3)}% per 8h says you are on the crowded side: forced-exit risk if it turns`:null,rangeBad?`ADX ${adx.toFixed(0)} is below 20: trend and breakout signals fail more often in ranges`:null,
   sameDir>3?`${sameDir} signals in the room share this direction: it is one correlated bet, not ${sameDir} separate chances`:null,vol!=null&&vol<50e6?`Thin market: only $${(vol/1e6).toFixed(0)}M traded in 24h (slippage and stop-runs)`:null,
@@ -334,8 +355,8 @@ async function openMemo(r){const box=$('memo');box.innerHTML='Loading derivative
   oiv?`Open interest $${(oiNow/1e6).toFixed(0)}M, ${oiCh>=0?'+':''}${oiCh.toFixed(1)}% over 24h; price ${ret24!=null?ret24.toFixed(1)+'%':'?'}: ${q||'n/a'}.`:MISS('open interest'),
   lsv!=null?`Account long/short ratio ${lsv.toFixed(2)} (${(+lsr.longAccount*100).toFixed(0)}% of accounts long)${lsv>=1.8?': crowded long':lsv<=0.7?': crowded short':''}.`:MISS('long/short ratio'),
   'Order-book depth and spread: '+MISS('not measured; check the book before using market orders')])}<div class="mut">Funding is context only: a funding-fade strategy was tested and had no edge (profit factor 0.96 over 48 h, 0.77-0.93 on older data).</div>
- <h4>5. Execution and invalidation plan</h4>${li([`<b>Trigger:</b> the ${tf} signal candle has closed (${age}). Enter only while price is within 0.25R of ${fmt(entry)} (${fmt(entry-0.25*risk)} to ${fmt(entry+0.25*risk)}); beyond that, skip: chasing wrecks the R:R.`,
-  `<b>Invalidation (stop-loss):</b> ${fmt(sl)} (${slp.toFixed(2)}% away). The thesis is already wrong if a candle closes ${g>0?'below':'above'} the EMA50 (${fmt(A.e50[n])}). Time stop: close after ${r.name==='pb'?40:30} candles if nothing happened.`,
+ <h4>5. Execution and invalidation plan</h4>${li([`<b>Trigger:</b> ${r.ev?r.ev+'.':`the ${tf} signal candle has closed (${age}).`} Enter only while price is within 0.25R of ${fmt(entry)} (${fmt(entry-0.25*risk)} to ${fmt(entry+0.25*risk)}); beyond that, skip: chasing wrecks the R:R.`,
+  `<b>Invalidation (stop-loss):</b> ${fmt(sl)} (${slp.toFixed(2)}% away). The thesis is already wrong if a candle closes ${g>0?'below':'above'} the EMA50 (${fmt(A.e50[n])}). Time stop: ${r.until?'close by '+new Date(r.until*1000).toLocaleTimeString()+' if nothing happened.':`close after ${r.name==='pb'?40:30} candles if nothing happened.`}`,
   `<b>Conservative target (1:2):</b> ${fmt(T1)}, worth about +${(2-feeR).toFixed(2)}R after fees (break-even win rate ${be1.toFixed(0)}%).`,
   `<b>Runner (1:3):</b> ${fmt(T2)}, about +${(3-feeR).toFixed(2)}R after fees (break-even win rate ${be2.toFixed(0)}%). A full stop-out costs about -${(1+feeR).toFixed(2)}R.`,
   `<b>Size:</b> risking $${riskUsd.toFixed(2)} (${$('risk').value}% of $${$('acc').value}) means a position of about $${(riskUsd/(slp/100)).toFixed(0)}.`,

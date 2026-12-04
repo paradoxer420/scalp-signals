@@ -1,0 +1,50 @@
+
+===== 5m: 16 days, 50 coins =====
+f1pre  funding >= 0.03%                    
+   IS  n=  582 win=44% gross=  0.006% net= -0.094% pf=0.82 
+   OOS n=  518 win=44% gross=  0.007% net= -0.093% pf=0.80
+f1pre  funding >= 0.05%                    
+   IS  n=  477 win=44% gross=  0.050% net= -0.050% pf=0.90 
+   OOS n=  452 win=43% gross= -0.007% net= -0.107% pf=0.79
+f1post settled funding >= 0.03%            
+   IS  n=   72 win=47% gross= -0.206% net= -0.306% pf=0.67 
+   OOS n=   87 win=40% gross= -0.149% net= -0.249% pf=0.75
+f1post any settlement (no funding filter)  
+   IS  n=  324 win=43% gross= -0.087% net= -0.187% pf=0.68 
+   OOS n=  265 win=45% gross=  0.023% net= -0.077% pf=0.87
+b2     basis >= 0.15%                      
+   IS  n= 1434 win=42% gross= -0.051% net= -0.151% pf=0.87 
+   OOS n= 1431 win=42% gross= -0.033% net= -0.133% pf=0.88
+b2     basis >= 0.30%                      
+   IS  n=  734 win=42% gross= -0.074% net= -0.174% pf=0.87 
+   OOS n=  687 win=44% gross= -0.050% net= -0.150% pf=0.89
+
+===== 15m: 31 days, 50 coins =====
+f1pre  funding >= 0.03%                    
+   IS  n=  806 win=42% gross=  0.045% net= -0.055% pf=0.88 
+   OOS n=  965 win=45% gross=  0.023% net= -0.077% pf=0.85
+f1pre  funding >= 0.05%                    
+   IS  n=  634 win=40% gross=  0.029% net= -0.071% pf=0.86 
+   OOS n=  803 win=45% gross=  0.007% net= -0.093% pf=0.82
+f1post settled funding >= 0.03%            
+   IS  n=   58 win=47% gross=  0.460% net=  0.360% pf=1.23 
+   OOS n=   91 win=42% gross= -0.326% net= -0.426% pf=0.77
+f1post any settlement (no funding filter)  
+   IS  n=  475 win=41% gross=  0.069% net= -0.031% pf=0.96 
+   OOS n=  363 win=40% gross= -0.196% net= -0.296% pf=0.75
+b2     basis >= 0.15%                      
+   IS  n=  654 win=39% gross= -0.381% net= -0.481% pf=0.75 
+   OOS n=  812 win=40% gross= -0.166% net= -0.266% pf=0.87
+b2     basis >= 0.30%                      
+   IS  n=  271 win=39% gross= -0.236% net= -0.336% pf=0.85 
+   OOS n=  428 win=40% gross= -0.307% net= -0.407% pf=0.83
+
+===== 1h: 62 days, 50 coins =====
+b2     basis >= 0.15%                      
+   IS  n=  162 win=34% gross= -0.209% net= -0.309% pf=0.90 
+   OOS n=  343 win=39% gross= -1.179% net= -1.279% pf=0.70
+b2     basis >= 0.30%                      
+   IS  n=   52 win=27% gross= -1.985% net= -2.085% pf=0.56 
+   OOS n=  179 win=37% gross= -1.748% net= -1.848% pf=0.63
+
+RESULTS={"f1pre  funding >= 0.03%":{"5m":{"isPf":0.82,"oosPf":0.8,"n":1100},"15m":{"isPf":0.88,"oosPf":0.85,"n":1771}},"f1pre  funding >= 0.05%":{"5m":{"isPf":0.9,"oosPf":0.79,"n":929},"15m":{"isPf":0.86,"oosPf":0.82,"n":1437}},"f1post settled funding >= 0.03%":{"5m":{"isPf":0.67,"oosPf":0.75,"n":159},"15m":{"isPf":1.23,"oosPf":0.77,"n":149}},"f1post any settlement (no funding filter)":{"5m":{"isPf":0.68,"oosPf":0.87,"n":589},"15m":{"isPf":0.96,"oosPf":0.75,"n":838}},"b2     basis >= 0.15%":{"5m":{"isPf":0.87,"oosPf":0.88,"n":2865},"15m":{"isPf":0.75,"oosPf":0.87,"n":1466},"1h":{"isPf":0.9,"oosPf":0.7,"n":505}},"b2     basis >= 0.30%":{"5m":{"isPf":0.87,"oosPf":0.89,"n":1421},"15m":{"isPf":0.85,"oosPf":0.83,"n":699},"1h":{"isPf":0.56,"oosPf":0.63,"n":231}}}
