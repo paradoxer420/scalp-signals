@@ -1,0 +1,8 @@
+announcements 2200 -> events on coins with a perp: 699 (list 59 delist 53 perp 23 news 564)
+events with price data 697 with a 3%+ 30-min impulse 395
+news variant A: ALL n=335 win 36% avg -4.06% PF 0.36 | older n=167 win 38% avg -3.51% PF 0.36 | newer n=168 win 33% avg -4.62% PF 0.35
+   by type: list n=35 win 34% avg -3.22% PF 0.30 | delist n=30 win 47% avg -0.38% PF 0.92 | perp n=11 win 73% avg -0.37% PF 0.83 | news n=259 win 33% avg -4.76% PF 0.31 | impulse up n=196 win 31% avg -4.75% PF 0.30 down n=139 win 42% avg -3.10% PF 0.45
+news variant B: ALL n=306 win 40% avg -4.06% PF 0.41 | older n=153 win 39% avg -4.32% PF 0.37 | newer n=153 win 40% avg -3.81% PF 0.45
+   by type: list n=32 win 47% avg -2.09% PF 0.55 | delist n=27 win 52% avg 2.07% PF 1.60 | perp n=9 win 67% avg -1.33% PF 0.61 | news n=238 win 36% avg -5.13% PF 0.34 | impulse up n=188 win 34% avg -5.70% PF 0.30 down n=118 win 49% avg -1.46% PF 0.71
+price-spike control (no news) variant A: ALL n=539 win 42% avg -0.59% PF 0.68 | older n=269 win 43% avg -0.52% PF 0.71 | newer n=270 win 41% avg -0.66% PF 0.66 | up n=273 win 42% avg -0.49% PF 0.73 down n=266 win 42% avg -0.69% PF 0.64
+price-spike control (no news) variant B: ALL n=486 win 45% avg -0.43% PF 0.79 | older n=243 win 47% avg -0.42% PF 0.78 | newer n=243 win 43% avg -0.44% PF 0.80 | up n=246 win 45% avg -0.22% PF 0.89 down n=240 win 45% avg -0.65% PF 0.68

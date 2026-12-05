@@ -127,3 +127,12 @@ The page keeps a **forward log** in this device's localStorage (`swing_log`): ev
 - **Intraday catch-up (1h, 187 days):** after a BTC 4h move of 1.0 / 1.5 / 2.5%, entering the coins that had moved less than a quarter of BTC's move in BTC's direction for 6 h: PF 0.85 / 0.90 / 0.99 (control, all coins 0.79-0.85), never above 1 in both halves. Not added.
 
 Update: the BTC headline and the lags/leads-BTC tags were removed from the page at the owner's request. research20 stays as the record of what was tested (BTC alignment did not help; lag effect not robust; intraday catch-up lost).
+
+## Snipe: coin news pumps/dumps, enter on the pullback (research21.mjs, research22.mjs)
+News sources the page reads with no key: Binance announcements (listings 48, delistings 161, news 49; the CMS feed allows browser access) and CoinDesk / Cointelegraph / Decrypt through the free rss2json proxy (the CryptoCompare news API now needs a key; the three RSS feeds have no CORS headers of their own). Headlines are matched to coins by ticker (uppercase, ambiguous ones excluded, `$TICKER` always) or name for ~30 big coins; headlines are escaped before display.
+The detector: a coin moves 3%+ in two 15m candles on 3x volume. Coin-specific = its move differs from BTC's over the same candles by 2+ points (own choice, untested); market-wide spikes are listed but not logged. Plan: limit entry at a 40% retrace, stop at 80%, target the peak, 4 h limit. Rows in the pullback zone are logged to the paper log as `snp`.
+Tests (698 Binance announcements since 2024-06 on coins with a perp today, survivorship bias, 5m candles, fee 0.05%/side):
+- Continuation after the pullback (your design): PF 0.36 (older 0.36 / newer 0.35); at a 50% retrace with stop at the open 0.41; up-spikes 0.30, down-spikes 0.45 (listing events 0.30-0.55). Price-only spikes on 15m (no news): 0.68-0.79.
+- Fade the spike instead (post-hoc idea, stricter): PF 0.65 / 0.64. Also a loss.
+- News does raise the odds of a spike: 57% of announcements were followed by a 3%+ 30-min move vs 42% for the same coin and hour a week earlier. It does not turn into profit after fees.
+So the category is red-tagged and exists to collect live paper results; delist events under variant B showed PF 1.60 on only 27 trades, which is noise.
