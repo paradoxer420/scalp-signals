@@ -136,3 +136,10 @@ Tests (698 Binance announcements since 2024-06 on coins with a perp today, survi
 - Fade the spike instead (post-hoc idea, stricter): PF 0.65 / 0.64. Also a loss.
 - News does raise the odds of a spike: 57% of announcements were followed by a 3%+ 30-min move vs 42% for the same coin and hour a week earlier. It does not turn into profit after fees.
 So the category is red-tagged and exists to collect live paper results; delist events under variant B showed PF 1.60 on only 27 trades, which is noise.
+
+## Stress test of the swing book and project rules (research23.mjs, journal/2026-12-06-swing-postmortem.md, CLAUDE.md)
+Adopted from a pasted quant checklist: extra slippage, regime split, purged split, worst-10% post-mortem, and written project rules (CLAUDE.md). 577 trades, 25 coins:
+- Slippage 0.05 / 0.1 / 0.2% per side (+0 / 0.3 / 0.5% on stop fills): PF 1.89 / 1.84 / 1.75; newer half 1.38 / 1.34 / 1.27. Survives.
+- Purged split (older = fully closed before the cut, newer = entered 20+ days after it): 1.57 / 1.34.
+- Regimes (with 0.1% slippage): by entry year 2023 2.27, 2024 2.78, **2025 0.98 (flat)**, 2026 1.64; volatility terciles 1.96 / 2.52 / **1.17**; longs 2.27, **shorts 1.21**; BTC aligned 1.66, mixed 3.07, against 1.52.
+- Post-mortem: the worst 10% (avg -13% per trade) are mostly stop-outs (43% vs 5% overall) with short holds (8 vs 18 days), slightly higher volatility coins; no strong clustering by coin or month. No rule change made.
