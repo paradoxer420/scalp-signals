@@ -1,0 +1,47 @@
+CURRENT BOOK (cap 10, 0.5% risk):
+current                            n  624 PF 1.80 | ALL cagr   31% dd   21% sh 1.16 cal 1.49 | OLD cagr   31% dd   17% sh 1.34 cal 1.86 | NEW cagr   31% dd   21% sh 1.06 cal 1.48
+   by year: 2022    1% 2023   15% 2024   36% 2025   62% 2026   13%
+
+E1. SAME TOTAL RISK BUDGET (cap x risk = 5%) spread over more, smaller positions:
+cap 5, risk 1.00% each             n  310 PF 1.70 | ALL cagr   31% dd   24% sh 1.09 cal 1.31 | OLD cagr   35% dd   16% sh 1.36 cal 2.22 | NEW cagr   28% dd   23% sh 0.84 cal 1.13
+cap 8, risk 0.63% each             n  509 PF 1.90 | ALL cagr   35% dd   23% sh 1.22 cal 1.51 | OLD cagr   34% dd   16% sh 1.36 cal 2.08 | NEW cagr   37% dd   23% sh 1.15 cal 1.59
+cap 10, risk 0.50% each            n  624 PF 1.80 | ALL cagr   31% dd   21% sh 1.16 cal 1.49 | OLD cagr   31% dd   17% sh 1.34 cal 1.86 | NEW cagr   31% dd   21% sh 1.06 cal 1.48
+cap 15, risk 0.33% each            n  779 PF 1.94 | ALL cagr   26% dd   18% sh 1.19 cal 1.42 | OLD cagr   27% dd   18% sh 1.33 cal 1.45 | NEW cagr   25% dd   16% sh 1.08 cal 1.59
+cap 20, risk 0.25% each            n  829 PF 1.95 | ALL cagr   21% dd   15% sh 1.15 cal 1.46 | OLD cagr   20% dd   15% sh 1.30 cal 1.37 | NEW cagr   23% dd   13% sh 1.08 cal 1.70
+cap 30, risk 0.17% each            n  839 PF 1.95 | ALL cagr   15% dd   10% sh 1.12 cal 1.44 | OLD cagr   13% dd   10% sh 1.27 cal 1.28 | NEW cagr   16% dd   10% sh 1.06 cal 1.60
+   paired vs current book: cap 15                           Sharpe 1.19 vs 1.17, difference 90% interval [-0.17, 0.22], P(better) 0.53
+   paired vs current book: cap 20                           Sharpe 1.17 vs 1.17, difference 90% interval [-0.23, 0.23], P(better) 0.47
+   paired vs current book: cap 30                           Sharpe 1.12 vs 1.17, difference 90% interval [-0.32, 0.20], P(better) 0.33
+   by year, cap 20: 2022    1% 2023    9% 2024   23% 2025   38% 2026   15%
+
+E2. RANKING (cap 10 / 0.5%, and cap 20 / 0.25%): rs20 = 20-day return percentile among the 25 coins, signed so that high = trade-side strength.
+rs20 high first cap 10             n  626 PF 1.79 | ALL cagr   29% dd   21% sh 1.10 cal 1.41 | OLD cagr   27% dd   18% sh 1.20 cal 1.51 | NEW cagr   31% dd   21% sh 1.06 cal 1.51
+   paired vs current book: rs20 high first cap 10           Sharpe 1.10 vs 1.17, difference 90% interval [-0.16, 0.02], P(better) 0.11
+rs20 high first cap 20             n  827 PF 1.95 | ALL cagr   22% dd   15% sh 1.17 cal 1.54 | OLD cagr   20% dd   15% sh 1.30 cal 1.37 | NEW cagr   25% dd   14% sh 1.12 cal 1.82
+   paired vs current book: rs20 high first cap 20           Sharpe 1.17 vs 1.17, difference 90% interval [-0.06, 0.06], P(better) 0.42
+low z60 first (research28 R1b) cap 10 n  618 PF 1.99 | ALL cagr   34% dd   21% sh 1.24 cal 1.61 | OLD cagr   33% dd   17% sh 1.41 cal 1.96 | NEW cagr   35% dd   21% sh 1.15 cal 1.65
+   paired vs current book: low z60 first (research28 R1b) cap 10 Sharpe 1.24 vs 1.17, difference 90% interval [-0.01, 0.18], P(better) 0.93
+low z60 first (research28 R1b) cap 20 n  831 PF 1.87 | ALL cagr   20% dd   15% sh 1.13 cal 1.37 | OLD cagr   20% dd   15% sh 1.30 cal 1.37 | NEW cagr   20% dd   13% sh 1.03 cal 1.56
+   paired vs current book: low z60 first (research28 R1b) cap 20 Sharpe 1.13 vs 1.17, difference 90% interval [-0.17, 0.07], P(better) 0.37
+rs20 high + low z60 cap 10         n  625 PF 1.88 | ALL cagr   31% dd   21% sh 1.16 cal 1.48 | OLD cagr   28% dd   16% sh 1.30 cal 1.79 | NEW cagr   34% dd   21% sh 1.09 cal 1.61
+   paired vs current book: rs20 high + low z60 cap 10       Sharpe 1.16 vs 1.17, difference 90% interval [-0.14, 0.11], P(better) 0.48
+rs20 high + low z60 cap 20         n  830 PF 1.86 | ALL cagr   20% dd   15% sh 1.13 cal 1.36 | OLD cagr   20% dd   15% sh 1.30 cal 1.37 | NEW cagr   20% dd   13% sh 1.03 cal 1.56
+   paired vs current book: rs20 high + low z60 cap 20       Sharpe 1.13 vs 1.17, difference 90% interval [-0.18, 0.08], P(better) 0.37
+
+E3. DONCHIAN 20/10 AS A SECOND SIGNAL (union with the book, one position per coin, tie-break random):
+book + Donchian cap 10 / 0.5%      n  587 PF 1.89 | ALL cagr   22% dd   18% sh 1.04 cal 1.28 | OLD cagr   32% dd   17% sh 1.40 cal 1.90 | NEW cagr   14% dd   15% sh 0.69 cal 0.92
+book + Donchian cap 20 / 0.25%     n  775 PF 1.90 | ALL cagr   17% dd   14% sh 1.11 cal 1.24 | OLD cagr   22% dd   14% sh 1.43 cal 1.60 | NEW cagr   12% dd   11% sh 0.82 cal 1.11
+   paired vs current book: book + Donchian cap 10           Sharpe 1.05 vs 1.17, difference 90% interval [-0.50, 0.25], P(better) 0.28
+   paired vs current book: book + Donchian cap 20 vs cap 20 Sharpe 1.13 vs 1.17, difference 90% interval [-0.38, 0.30], P(better) 0.39
+   Donchian trades alone: n=352 win 37% avg 7.02% PF 2.24; overlap with the book's coins and days is removed by the one-position-per-coin rule
+
+E4. HALF RISK ON SHORTS (cap 10 / 0.5% for longs, 0.25% for shorts):
+shorts at half risk                n  624 PF 1.80 | ALL cagr   31% dd   21% sh 1.19 cal 1.44 | OLD cagr   34% dd   17% sh 1.49 cal 1.99 | NEW cagr   28% dd   21% sh 1.00 cal 1.31
+   paired vs current book: shorts at half risk              Sharpe 1.20 vs 1.17, difference 90% interval [-0.15, 0.19], P(better) 0.55
+longs only                         n  359 PF 2.75 | ALL cagr   33% dd   24% sh 1.22 cal 1.41 | OLD cagr   43% dd   23% sh 1.62 cal 1.84 | NEW cagr   25% dd   24% sh 0.90 cal 1.05
+   paired vs current book: longs only                       Sharpe 1.22 vs 1.17, difference 90% interval [-0.40, 0.47], P(better) 0.52
+
+DRAWDOWN ODDS FOR THE MOST DIVERSIFIED BOOK THAT PASSES (cap 20 / 0.25% each, same 5% total budget) vs current:
+   current (cap 10 / 0.5%): 1-year median   30%, 5th pct  -16%; P(loss) 17%; max drawdown median   17%, 95th pct   31%; P(DD>15%) 68%, P(DD>25%) 15%
+   cap 20 / 0.25%: 1-year median   21%, 5th pct  -10%; P(loss) 17%; max drawdown median   12%, 95th pct   22%; P(DD>15%) 27%, P(DD>25%) 2%
+   cap 30 / 0.167%: 1-year median   14%, 5th pct   -8%; P(loss) 18%; max drawdown median    9%, 95th pct   17%; P(DD>15%) 9%, P(DD>25%) 0%

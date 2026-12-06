@@ -1,0 +1,17 @@
+(1) by year, current book vs low-z60-first tie-break (cap 10, 0.5%):
+   2022:    1% vs    1%  (better)
+   2023:   15% vs   14%  (worse)
+   2024:   36% vs   41%  (better)
+   2025:   62% vs   61%  (worse)
+   2026:   13% vs   20%  (better)
+
+(2) RISK DIAL, current book, 1-year outcomes from 4000 moving-block bootstrap years (20-day blocks) of the book's own daily returns (survivor coins, 4 years of data: treat as optimistic):
+   risk 0.25%: median year   15%, bad year (5th pct)   -8%, good year (95th)   52%, P(losing year) 16%, typical worst drawdown    9%, 95th pct   17%, P(DD>15%) 8%, P(DD>25%) 0%, P(DD>40%) 0%
+   risk 0.35%: median year   21%, bad year (5th pct)  -11%, good year (95th)   78%, P(losing year) 16%, typical worst drawdown   12%, 95th pct   23%, P(DD>15%) 28%, P(DD>25%) 3%, P(DD>40%) 0%
+   risk 0.50%: median year   30%, bad year (5th pct)  -16%, good year (95th)  125%, P(losing year) 17%, typical worst drawdown   17%, 95th pct   31%, P(DD>15%) 68%, P(DD>25%) 15%, P(DD>40%) 1%
+   risk 0.75%: median year   44%, bad year (5th pct)  -24%, good year (95th)  227%, P(losing year) 19%, typical worst drawdown   25%, 95th pct   44%, P(DD>15%) 94%, P(DD>25%) 49%, P(DD>40%) 8%
+   risk 1.00%: median year   58%, bad year (5th pct)  -33%, good year (95th)  364%, P(losing year) 21%, typical worst drawdown   32%, 95th pct   54%, P(DD>15%) 99%, P(DD>25%) 79%, P(DD>40%) 26%
+
+(3) LOSING STREAKS (trades taken by the cap-10 book, in entry order):
+   627 trades, win rate 24%, longest actual losing streak 21; in any 100 trades the longest losing streak is typically 12 (90% of the time between 8 and 21) if trades are independent
+   average loss -0.46R, average win 3.06R, expectancy 0.39R per trade, trades per month 13.2

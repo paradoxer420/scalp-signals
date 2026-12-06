@@ -1,0 +1,69 @@
+A. VALIDATION (no funding, slippage 0.1%/0.3%): pullback n=595 win 26% avg 4.85% PF 1.90 | flip n=569 win 25% avg 3.12% PF 1.88   [research26: n=595 PF 1.90 / n=569 PF 1.88]
+   WITH actual funding: pullback n=595 win 26% avg 4.69% PF 1.86 | flip n=569 win 25% avg 2.94% PF 1.82
+   halves with funding: pullback older 1.82 newer 1.88 | flip older 2.43 newer 1.34; cut at 2024-12-10
+   candle gaps in the data: 0
+   combined book (839 trades = 569 flip + 270 pullback not inside an open flip): open at once avg 11.4, median 11, p90 17, max 25; days with more than 10 open 57%; coins with data avg 18
+   long/short mix of the combined book: long n=426 win 21% avg 7.51% PF 2.51 | short n=413 win 29% avg 1.11% PF 1.26
+
+B. TIMING NULL: is the actual entry rule better than entering on a random day of an established trend (same coins, same sides, same stop and exit)?
+ FLIP (pool 9327 possible entry days)
+   all: n=569 actual mean 2.94% PF 1.82 | random state-on days, same coins and sides: mean 3.52% [-0.37, 8.19] PF 1.65 [0.93, 2.54] | p(random>=actual): mean 0.584, PF 0.310
+   older half: n=265 actual mean 4.85% PF 2.43 | random state-on days, same coins and sides: mean 5.60% [-0.94, 14.37] PF 2.04 [0.84, 3.75] | p(random>=actual): mean 0.546, PF 0.276
+   newer half: n=304 actual mean 1.28% PF 1.34 | random state-on days, same coins and sides: mean 1.70% [-1.98, 6.95] PF 1.32 [0.66, 2.30] | p(random>=actual): mean 0.526, PF 0.436
+   long only: n=306 actual mean 4.67% PF 2.15 | random state-on days, same coins and sides: mean 8.62% [1.46, 17.15] PF 2.56 [1.25, 4.19] | p(random>=actual): mean 0.832, PF 0.678
+   short only: n=263 actual mean 0.93% PF 1.31 | random state-on days, same coins and sides: mean -2.34% [-3.60, -1.05] PF 0.57 [0.38, 0.79] | p(random>=actual): mean 0.000, PF 0.000
+ PULLBACK-RESUME (pool 17938 possible entry days)
+   all: n=595 actual mean 4.69% PF 1.86 | random state-on days, same coins and sides: mean 0.68% [-1.86, 3.98] PF 1.12 [0.70, 1.67] | p(random>=actual): mean 0.012, PF 0.008
+   older half: n=251 actual mean 4.60% PF 1.82 | random state-on days, same coins and sides: mean 0.50% [-3.10, 6.69] PF 1.09 [0.50, 2.15] | p(random>=actual): mean 0.081, PF 0.072
+   newer half: n=344 actual mean 4.75% PF 1.88 | random state-on days, same coins and sides: mean 0.80% [-2.35, 5.14] PF 1.14 [0.63, 1.88] | p(random>=actual): mean 0.036, PF 0.024
+   long only: n=289 actual mean 8.59% PF 2.47 | random state-on days, same coins and sides: mean 3.35% [-1.66, 9.78] PF 1.53 [0.74, 2.60] | p(random>=actual): mean 0.047, PF 0.035
+   short only: n=306 actual mean 1.00% PF 1.20 | random state-on days, same coins and sides: mean -1.89% [-3.33, -0.40] PF 0.67 [0.45, 0.92] | p(random>=actual): mean 0.000, PF 0.000
+
+C. HAZARD of the EMA trend state (probability it ends the next day, by age in days)
+ age 1: at risk 1103 episode-days, ended 196, daily end probability 17.8%
+ age 2-3: at risk 1702 episode-days, ended 181, daily end probability 10.6%
+ age 4-10: at risk 4186 episode-days, ended 240, daily end probability 5.7%
+ age 11-30: at risk 6839 episode-days, ended 255, daily end probability 3.7%
+ age 31-60: at risk 4403 episode-days, ended 124, daily end probability 2.8%
+ age 61-+: at risk 2653 episode-days, ended 84, daily end probability 3.2%
+ Weibull fit on 1103 episodes (1080 ended, rest censored): shape 0.74, scale 16 days; uptrends shape 0.30 (scale 9), downtrends shape 0.30 (scale 14). Median episode 8 days, mean 19.
+
+   Outcome of entering on a day of each age (flip-style 3 ATR stop, exit when the state breaks; overlapping trades, so read as averages only):
+   age 1: n=569 win 25% avg 2.94% PF 1.82 | older PF 2.43 newer PF 1.34 | long PF 2.15 short PF 1.31 | avg hold 18d
+   age 2-3: n=875 win 27% avg 5.35% PF 2.26 | older PF 2.40 newer PF 2.14 | long PF 3.10 short PF 1.07 | avg hold 22d
+   age 4-10: n=2070 win 30% avg 5.28% PF 2.13 | older PF 2.04 newer PF 2.21 | long PF 3.04 short PF 1.04 | avg hold 25d
+   age 11-30: n=3042 win 29% avg 4.60% PF 1.86 | older PF 1.59 newer PF 2.13 | long PF 3.30 short PF 0.65 | avg hold 27d
+   age 31-60: n=1887 win 23% avg -2.24% PF 0.61 | older PF 1.01 newer PF 0.21 | long PF 0.96 short PF 0.33 | avg hold 25d
+   age 61-+: n=884 win 19% avg -4.05% PF 0.44 | older PF 1.26 newer PF 0.07 | long PF 1.04 short PF 0.20 | avg hold 22d
+
+D. FEATURE QUINTILES on all flip + pullback trades (net of costs and funding). q1 = lowest value of the feature.
+ z (cut points 0.02 / 0.32 / 0.57 / 0.87):
+   q1 n=230 win 27% avg 7.44% PF 2.89 | older PF 2.33 (n=109) newer PF 3.54 (n=121) | long PF 4.46 short PF 1.25
+   q2 n=230 win 24% avg 2.89% PF 1.62 | older PF 1.90 (n=100) newer PF 1.43 (n=130) | long PF 2.11 short PF 1.02
+   q3 n=230 win 27% avg 6.28% PF 2.54 | older PF 3.50 (n=100) newer PF 1.80 (n=130) | long PF 3.92 short PF 1.31
+   q4 n=230 win 28% avg 3.13% PF 1.79 | older PF 1.64 (n=117) newer PF 1.93 (n=113) | long PF 1.73 short PF 1.87
+   q5 n=233 win 23% avg -0.15% PF 0.97 | older PF 1.15 (n=87) newer PF 0.87 (n=146) | long PF 1.05 short PF 0.83
+ dist (cut points 0.31 / 0.64 / 0.97 / 1.44):
+   q1 n=232 win 21% avg 6.69% PF 3.77 | older PF 2.04 (n=103) newer PF 5.12 (n=129) | long PF 5.93 short PF 1.80
+   q2 n=232 win 26% avg 4.42% PF 2.20 | older PF 2.32 (n=110) newer PF 2.09 (n=122) | long PF 2.56 short PF 1.80
+   q3 n=232 win 28% avg 0.91% PF 1.19 | older PF 1.11 (n=101) newer PF 1.25 (n=131) | long PF 1.30 short PF 1.08
+   q4 n=232 win 22% avg 1.77% PF 1.33 | older PF 1.64 (n=95) newer PF 1.12 (n=137) | long PF 1.79 short PF 0.77
+   q5 n=236 win 31% avg 5.34% PF 1.84 | older PF 2.90 (n=107) newer PF 0.99 (n=129) | long PF 2.22 short PF 1.14
+ atrPct (cut points 0.04 / 0.05 / 0.06 / 0.07):
+   q1 n=232 win 24% avg 2.33% PF 1.87 | older PF 3.28 (n=90) newer PF 1.10 (n=142) | long PF 2.37 short PF 1.12
+   q2 n=232 win 27% avg 5.84% PF 2.75 | older PF 3.38 (n=128) newer PF 1.99 (n=104) | long PF 4.26 short PF 0.93
+   q3 n=232 win 23% avg 2.18% PF 1.45 | older PF 1.98 (n=104) newer PF 1.02 (n=128) | long PF 1.67 short PF 1.20
+   q4 n=232 win 29% avg 3.99% PF 1.90 | older PF 0.66 (n=99) newer PF 2.82 (n=133) | long PF 2.12 short PF 1.53
+   q5 n=236 win 25% avg 4.82% PF 1.65 | older PF 1.82 (n=95) newer PF 1.52 (n=141) | long PF 2.00 short PF 1.28
+ age (cut points 1.00 / 1.00 / 2.00 / 7.00):
+   q1 n=232 win 22% avg 1.46% PF 1.42 | older PF 1.43 (n=120) newer PF 1.41 (n=112) | long PF 1.81 short PF 0.87
+   q2 n=232 win 25% avg 3.74% PF 1.99 | older PF 3.51 (n=106) newer PF 1.05 (n=126) | long PF 2.34 short PF 1.36
+   q3 n=232 win 30% avg 8.30% PF 3.14 | older PF 2.61 (n=96) newer PF 3.53 (n=136) | long PF 4.41 short PF 1.66
+   q4 n=232 win 23% avg 3.96% PF 1.78 | older PF 2.66 (n=96) newer PF 1.24 (n=136) | long PF 2.27 short PF 1.15
+   q5 n=236 win 28% avg 1.74% PF 1.27 | older PF 1.06 (n=98) newer PF 1.44 (n=138) | long PF 1.37 short PF 1.17
+ rs20 (cut points 0.25 / 0.46 / 0.63 / 0.80):
+   q1 n=232 win 18% avg 2.13% PF 1.48 | older PF 1.79 (n=112) newer PF 1.16 (n=120) | long PF 1.90 short PF 0.94
+   q2 n=232 win 24% avg 0.94% PF 1.22 | older PF 0.99 (n=100) newer PF 1.39 (n=132) | long PF 1.44 short PF 1.06
+   q3 n=232 win 31% avg 4.36% PF 2.00 | older PF 2.90 (n=111) newer PF 1.32 (n=121) | long PF 2.74 short PF 1.35
+   q4 n=232 win 28% avg 0.77% PF 1.19 | older PF 1.12 (n=91) newer PF 1.23 (n=141) | long PF 0.91 short PF 1.71
+   q5 n=236 win 27% avg 10.85% PF 2.96 | older PF 3.10 (n=102) newer PF 2.86 (n=134) | long PF 3.93 short PF 1.26

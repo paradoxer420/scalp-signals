@@ -1,0 +1,83 @@
+Period 2022-10-27 to 2026-12-04, 1500 days, halves cut 2024-12-10; metrics start at day 60. Risk 0.5% of equity per trade at its stop, cap 10 open, random tie-break averaged over 8 seeds.
+BENCHMARK equal-weight buy and hold of the same coins (daily rebalanced, no costs): ALL cagr   50% dd   61% sh 0.93 | OLD cagr  126% dd   52% | NEW cagr   -0% dd   59%
+
+1. CURRENT BOOK (flip + pullback-resume, pullback skipped inside an open same-direction flip):
+book cap 10 (current)          n  624 PF 1.80 | ALL cagr   31% dd   21% sh 1.16 cal 1.49 | OLD cagr   31% dd   17% sh 1.34 cal 1.86 | NEW cagr   31% dd   21% sh 1.06 cal 1.48
+book cap 99 (take everything)  n  839 PF 1.95 | ALL cagr   45% dd   25% sh 1.25 cal 1.78 | OLD cagr   40% dd   25% sh 1.38 cal 1.61 | NEW cagr   49% dd   25% sh 1.20 cal 1.99
+flip only cap 10               n  505 PF 1.92 | ALL cagr   16% dd   15% sh 1.04 cal 1.11 | OLD cagr   29% dd   15% sh 1.53 cal 1.95 | NEW cagr    5% dd   12% sh 0.45 cal 0.44
+pullback only cap 10           n  269 PF 2.08 | ALL cagr   26% dd   19% sh 1.02 cal 1.36 | OLD cagr   10% dd   17% sh 0.67 cal 0.56 | NEW cagr   43% dd   19% sh 1.27 cal 2.32
+   by year (cap 10, seed-average): 2022    1% 2023   15% 2024   36% 2025   62% 2026   13%
+   long-only book: n  359 PF 2.75 | ALL cagr   33% dd   24% sh 1.22 cal 1.41 | OLD cagr   43% dd   23% sh 1.62 cal 1.84 | NEW cagr   25% dd   24% sh 0.90 cal 1.05
+   short-only book: n  350 PF 1.25 | ALL cagr    3% dd   16% sh 0.26 cal 0.16 | OLD cagr   -4% dd   11% sh -0.37 cal -0.41 | NEW cagr   10% dd   16% sh 0.74 cal 0.63
+
+2. NEW SIGNAL FAMILIES (3 ATR stop, exit when the signal state ends; each alone in the same cap-10 portfolio):
+V1 Donchian 55/20              n  155 PF 2.20 | ALL cagr   13% dd   18% sh 0.76 cal 0.72 | OLD cagr   21% dd   18% sh 1.11 cal 1.21 | NEW cagr    5% dd   16% sh 0.36 cal 0.29
+      trades n=167 win 34% avg 8.75% PF 2.13 | long PF 2.72 short PF 0.65 | older PF 2.31 newer PF 1.93
+V2 Donchian 20/10              n  323 PF 2.32 | ALL cagr   20% dd   17% sh 1.09 cal 1.15 | OLD cagr   29% dd   17% sh 1.45 cal 1.73 | NEW cagr   11% dd   14% sh 0.69 cal 0.74
+      trades n=352 win 37% avg 7.02% PF 2.24 | long PF 2.95 short PF 0.91 | older PF 2.48 newer PF 2.04
+V3 TSMOM z60 in>1 out<0        n  124 PF 1.58 | ALL cagr    6% dd   13% sh 0.53 cal 0.46 | OLD cagr   18% dd   11% sh 1.18 cal 1.55 | NEW cagr   -4% dd   11% sh -0.32 cal -0.35
+      trades n=132 win 31% avg 4.07% PF 1.46 | long PF 2.89 short PF 0.14 | older PF 2.46 newer PF 0.60
+V4 ensemble 2-of-3             n  305 PF 2.07 | ALL cagr   15% dd   17% sh 0.86 cal 0.89 | OLD cagr   22% dd   17% sh 1.19 cal 1.36 | NEW cagr    7% dd   16% sh 0.51 cal 0.46
+      trades n=328 win 30% avg 5.59% PF 2.10 | long PF 2.87 short PF 0.84 | older PF 2.33 newer PF 1.87
+V5 ensemble 3-of-3             n  194 PF 1.73 | ALL cagr    6% dd   11% sh 0.55 cal 0.49 | OLD cagr   16% dd   10% sh 1.24 cal 1.63 | NEW cagr   -4% dd   10% sh -0.39 cal -0.39
+      trades n=197 win 27% avg 3.43% PF 1.71 | long PF 2.61 short PF 0.31 | older PF 2.82 newer PF 0.74
+
+3. RANKING when more than 10 candidates compete (current book trades):
+R0 random (= current)          n  624 PF 1.80 | ALL cagr   31% dd   21% sh 1.16 cal 1.49 | OLD cagr   31% dd   17% sh 1.34 cal 1.86 | NEW cagr   31% dd   21% sh 1.06 cal 1.48
+R1a rank by z60 high first     n  617 PF 1.91 | ALL cagr   31% dd   21% sh 1.17 cal 1.53 | OLD cagr   31% dd   17% sh 1.31 cal 1.80 | NEW cagr   32% dd   21% sh 1.09 cal 1.58
+R1b rank by z60 low first*     n  618 PF 1.99 | ALL cagr   34% dd   21% sh 1.24 cal 1.61 | OLD cagr   33% dd   17% sh 1.41 cal 1.96 | NEW cagr   35% dd   21% sh 1.15 cal 1.65
+R2 longs first, then low z60*  n  625 PF 1.98 | ALL cagr   34% dd   21% sh 1.23 cal 1.62 | OLD cagr   33% dd   17% sh 1.40 cal 1.94 | NEW cagr   35% dd   21% sh 1.14 cal 1.69
+R3 rank correlations with net return on the OLDER half: {"z":"0.026","dist":"-0.183","rs20":"-0.031","age":"-0.213","atr":"-0.320"} -> uses atr (low first)
+R3 older-half rule             n  629 PF 1.95 | ALL cagr   33% dd   21% sh 1.22 cal 1.60 | OLD cagr   34% dd   17% sh 1.43 cal 2.02 | NEW cagr   32% dd   21% sh 1.09 cal 1.57
+   (* = direction chosen after seeing research27, post-hoc)
+
+   POST-HOC-1 age filter (skip pullback entries into trends older than 30 days):
+   dropped 28 of 839 trades; the dropped ones: n=28 win 29% avg 12.90% PF 2.67 (older PF 0.81, newer PF 3.24)
+A30 age filter, random order   n  626 PF 1.85 | ALL cagr   31% dd   20% sh 1.17 cal 1.53 | OLD cagr   30% dd   17% sh 1.30 cal 1.75 | NEW cagr   33% dd   20% sh 1.10 cal 1.60
+A30 + low z60 first*           n  622 PF 2.04 | ALL cagr   35% dd   21% sh 1.26 cal 1.68 | OLD cagr   32% dd   17% sh 1.41 cal 1.93 | NEW cagr   37% dd   21% sh 1.18 cal 1.79
+A30 incl. nothing older (all)  n  626 PF 1.85 | ALL cagr   31% dd   20% sh 1.17 cal 1.53 | OLD cagr   30% dd   17% sh 1.30 cal 1.75 | NEW cagr   33% dd   20% sh 1.10 cal 1.60
+
+4. WALK-FORWARD RIDGE MODEL: each candidate is scored with a model fitted ONLY on trades that had already closed before its entry (min 150 trades).
+   model active from 2023-07-19 (716 of 839 candidates scored); comparisons below start on that day.
+current book (random order)    n  624 PF 1.80 | ALL cagr   42% dd   21% sh 1.41 cal 2.01 | OLD cagr   59% dd   17% sh 2.01 cal 3.54 | NEW cagr   31% dd   21% sh 1.06 cal 1.48
+W1 skip predicted<=0, random order n  413 PF 2.35 | ALL cagr   37% dd   22% sh 1.41 cal 1.70 | OLD cagr   45% dd   17% sh 2.07 cal 2.73 | NEW cagr   32% dd   22% sh 1.13 cal 1.45
+W2 skip <=0 and rank by score  n  411 PF 2.29 | ALL cagr   36% dd   22% sh 1.39 cal 1.65 | OLD cagr   45% dd   17% sh 2.07 cal 2.73 | NEW cagr   30% dd   22% sh 1.09 cal 1.38
+W3 rank by score only          n  626 PF 1.91 | ALL cagr   44% dd   21% sh 1.45 cal 2.10 | OLD cagr   64% dd   17% sh 2.15 cal 3.81 | NEW cagr   32% dd   21% sh 1.06 cal 1.51
+   score deciles: realised net return of candidates by predicted score (all scored candidates): Q1 n=179 avg 7.5% PF 2.31 | Q2 n=179 avg -0.1% PF 0.98 | Q3 n=179 avg 14.3% PF 4.91 | Q4 n=179 avg 0.7% PF 1.17
+   standardised coefficients (net return units per 1 sd): OLDER-half fit | NEWER-half fit | ALL-data fit
+     side(long=+1)             0.68 |   -1.57 |   -0.22
+     is pullback               0.87 |   -0.27 |    0.18
+     log age                  -1.02 |    0.54 |   -0.27
+     z60                      -0.01 |   -0.50 |   -0.34
+     dist to EMA50 (ATR)       0.11 |   -1.57 |   -0.45
+     rs20 (rank-0.5)           0.90 |    0.93 |    0.66
+     log ATR%                 -1.91 |    0.06 |   -0.66
+
+5. SIZING on: current book
+risk 0.25% per trade           n  624 PF 1.80 | ALL cagr   16% dd   14% sh 1.08 cal 1.14 | OLD cagr   15% dd    9% sh 1.28 cal 1.69 | NEW cagr   16% dd   14% sh 0.96 cal 1.16
+risk 0.50% per trade           n  624 PF 1.80 | ALL cagr   31% dd   21% sh 1.16 cal 1.49 | OLD cagr   31% dd   17% sh 1.34 cal 1.86 | NEW cagr   31% dd   21% sh 1.06 cal 1.48
+risk 0.75% per trade           n  624 PF 1.80 | ALL cagr   45% dd   26% sh 1.22 cal 1.75 | OLD cagr   46% dd   23% sh 1.38 cal 2.01 | NEW cagr   44% dd   25% sh 1.12 cal 1.77
+risk 1.00% per trade           n  624 PF 1.80 | ALL cagr   59% dd   32% sh 1.26 cal 1.88 | OLD cagr   62% dd   29% sh 1.41 cal 2.16 | NEW cagr   57% dd   30% sh 1.16 cal 1.87
+risk 1.50% per trade           n  624 PF 1.80 | ALL cagr   85% dd   41% sh 1.31 cal 2.06 | OLD cagr   92% dd   38% sh 1.45 cal 2.41 | NEW cagr   79% dd   41% sh 1.21 cal 1.93
+risk 2.00% per trade           n  624 PF 1.80 | ALL cagr  108% dd   50% sh 1.34 cal 2.17 | OLD cagr  120% dd   46% sh 1.48 cal 2.59 | NEW cagr   97% dd   49% sh 1.24 cal 1.96
+   R-multiples: win 25%, avg win 3.05R, avg loss -0.47R, expectancy 0.42R per trade; growth-optimal (Kelly) fraction for independent bets 10.4% of equity at risk per trade (half-Kelly 5.2%); with ~11 trades open at once and correlated coins the usable fraction is far lower
+
+   Drawdown odds (moving-block bootstrap of the book's own daily returns):
+   current book at 0.5% risk: 1-year outcomes over 4000 block-bootstrap years: median   30%, 5th pct  -16%, 95th pct  125%; P(loss) 17%; max drawdown median   17%, 95th pct   31%; P(drawdown>15%) 68%, P(>25%) 15%
+   current book at 1.0% risk: 1-year outcomes over 4000 block-bootstrap years: median   58%, 5th pct  -33%, 95th pct  364%; P(loss) 21%; max drawdown median   32%, 95th pct   54%; P(drawdown>15%) 99%, P(>25%) 79%
+   current book at 1.5% risk: 1-year outcomes over 4000 block-bootstrap years: median   79%, 5th pct  -49%, 95th pct  763%; P(loss) 24%; max drawdown median   46%, 95th pct   71%; P(drawdown>15%) 100%, P(>25%) 98%
+
+   VT volatility targeting (target = median 30-day daily vol of the OLDER half 0.71%, multiplier clipped to 0.5-1.5):
+current book                   n  624 PF 1.80 | ALL cagr   31% dd   21% sh 1.16 cal 1.49 | OLD cagr   31% dd   17% sh 1.34 cal 1.86 | NEW cagr   31% dd   21% sh 1.06 cal 1.48
+current book + VT              n  624 PF 1.80 | ALL cagr   31% dd   21% sh 1.18 cal 1.50 | OLD cagr   31% dd   18% sh 1.26 cal 1.72 | NEW cagr   31% dd   21% sh 1.11 cal 1.50
+
+6. ADOPTION CHECK versus the current book on identical days (paired moving-block bootstrap of the daily return difference, 20-day blocks, 4000 draws, annualised):
+   A30 age filter                     mean daily return difference 0.1%/yr, 90% interval [-1.7, 1.9], P(better) 0.54; Sharpe 1.18 vs 1.17
+   W1 skip predicted<=0, random order (from model start) mean daily return difference -4.2%/yr, 90% interval [-16.0, 6.9], P(better) 0.27; Sharpe 1.41 vs 1.41
+   W2 skip <=0 and rank by score (from model start) mean daily return difference -4.9%/yr, 90% interval [-17.2, 6.7], P(better) 0.24; Sharpe 1.39 vs 1.41
+   W3 rank by score only (from model start) mean daily return difference 1.6%/yr, 90% interval [-2.0, 5.5], P(better) 0.76; Sharpe 1.45 vs 1.41
+   V1 Donchian 55/20                  mean daily return difference -16.8%/yr, 90% interval [-32.6, -4.5], P(better) 0.01; Sharpe 0.76 vs 1.17
+   V2 Donchian 20/10                  mean daily return difference -10.8%/yr, 90% interval [-27.2, 2.1], P(better) 0.08; Sharpe 1.09 vs 1.17
+   V3 TSMOM z60 in>1 out<0            mean daily return difference -23.5%/yr, 90% interval [-47.1, -5.1], P(better) 0.01; Sharpe 0.53 vs 1.17
+   V4 ensemble 2-of-3                 mean daily return difference -15.1%/yr, 90% interval [-29.6, -4.0], P(better) 0.01; Sharpe 0.87 vs 1.17
+   V5 ensemble 3-of-3                 mean daily return difference -24.3%/yr, 90% interval [-48.0, -5.8], P(better) 0.01; Sharpe 0.55 vs 1.17

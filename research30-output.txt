@@ -1,0 +1,38 @@
+EMA 14/35 stop 2 ATR               trades 1231 PF 1.96 | ALL cagr   32% dd   24% sh 1.02 | OLD cagr   23% sh 0.95 | NEW cagr   40% sh 1.07
+EMA 14/50 stop 2 ATR               trades 1044 PF 1.79 | ALL cagr   28% dd   31% sh 0.99 | OLD cagr   22% sh 0.83 | NEW cagr   34% sh 1.12
+EMA 14/70 stop 2 ATR               trades  902 PF 1.58 | ALL cagr   12% dd   32% sh 0.51 | OLD cagr    6% sh 0.37 | NEW cagr   16% sh 0.60
+EMA 20/35 stop 2 ATR               trades 1170 PF 1.98 | ALL cagr   20% dd   29% sh 0.85 | OLD cagr   17% sh 0.74 | NEW cagr   23% sh 0.94
+EMA 20/50 stop 2 ATR               trades 1014 PF 1.70 | ALL cagr   28% dd   30% sh 1.01 | OLD cagr   23% sh 0.90 | NEW cagr   31% sh 1.10
+EMA 20/70 stop 2 ATR               trades  848 PF 1.58 | ALL cagr   14% dd   25% sh 0.63 | OLD cagr   17% sh 0.73 | NEW cagr   12% sh 0.56
+EMA 28/35 stop 2 ATR               trades 1128 PF 1.95 | ALL cagr   27% dd   26% sh 1.06 | OLD cagr   12% sh 0.62 | NEW cagr   41% sh 1.37
+EMA 28/50 stop 2 ATR               trades  974 PF 1.74 | ALL cagr   25% dd   29% sh 0.92 | OLD cagr   22% sh 0.85 | NEW cagr   28% sh 0.98
+EMA 28/70 stop 2 ATR               trades  806 PF 1.64 | ALL cagr   19% dd   28% sh 0.75 | OLD cagr   17% sh 0.73 | NEW cagr   21% sh 0.75
+EMA 14/35 stop 3 ATR               trades 1060 PF 2.03 | ALL cagr   40% dd   23% sh 1.26 | OLD cagr   24% sh 1.03 | NEW cagr   56% sh 1.44
+EMA 14/50 stop 3 ATR               trades  897 PF 1.92 | ALL cagr   29% dd   27% sh 1.08 | OLD cagr   14% sh 0.69 | NEW cagr   44% sh 1.36
+EMA 14/70 stop 3 ATR               trades  751 PF 1.76 | ALL cagr   22% dd   29% sh 0.87 | OLD cagr   17% sh 0.74 | NEW cagr   26% sh 0.98
+EMA 20/35 stop 3 ATR               trades  983 PF 2.15 | ALL cagr   36% dd   25% sh 1.30 | OLD cagr   17% sh 0.82 | NEW cagr   54% sh 1.64
+EMA 20/50 stop 3 ATR (CURRENT)     trades  839 PF 1.95 | ALL cagr   31% dd   21% sh 1.16 | OLD cagr   17% sh 0.86 | NEW cagr   45% sh 1.37
+EMA 20/70 stop 3 ATR               trades  703 PF 1.73 | ALL cagr   21% dd   21% sh 0.95 | OLD cagr   22% sh 1.01 | NEW cagr   21% sh 0.91
+EMA 28/35 stop 3 ATR               trades  909 PF 2.19 | ALL cagr   29% dd   23% sh 1.11 | OLD cagr    5% sh 0.33 | NEW cagr   55% sh 1.56
+EMA 28/50 stop 3 ATR               trades  798 PF 1.77 | ALL cagr   14% dd   26% sh 0.72 | OLD cagr    7% sh 0.44 | NEW cagr   21% sh 0.94
+EMA 28/70 stop 3 ATR               trades  650 PF 1.63 | ALL cagr   15% dd   27% sh 0.72 | OLD cagr   12% sh 0.62 | NEW cagr   18% sh 0.80
+EMA 14/35 stop 4 ATR               trades  928 PF 2.02 | ALL cagr   38% dd   22% sh 1.27 | OLD cagr   30% sh 1.15 | NEW cagr   47% sh 1.37
+EMA 14/50 stop 4 ATR               trades  786 PF 1.88 | ALL cagr   30% dd   28% sh 1.07 | OLD cagr   22% sh 0.90 | NEW cagr   37% sh 1.20
+EMA 14/70 stop 4 ATR               trades  680 PF 1.74 | ALL cagr   15% dd   28% sh 0.64 | OLD cagr    9% sh 0.48 | NEW cagr   20% sh 0.75
+EMA 20/35 stop 4 ATR               trades  848 PF 2.20 | ALL cagr   37% dd   23% sh 1.16 | OLD cagr   17% sh 0.80 | NEW cagr   57% sh 1.41
+EMA 20/50 stop 4 ATR               trades  729 PF 1.99 | ALL cagr   33% dd   21% sh 1.18 | OLD cagr   27% sh 1.12 | NEW cagr   39% sh 1.23
+EMA 20/70 stop 4 ATR               trades  632 PF 1.72 | ALL cagr   24% dd   32% sh 0.82 | OLD cagr    2% sh 0.21 | NEW cagr   46% sh 1.13
+EMA 28/35 stop 4 ATR               trades  750 PF 2.22 | ALL cagr   29% dd   20% sh 1.12 | OLD cagr   12% sh 0.72 | NEW cagr   46% sh 1.38
+EMA 28/50 stop 4 ATR               trades  671 PF 1.77 | ALL cagr   18% dd   28% sh 0.78 | OLD cagr   12% sh 0.67 | NEW cagr   24% sh 0.87
+EMA 28/70 stop 4 ATR               trades  574 PF 1.42 | ALL cagr    4% dd   28% sh 0.26 | OLD cagr    1% sh 0.13 | NEW cagr    6% sh 0.35
+
+Sharpe over the 27 books: min 0.26, median 0.99, max 1.30; current 1.16 (rank 23 of 27 from the bottom). Books with Sharpe >= 0.9 and positive CAGR in both halves: 16 of 27 (59%) -> NOT a clear plateau.
+  stop 2 ATR: mean Sharpe 0.86, mean CAGR   23%, mean max drawdown   28%
+  stop 3 ATR: mean Sharpe 1.02, mean CAGR   26%, mean max drawdown   25%
+  stop 4 ATR: mean Sharpe 0.92, mean CAGR   25%, mean max drawdown   26%
+  EMA fast 14: mean Sharpe 0.97
+  EMA fast 20: mean Sharpe 1.01
+  EMA fast 28: mean Sharpe 0.83
+  EMA slow 35: mean Sharpe 1.13
+  EMA slow 50: mean Sharpe 0.99
+  EMA slow 70: mean Sharpe 0.68
