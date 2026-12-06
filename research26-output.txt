@@ -1,0 +1,13 @@
+pullback-resume trades 595, flip trades 569
+
+SLIPPAGE per side / extra on stop fills (pullback-resume | flip baseline):
+ 0% / 0%: PB ALL n=595 win 27% avg 5.14% PF 1.99 (older 2.00, newer 1.98) | FLIP ALL 1.99
+ 0.1% / 0.3%: PB ALL n=595 win 26% avg 4.85% PF 1.90 (older 1.91, newer 1.89) | FLIP ALL 1.88
+ 0.2% / 0.5%: PB ALL n=595 win 26% avg 4.60% PF 1.82 (older 1.83, newer 1.81) | FLIP ALL 1.79
+ 0.3% / 1%: PB ALL n=595 win 25% avg 4.25% PF 1.72 (older 1.73, newer 1.71) | FLIP ALL 1.69
+
+PURGED SPLIT: older n=241 win 22% avg 2.35% PF 1.41 | newer n=336 win 28% avg 5.03% PF 1.96 | dropped 18
+VOLATILITY terciles: low n=198 win 24% avg 3.77% PF 2.01 | mid n=198 win 28% avg 4.60% PF 1.90 | high n=199 win 27% avg 6.18% PF 1.84
+SIDE: long n=289 win 22% avg 9.12% PF 2.61 | short n=306 win 30% avg 0.82% PF 1.16
+OVERLAP: 325 of 595 pullback entries (55%) happen while a flip trade of the same coin and direction is already open (so they are the same trend, entered later); 270 are in trends the flip rule did not trade.
+NON-OVERLAPPING pullback entries alone: n=270 win 27% avg 7.50% PF 2.12

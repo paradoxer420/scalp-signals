@@ -143,3 +143,10 @@ Adopted from a pasted quant checklist: extra slippage, regime split, purged spli
 - Purged split (older = fully closed before the cut, newer = entered 20+ days after it): 1.57 / 1.34.
 - Regimes (with 0.1% slippage): by entry year 2023 2.27, 2024 2.78, **2025 0.98 (flat)**, 2026 1.64; volatility terciles 1.96 / 2.52 / **1.17**; longs 2.27, **shorts 1.21**; BTC aligned 1.66, mixed 3.07, against 1.52.
 - Post-mortem: the worst 10% (avg -13% per trade) are mostly stop-outs (43% vs 5% overall) with short holds (8 vs 18 days), slightly higher volatility coins; no strong clustering by coin or month. No rule change made.
+
+## Daily pullback-resume (research25/26) and microstructure translations (research24)
+Invented after the swing results, so judged strictly. Rule: in an established daily trend (close vs EMA50, EMA20 vs EMA50, same state two days running) a day that dips to the EMA20 and closes back above it (short: mirror) with a bullish body is an entry at the next open; stop = lower of the last two days' lows minus 0.5 ATR (skip if over 20% away); exit when the trend state breaks or the stop hits. Costs: 0.05% fee + 0.1% slippage per side, 0.3% worse stop fills.
+- 25 coins, ~1,300 days: n=595, PF 1.90 (older 1.87 / newer 1.92), positive every year (2023 1.72, 2024 1.93, 2025 2.17, 2026 1.72). Slippage 0.2%/0.5%: 1.82; 0.3%/1%: 1.72. Purged split 1.41 / 1.96. Volatility terciles 2.01 / 1.90 / 1.84. Longs 2.61, shorts only 1.16.
+- 55% of its entries overlap trades the flip rule already takes; the non-overlapping 45% alone give PF 2.12 (n=270). Flip baseline on the same sample: 1.88.
+- Caveats: survivorship (today's biggest coins), correlated coins, many variants tried across the project. On the page it is a second entry type in the Swing book with its own forward-log tag; trust only the forward log.
+- research24 (taker-buy flow absorption and pushes on 50 coins, 1h and 15m): PF 0.65-0.90 everywhere, no edge. The 1m spot-vs-perp lead-lag part returned NaN (spot data did not load), so it is untested. Order-book edges (micro-price, OBI, VPIN) cannot be tested with candles.

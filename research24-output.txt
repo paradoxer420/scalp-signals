@@ -1,0 +1,17 @@
+
+PART F, 1h: 50 coins, ~4500 candles each
+ abs_flow: ALL n=4188 win 41% avg -0.093% PF 0.80 | older n=2094 win 41% avg -0.095% PF 0.79 | newer n=2094 win 40% avg -0.092% PF 0.81
+ abs_fade: ALL n=4188 win 40% avg -0.111% PF 0.77 | older n=2094 win 39% avg -0.109% PF 0.76 | newer n=2094 win 40% avg -0.112% PF 0.78
+ push_cont: ALL n=777 win 44% avg -0.055% PF 0.90 | older n=388 win 43% avg -0.140% PF 0.77 | newer n=389 win 46% avg 0.029% PF 1.05
+ push_rev: ALL n=777 win 39% avg -0.150% PF 0.77 | older n=388 win 42% avg -0.043% PF 0.93 | newer n=389 win 36% avg -0.257% PF 0.62
+
+PART F, 15m: 50 coins, ~4500 candles each
+ abs_flow: ALL n=10534 win 40% avg -0.103% PF 0.68 | older n=5267 win 39% avg -0.080% PF 0.72 | newer n=5267 win 40% avg -0.126% PF 0.65
+ abs_fade: ALL n=10534 win 40% avg -0.085% PF 0.73 | older n=5267 win 38% avg -0.107% PF 0.65 | newer n=5267 win 42% avg -0.063% PF 0.81
+ push_cont: ALL n=3486 win 39% avg -0.068% PF 0.80 | older n=1743 win 37% avg -0.097% PF 0.68 | newer n=1743 win 41% avg -0.040% PF 0.90
+ push_rev: ALL n=3486 win 39% avg -0.123% PF 0.67 | older n=1743 win 37% avg -0.113% PF 0.63 | newer n=1743 win 42% avg -0.133% PF 0.69
+
+PART L: spot vs perp 1m lead-lag (about 30 days)
+ BTCUSDT: minutes 43493; corr(gap_now, perp next 1m) NaN, next 5m NaN; mean |gap| 0.0000%; trades when |gap|>=0.03%: n=0
+ ETHUSDT: minutes 43493; corr(gap_now, perp next 1m) NaN, next 5m NaN; mean |gap| 0.0000%; trades when |gap|>=0.03%: n=0
+ SOLUSDT: minutes 43493; corr(gap_now, perp next 1m) NaN, next 5m NaN; mean |gap| 0.0000%; trades when |gap|>=0.03%: n=0

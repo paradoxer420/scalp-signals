@@ -1,0 +1,6 @@
+X1: ALL n=595 win 26% avg 4.85% PF 1.90 | older n=245 win 23% avg 4.86% PF 1.87 | newer n=350 win 29% avg 4.85% PF 1.92 | 2.8 entries/week, avg hold 20.4 days, avg stop 10.2%
+   long n=289 win 22% avg 9.12% PF 2.61 | short n=306 win 30% avg 0.82% PF 1.16
+   by year: 2022 n=4 win 0% avg -3.64% PF 0.00 | 2023 n=114 win 24% avg 3.82% PF 1.72 | 2024 n=141 win 25% avg 5.51% PF 1.93 | 2025 n=157 win 27% avg 6.85% PF 2.17 | 2026 n=179 win 30% avg 3.43% PF 1.72
+X2: ALL n=595 win 31% avg 4.50% PF 1.71 | older n=241 win 29% avg 3.21% PF 1.48 | newer n=354 win 33% avg 5.37% PF 1.87 | 2.8 entries/week, avg hold 20.7 days, avg stop 10.4%
+   long n=284 win 25% avg 8.36% PF 2.16 | short n=311 win 38% avg 0.97% PF 1.17
+   by year: 2022 n=4 win 0% avg -4.66% PF 0.00 | 2023 n=108 win 31% avg 1.91% PF 1.31 | 2024 n=144 win 29% avg 4.08% PF 1.57 | 2025 n=152 win 32% avg 7.28% PF 2.12 | 2026 n=187 win 34% avg 4.25% PF 1.74
