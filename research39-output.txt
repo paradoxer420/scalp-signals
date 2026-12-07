@@ -1,0 +1,17 @@
+
+=== N1, 2022-01..2026-08 ===
+all   n=66736 win 47% net -0.234% PF 0.90
+long  n=33048 win 44% net -0.304% PF 0.88 | short n=33688 win 50% net -0.166% PF 0.93
+by year: 2022 PF 0.91 net -0.20% | 2023 PF 0.88 net -0.23% | 2024 PF 0.89 net -0.26% | 2025 PF 0.92 net -0.20% | 2026 PF 0.90 net -0.30%
+
+=== N2, 2022-01..2026-08 ===
+all   n=34483 win 47% net -0.176% PF 0.92
+long  n=17662 win 44% net -0.211% PF 0.91 | short n=16821 win 49% net -0.139% PF 0.94
+by year: 2022 PF 0.94 net -0.14% | 2023 PF 0.92 net -0.15% | 2024 PF 0.92 net -0.19% | 2025 PF 0.92 net -0.19% | 2026 PF 0.91 net -0.23%
+
+=== N3, 2022-01..2026-08 ===
+all   n=33070 win 47% net -0.176% PF 0.92
+long  n=16846 win 44% net -0.229% PF 0.91 | short n=16224 win 50% net -0.120% PF 0.95
+by year: 2022 PF 0.93 net -0.16% | 2023 PF 0.93 net -0.13% | 2024 PF 0.89 net -0.26% | 2025 PF 0.91 net -0.22% | 2026 PF 0.96 net -0.10%
+
+GATE: no rule qualifies. The holdout stays unopened.

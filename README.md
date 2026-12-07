@@ -226,3 +226,10 @@ Asked for only if proven better. June to December 2026, point-in-time top 30, fe
 | M4 4-hour channel breakout | 13,398 | 0.63 | 0.64 / 0.62 |
 
 Every one also lost before costs (gross -0.05% to -0.09% a trade), so cheaper fees would not rescue them.
+
+## 2026-12-07: limit orders and rules mined from the data (research37-39); none passed
+- **Limit entries, maker fee (research37, test37).** A fill counts only if price trades 0.02% beyond the order. Pullback to EMA20: profit factor 0.84 on 2022 to May 2025, 1.13 since (halves 1.25 / 1.00), fills 15% of orders. Buy-the-dip with a limit target, 1h: 0.85 / 0.84, wins 54% and still loses. Same on 15m: 0.81. Nothing passed.
+- **Data scan (research38).** 12 measurements (past returns, stretch, volatility, volume, funding, place in range, strength vs BTC) at 1, 4, 24 and 72 hour holds, plus hour of day, 2022 to August 2026. None earned 0.3% per position before costs; at 1 and 4 hours the effects were 0.001% to 0.025% against about 0.2% in costs.
+- **Invented rules (research39).** Three blends of the nearest misses, held 24 hours: profit factor 0.90 to 0.92, losing in every year. The September 2026 onward holdout was therefore never opened for them.
+- **How many things have been tried:** about 54 rule variants plus about 72 scan tests, so roughly 125. A lone marginal winner from here on is more likely luck than skill.
+- **On the page:** no new rule. The scalp card now checks every listed coin (rows beyond the 30 tested are marked) and lists trades still running. The paper log shows trades on the untested coins on separate lines.

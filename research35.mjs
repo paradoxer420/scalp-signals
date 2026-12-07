@@ -87,7 +87,7 @@ function rules(s,R,btc,dead){const T={R1:[],R2:[],R3:[],R4:[],R5:[],R6:[]},n=R.l
  return T}
 export const gross=t=>t.g*(t.ex/t.e-1)+(t.b0?-t.g*(t.bx/t.b0-1):0);
 export const net=t=>gross(t)-2*(FEE+SLIP)-(t.stopped?SPEN:0)-t.g*fsum(t.s,t.t0,t.tx)+(t.b0?-2*(FEE+HSLIP)+t.g*fsum('BTCUSDT',t.t0,t.tx):0);
-export {rules,walk,member};
+export {rules,walk,member,fsum};
 
 if(process.argv[1].endsWith('research35.mjs')){
  const ALL={R1:{OLD:[],NEW:[]},R2:{OLD:[],NEW:[]},R3:{OLD:[],NEW:[]},R4:{OLD:[],NEW:[]},R5:{OLD:[],NEW:[]},R6:{OLD:[],NEW:[]}};
