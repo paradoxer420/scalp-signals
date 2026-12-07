@@ -1,0 +1,24 @@
+
+=== K1 DOUBLE BOTTOM / TOP (daily): FAIL ===
+all   n=230 win 58% net 1.03% PF 1.12
+older n=87 win 62% net 2.36% PF 1.26  (to 2023-08-04)
+newer n=140 win 55% net -0.25% PF 0.97
+since June 2025 n=64 win 47% net -2.59% PF 0.73
+long  n=148 win 64% net 2.40% PF 1.30 | short n=82 win 48% net -1.44% PF 0.86
+by year: 2020 PF 1.71 (29) | 2021 PF 3.34 (11) | 2022 PF 0.52 (24) | 2023 PF 1.92 (57) | 2024 PF 0.81 (40) | 2025 PF 0.63 (29) | 2026 PF 1.04 (40)
+BTC volatility: low PF 1.21 | mid 1.33 | high 0.73
+measure rule: target reached before the stop 54%, stopped first 37%, neither in 60 days 9%
+price back on the wrong side of the breakout: after 1 week 42%, after 1 month 45%
+
+=== K2 RECTANGLE breakout (daily): FAIL ===
+all   n=76 win 74% net 6.14% PF 2.17
+older n=26 win 73% net 7.06% PF 2.30  (to 2023-09-07)
+newer n=48 win 73% net 5.42% PF 2.01
+since June 2025 n=21 win 67% net 2.01% PF 1.25
+long  n=54 win 78% net 7.33% PF 2.56 | short n=22 win 64% net 3.22% PF 1.49
+by year: 2020 PF 6.13 (12) | 2021 PF 99.00 (1) | 2022 PF 0.42 (8) | 2023 PF 4.66 (17) | 2024 PF 4.38 (13) | 2025 PF 0.50 (9) | 2026 PF 2.11 (16)
+BTC volatility: low PF 1.10 | mid 5.66 | high 99.00
+measure rule: target reached before the stop 67%, stopped first 18%, neither in 60 days 14%
+price back on the wrong side of the breakout: after 1 week 26%, after 1 month 30%
+
+PASSED: nothing

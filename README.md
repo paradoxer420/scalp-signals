@@ -233,3 +233,18 @@ Every one also lost before costs (gross -0.05% to -0.09% a trade), so cheaper fe
 - **Invented rules (research39).** Three blends of the nearest misses, held 24 hours: profit factor 0.90 to 0.92, losing in every year. The September 2026 onward holdout was therefore never opened for them.
 - **How many things have been tried:** about 54 rule variants plus about 72 scan tests, so roughly 125. A lone marginal winner from here on is more likely luck than skill.
 - **On the page:** no new rule. The scalp card now checks every listed coin (rows beyond the 30 tested are marked) and lists trades still running. The paper log shows trades on the untested coins on separate lines.
+
+## 2026-12-07: price-action setups from Al Brooks' "Trading Ranges" book (research40, brooks.js); none passed
+Fixed-rule versions of the book's ideas (the book itself relies on judgement). Point-in-time top 30, delisted included, costs and funding counted. Profit factor 2022 to May 2025 / since June 2025:
+- Second entry with the daily trend, 1h: 0.81 / 1.01. On 4h: **0.91 / 1.22** (newer halves 1.16 and 1.29; longs 0.80, shorts 1.11). The 4h one is on the page, paper-only.
+- Fading a failed breakout from a sideways market: 0.85 / 0.81.
+- The claim that about 80% of such breakouts fail was not seen on 1h crypto: in 14,073 breakouts, 45% closed back inside within 5 candles first and 43% ran one more ATR first (12% neither).
+- Already tested here earlier in other forms, so not re-run: pullback to the average (research34, 37), stop-run reversal (research10), climax fades (research10, 35), narrow-candle breakout (NR7), channel breakout (research35).
+- About 128 things have now been tried in this project.
+
+## 2026-12-07: two daily patterns from Bulkowski's "Trading Classic Chart Patterns" (research41, rectangle.js)
+The book's figures are stock moves measured to the best later price with no costs, so they are not trade results. Measured here as trades: daily candles, point-in-time top 50 from 2020, delisted included, costs and funding counted, halves split with a 20-day gap.
+- **Double bottom / top** (entered on the close past the middle peak): 230 trades, profit factor 1.26 older / 0.97 newer, 0.73 since June 2025. Failed.
+- **Rectangle breakout:** 76 trades, 74% won, profit factor 2.30 / 2.01, 1.25 on 21 trades since June 2025; 2022 and 2025 lost. Under our 200 minimum, so not proven. On the page as paper-only. The stop is far (median 24% against a 19% target), which is part of why it wins often.
+- The book's "measure rule" (price reaching one pattern height past the break) happened first in 54% of double patterns and 67% of rectangles; after a month price was back past the breakout in 45% and 30%.
+- Left out: triangles and head-and-shoulders (too many free choices in drawing the lines) and the book's scoring filters. About 130 things have now been tried in this project.

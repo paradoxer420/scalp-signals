@@ -40,14 +40,18 @@ th:first-child,td:first-child{text-align:left}tr.sc{cursor:pointer}tr.sc:hover{b
 <div class="card" id="today" style="border-color:var(--g)">Loading…</div>
 <div class="card" id="swingCard"><h3>Swing book: daily trend-following. Flat since late 2022 on a fair test: unproven</h3><div class="mut" style="margin:2px 0 4px"><label>Risk per trade <select id="swrisk" onchange="localStorage.setItem('swing_risk',this.value);renderSwing()"><option value="0.0025">0.25%</option><option value="0.0035">0.35%</option><option value="0.005">0.5%</option><option value="0.0075">0.75%</option><option value="0.01">1%</option></select></label> <span id="swodds"></span></div><div id="swing" class="mut">Loading daily candles…</div></div>
 <div class="card" style="border-color:var(--r)"><h3>Scalp signals (1h): two rules, neither passed testing. Paper-trade only</h3><div id="scalp" class="mut">Loading 1h candles…</div></div>
+<div class="card" style="border-color:var(--r)"><h3>Price action, 4-hour second entry (holds up to 4 days). Did not pass testing: paper-trade only</h3><div id="brooks" class="mut">Loading 4h candles…</div></div>
+<div class="card" style="border-color:var(--r)"><h3>Rectangle breakout, daily (holds up to 60 days). Only 76 test trades: paper-trade only</h3><div id="rect" class="mut">Loading daily candles…</div></div>
 <div class="card" style="border-color:var(--r)"><h3>New-listing fade: short a new coin on its 8th day, hedged with BTC. Passed the tests: paper-trade until 20+ live trades</h3><div id="listing" class="mut">Loading new listings…</div></div>
 <div class="card" id="mkt"></div>
 <div class="card"><h3>CME gap fade: Sunday weekend-gap trade on BTC and ETH (paper-trade only: too few test trades)</h3><div id="cme" class="mut">Loading…</div></div>
-<div class="card"><h3>Paper trading log (scalp, new-listing fade, CME gap fade, and closed trades of removed strategies)</h3><div id="paper" class="mut"></div><button id="clearpaper" style="margin-top:6px">Clear log</button> <button id="copypaper" style="margin-top:6px" title="Copies the whole log as text so you can paste it to me or save it">Copy log</button></div>
+<div class="card"><h3>Paper trading log (scalp, price action, rectangle, new-listing fade, CME gap fade, and closed trades of removed strategies)</h3><div id="paper" class="mut"></div><button id="clearpaper" style="margin-top:6px">Clear log</button> <button id="copypaper" style="margin-top:6px" title="Copies the whole log as text so you can paste it to me or save it">Copy log</button></div>
 <div class="card"><h3>Scanner: trend per coin (click a row)</h3><div style="max-height:520px;overflow:auto"><table id="scan"></table></div></div>
 <div class="card mut">Signals use <b>closed</b> candles only (no repainting). Entry = next candle open. Not financial advice; test with paper/tiny size first.</div>
 </div></main>
 <script src="lightweight-charts.js"></script>
+<script src="brooks.js"></script>
+<script src="rectangle.js"></script>
 <script>
 const API='https://fapi.binance.com/fapi/v1/klines',$=id=>document.getElementById(id);let SYMS=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT'];
 // Binance USDT-M perpetual futures, crypto only (underlyingType COIN), top 50 by 24h volume
@@ -131,7 +135,7 @@ function renderSwing(){const p=P(),all=[],allPB=[],open=[];let have=0;
  <div class="mut" style="margin:4px 0">${fwd}</div><details style="margin:4px 0"><summary class="mut">Evidence and caveats (since late 2022: profit factor <b>1.01</b> on a fair test)</summary><div class="mut">Track record of this exact rule on the ${have} coins' last 500 days (loaded now, fees included): ${all.length} trades, profit factor <b>${f(pf(all.map(x=>x.r)))}</b> (older half ${f(pf(all.filter(x=>x.t0<cut).map(x=>x.r)))} / newer half ${f(pf(all.filter(x=>x.t0>=cut).map(x=>x.r)))}). That figure uses today's biggest coins, which picks winners with hindsight, so it flatters the rule. <b class="no">Fair test (research32, 2020 to December 2026, 653 coins including 135 delisted, each month's 50 biggest, fees, slippage and funding counted):</b> profit factor 1.71 over all years, but 2.95 before October 2022 and <b>1.01 since</b>. As a portfolio (10 open at most, 0.5% risk): 14% a year overall, 46% a year before October 2022, −1% a year since. With only the 25 biggest coins it did better since (1.13, +6% a year). Longs 2.12, shorts 1.06. Earlier figures of 1.9 on this page came from the hindsight coin list. Coins whose stop would be over 20% away are skipped. Judge it by the forward log.</div></details>
 ${list.filter(x=>x.fresh).map(row).join('')}${list.some(x=>!x.fresh)?`<details style="margin-top:4px"><summary class="mut">${list.filter(x=>!x.fresh).length} older open trends (do not enter; only manage if you hold them)</summary><div style="max-height:300px;overflow:auto">${list.filter(x=>!x.fresh).slice(0,30).map(row).join('')}</div></details>`:''}`}
 function renderToday(){const f=window.swingFresh,n=evRows.length,k=window.scalpFresh||0;if(f==null)return;
- $('today').innerHTML=`<div class="big ${f?'long':'wait'}">${f?'SWING: '+f+' fresh entr'+(f>1?'ies':'y')+' to size':'SWING: nothing to do today'}</div><div class="mut">Nothing here has live proof yet: paper-trade or size tiny. Scalp: <b>${k}</b> signal${k===1?'':'s'} this hour (rules that did not pass testing: paper only). New-listing fade: <b>${window.listFresh||0}</b> today. CME gap fade: <b>${n}</b> setup${n===1?'':'s'} now (paper only).</div>`}
+ $('today').innerHTML=`<div class="big ${f?'long':'wait'}">${f?'SWING: '+f+' fresh entr'+(f>1?'ies':'y')+' to size':'SWING: nothing to do today'}</div><div class="mut">Nothing here has live proof yet: paper-trade or size tiny. Scalp: <b>${k}</b> signal${k===1?'':'s'} this hour (rules that did not pass testing: paper only). Price action 4h: <b>${window.brooksOrders||0}</b> order${window.brooksOrders===1?'':'s'} (paper only). Rectangle breakout: <b>${window.rectFresh||0}</b> today (paper only). New-listing fade: <b>${window.listFresh||0}</b> today. CME gap fade: <b>${n}</b> setup${n===1?'':'s'} now (paper only).</div>`}
 function swingPick(s,tf){$('sym').value=s;$('tf').value=tf||'1d';busy=0;refresh()}
 function render(){const sym=$('sym').value||SYMS[0],tf=$('tf').value,raw=cache[sym+tf];if(!raw)return;buildRegime();renderMarket();try{renderSwing()}catch(e){$('swing').textContent='swing error: '+e.message}renderEvents();
  cs.setData(raw.map(k=>({time:k.t,open:k.o,high:k.h,low:k.l,close:k.c})));
@@ -171,6 +175,56 @@ function scalpRows(){const shorts=P().shorts,rows=[],open=[];let have=0;
   for(const [name,m] of Object.entries(SCALPS)){const p=m.run(R,D1);if(!p||(p.g<0&&!shorts))continue;const k=R[R.length-1];
    (p.t0===k.t?rows:open).push({s,tf:'1h',g:p.g,px:p.e,now:k.c,pl:{sl:p.sl,tp:null},slp:p.sp*100,t:p.t0,name,wide:rank>=30,hit:p.g>0?k.l<=p.sl:k.h>=p.sl})}});
  return{rows,have,open:open.sort((a,b)=>b.t-a.t)}}
+// PRICE ACTION 4h (research40 "B2"; the rules live in brooks.js). Replays the coin to see if a trade is already running, else gives the stop order for the candle now forming.
+function brooksState(R,D1){const n=R.length-1,C=R.slice(0,n),x=BROOKS.prep(C),day=dayTrendAt(D1),find=i=>{const g=day(C[i].t+14400);return g?BROOKS.second(C,i,g,x):null};
+ let last=0;for(let i=68;i<n-1;i++){const s=find(i);if(!s)continue;const w=BROOKS.walk(R,i,s);if(w.state==='nofill')continue;if(w.state==='open')return{open:{...s,entry:w.entry,t0:R[i+1].t}};last=i=w.j}
+ const s=last<n-1?find(n-1):null;return{order:s?{...s,t0:R[n].t,state:BROOKS.walk(R,n-1,s).state}:null}}
+function settle4h(x,R,fee){const j=R.findIndex(k=>k.t===x.t0);
+ if(j<1){if(R.length&&R[0].t>=x.t0)x.st='gone';return}
+ const w=BROOKS.walk(R,j-1,{g:x.d,trig:x.entry,sl:x.sl,tp:x.tp});
+ if(w.state==='nofill'){if(j<R.length-1)x.st='gone';return} // the stop order was never reached: not a trade
+ if(w.state==='open')return;
+ x.st=w.state;x.entry=w.entry;x.pnl=x.d*(w.ex-w.entry)/w.entry*100-(fee*100+0.05)-(w.state==='tp'?0.02:fee*100+0.05)-(w.state==='sl'?0.1:0)}
+// end of price-action logic
+function brooksRows(){const shorts=P().shorts,orders=[],open=[];let have=0;
+ SYMS.forEach((s,rank)=>{const R=hc[s+'4h'],D1=hc[s+'1d'];if(!R||!D1||R.length<200||D1.length<60||R[R.length-1].t+14820<Date.now()/1000)return;have++;
+  const st=brooksState(R,D1),p=st.order||st.open;if(!p||(p.g<0&&!shorts))return;
+  (st.order?orders:open).push({s,tf:'4h',name:'b4h',g:p.g,px:st.order?p.trig:p.entry,now:R[R.length-1].c,pl:{sl:p.sl,tp:p.tp},slp:p.risk*100,t:p.t0,state:p.state,wide:rank>=30})});
+ return{orders,have,open:open.sort((a,b)=>b.t-a.t)}}
+function renderBrooks(b){const risk=$('acc').value*$('risk').value/100,ci=P().fee+0.0005,fee=P().fee;
+ // trader's equation: share of wins needed to break even if the trade ends at the target or the stop
+ const need=r=>{const R=r.slp/100;return Math.round(100*(R+2*ci+0.001)/(3*R+ci+0.0008))};
+ const side=r=>`<b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b>`,row=(r,h)=>`<div onclick="swingPick('${r.s}','4h')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)">${h}</div>`;
+ $('brooks').innerHTML=(b.orders.length?b.orders.map(r=>row(r,`${side(r)} <span class="mut">· ${r.g>0?'buy':'sell'} stop at ${fmt(r.px)} · ${r.state==='nofill'?'waiting, cancel at '+new Date((r.t+14400)*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):r.state==='sl'?'already triggered and stopped':'already triggered, now '+fmt(r.now)}${r.wide?' · coin outside the tested 30':''}</span><div class="mut"><span class="no">stop ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">target ${fmt(r.pl.tp)}</span> · size ≈ $${(risk/(r.slp/100)).toFixed(0)} · needs ${need(r)}% wins to break even</div>`)).join('')
+   :`<div>${b.have?'No new order. One can only appear when a 4h candle closes.':'Loading 4h candles…'}</div>`)+
+  `<div class="mut" style="margin-top:4px">${b.have} coins checked.</div>`+
+  (b.open.length?`<div style="margin-top:8px"><b>Running now (${b.open.length})</b> <span class="mut">do not enter late; losers drop off this list, so it looks better than the rule is</span></div><div style="max-height:260px;overflow:auto">${b.open.map(r=>{const v=r.g*(r.now/r.px-1)*100-2*fee*100-0.1;return row(r,`<span class="mut">${side(r)} · entry ${fmt(r.px)} · stop ${fmt(r.pl.sl)} · target ${fmt(r.pl.tp)} · <b class="${v>0?'ok':'no'}">${v>0?'+':''}${v.toFixed(1)}%</b> after costs${r.wide?' · outside tested 30':''}</span>`)}).join('')}</div>`:'')+
+  '<div class="mut" style="margin-top:4px">The "second entry" idea from Al Brooks, <i>Trading Price Action: Trading Ranges</i>, turned into fixed rules (the book itself relies on judgement). With the daily trend, after a first failed try to resume, a stop order beyond the next strong pause candle; target twice the risk; out after 4 days.</div>'+
+  '<div class="mut" style="margin-top:4px"><b class="no">Did not pass testing.</b> Profit factor 0.91 on 2022 to May 2025 (1,696 trades, lost), 1.22 since (622 trades; halves 1.16 and 1.29). Longs lost (0.80), shorts made the profit (1.11). Won 36% then 40%. Costs and funding counted. The 1h version and the fade of failed breakouts lost and are not shown.</div>'}
+// RECTANGLE BREAKOUT, daily (research41 "K2"; the rules live in rectangle.js)
+const asRows=C=>C.map(k=>[k.t,k.o,k.h,k.l,k.c]);
+function rectState(R){const C=R.slice(0,-1),n=C.length,x=RECT.prep(C);
+ for(let i=60;i<n;i++){const q=RECT.rectangle(C,i,x);if(!q)continue;const w=RECT.walk(R,i,q);if(w.state==='skip')continue;
+  if(i===n-1)return{fresh:{...q,entry:w.entry,t0:R[n][0],state:w.state}};
+  if(w.state==='open')return{open:{...q,entry:w.entry,t0:R[i+1][0]}};i=w.j}
+ return{}}
+function settleRect(x,R,fee){const j=R.findIndex(k=>k[0]===x.t0);if(j<1){if(R.length&&R[0][0]>=x.t0)x.st='gone';return}
+ const w=RECT.walk(R,j-1,{g:x.d,sl:x.sl,tp:x.tp});if(w.state==='open'||w.state==='pending')return;if(w.state==='skip'){x.st='gone';return}
+ x.st=w.state;x.entry=w.entry;x.pnl=x.d*(w.ex-w.entry)/w.entry*100-(fee*100+0.1)-(w.state==='tp'?0.02:fee*100+0.1)-(w.state==='sl'?0.3:0)}
+// end of rectangle logic
+function rectRows(){const shorts=P().shorts,fresh=[],open=[];let have=0;
+ SYMS.forEach((s,rank)=>{const D1=hc[s+'1d'];if(!D1||D1.length<120||D1[D1.length-1].t+86820<Date.now()/1000)return;have++;
+  const st=rectState(asRows(D1)),p=st.fresh||st.open;if(!p||(p.g<0&&!shorts))return;
+  (st.fresh?fresh:open).push({s,tf:'1d',name:'rect',g:p.g,px:p.entry,now:D1[D1.length-1].c,pl:{sl:p.sl,tp:p.tp},slp:Math.abs(p.entry-p.sl)/p.entry*100,t:p.t0,state:p.state,wide:rank>=50})});
+ return{fresh,have,open:open.sort((a,b)=>b.t-a.t)}}
+function renderRect(q){const risk=$('acc').value*$('risk').value/100,fee=P().fee;
+ const side=r=>`<b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b>`,row=(r,h)=>`<div onclick="swingPick('${r.s}')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)">${h}</div>`;
+ $('rect').innerHTML=(q.fresh.length?q.fresh.map(r=>row(r,`${side(r)} <span class="mut">· today · rule entry ${fmt(r.px)} · ${r.state==='sl'?'already stopped':r.state==='tp'?'target already hit':'now '+fmt(r.now)}</span><div class="mut"><span class="no">stop ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">target ${fmt(r.pl.tp)}</span> · size ≈ $${(risk/(r.slp/100)).toFixed(0)}</div>`)).join('')
+   :`<div>${q.have?'No breakout today. These are rare: about one a month across 50 coins.':'Loading daily candles…'}</div>`)+
+  `<div class="mut" style="margin-top:4px">${q.have} coins checked.</div>`+
+  (q.open.length?`<div style="margin-top:8px"><b>Running now (${q.open.length})</b> <span class="mut">do not enter late</span></div>${q.open.map(r=>{const v=r.g*(r.now/r.px-1)*100-2*fee*100-0.2;return row(r,`<span class="mut">${side(r)} · entry ${fmt(r.px)} · stop ${fmt(r.pl.sl)} · target ${fmt(r.pl.tp)} · <b class="${v>0?'ok':'no'}">${v>0?'+':''}${v.toFixed(1)}%</b> after costs</span>`)}).join('')}`:'')+
+  '<div class="mut" style="margin-top:4px">From Thomas Bulkowski, <i>Trading Classic Chart Patterns</i>, turned into fixed rules: two or more daily highs near one price and two or more lows near another, then the first close outside. Target = the box height beyond the break, stop at the far side, out after 60 days.</div>'+
+  '<div class="mut" style="margin-top:4px"><b class="no">Not proven.</b> Only 76 test trades from 2020 (we require 200). 74% won; profit factor 2.30 before August 2023 and 2.01 after, but 1.25 on the 21 trades since June 2025, and 2022 and 2025 lost. <b>The stop is far</b> (the middle trade risked 24% to make 19%), so keep size small. Costs and funding counted.</div>'}
 // Removed 2026-12-07 because they lost money after fees in the tests: scalp room (trend-flip, pullback, squeeze, NR7), snipe, funding squeeze, basis fade (see README).
 // CME gap fade (research15.mjs): Binance BTC/ETH weekend move vs the Friday 16:00 CT close, 30-90 min after the Sunday 17:00 CT reopen; trade back toward the Friday close if the gap is 1%+. Stop max(1%, half the distance), time stop 24h.
 const ctp=ts=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date(ts)).map(x=>[x.type,x.value]));
@@ -185,12 +239,12 @@ async function scanEvents(){if(Date.now()-evTs<60000)return false;evTs=Date.now(
  const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{},J=u=>fetch('https://fapi.binance.com/fapi/v1/'+u,sg).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()});
  try{evRows=await cmeRows(J)}catch{evRows=[]}
  // open paper trades need fresh candles to be settled (1h candles of listed coins are already loaded)
- const need=new Map(paper.filter(x=>x.st==='open'&&(x.name==='cme'||SCALPS[x.name]&&!SYMS.includes(x.s))).map(x=>[x.s+x.tf,x]));
+ const need=new Map(paper.filter(x=>x.st==='open'&&(x.name==='cme'||(SCALPS[x.name]||x.name==='b4h'||x.name==='rect')&&!SYMS.includes(x.s))).map(x=>[x.s+x.tf,x]));
  for(const [key,x] of need)try{cache[key]=await load(x.s,x.tf)}catch{}
  return true}
-function renderEvents(){const rows=evRows.filter(r=>(r.g>0||P().shorts)&&r.slp<=4),sc=scalpRows(),ls=listRows(),risk=$('acc').value*$('risk').value/100;
- const all=[...sc.rows,...ls.fresh,...rows],ids=new Set(all.map(r=>r.name+r.s+r.t));if(sigSeen&&window.armed)all.forEach(r=>{if(!sigSeen.has(r.name+r.s+r.t))ping(r.s,r.g,r.tf)});sigSeen=ids;
- trackPaper(all);renderPaper();window.scalpFresh=sc.rows.length;window.listFresh=ls.fresh.length;renderListing(ls);renderToday();
+function renderEvents(){const rows=evRows.filter(r=>(r.g>0||P().shorts)&&r.slp<=4),sc=scalpRows(),br=brooksRows(),rc=rectRows(),ls=listRows(),risk=$('acc').value*$('risk').value/100;
+ const all=[...sc.rows,...br.orders,...rc.fresh,...ls.fresh,...rows],ids=new Set(all.map(r=>r.name+r.s+r.t));if(sigSeen&&window.armed)all.forEach(r=>{if(!sigSeen.has(r.name+r.s+r.t))ping(r.s,r.g,r.tf)});sigSeen=ids;
+ trackPaper(all);renderPaper();window.scalpFresh=sc.rows.length;window.brooksOrders=br.orders.length;renderBrooks(br);window.rectFresh=rc.fresh.length;renderRect(rc);window.listFresh=ls.fresh.length;renderListing(ls);renderToday();
  $('scalp').innerHTML=(sc.rows.length?sc.rows.map(r=>`<div onclick="swingPick('${r.s}','1h')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· ${SCALPS[r.name].tag}${r.wide?' · coin outside the tested 30':''} · this hour · rule entry ${fmt(r.px)} · now ${fmt(r.now)}</span><div class="mut"><span class="no">stop ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}% from entry) · size ≈ $${(risk/(r.slp/100)).toFixed(0)} · no target: ${SCALPS[r.name].exit}</div></div>`).join(''):`<div>${sc.have?'No signal this hour. New ones can only appear when an hourly candle closes.':'Loading 1h candles…'}</div>`)+
   `<div class="mut" style="margin-top:4px">${sc.have} coins checked.</div>`+
   (sc.open.length?`<div style="margin-top:8px"><b>Running now (${sc.open.length})</b> <span class="mut">started earlier: watch them, do not enter late</span></div><div class="mut"><b class="no">This list flatters the rule:</b> losing trades get stopped out and drop off, winners stay. Judge it by the paper log, not by this list.</div><div style="max-height:340px;overflow:auto">${sc.open.map(r=>{const v=r.g*(r.now/r.px-1)*100-2*P().fee*100-0.1,age=Math.round((Date.now()/1000-r.t)/3600);
@@ -228,10 +282,10 @@ function renderListing(l){const size=($('acc').value*0.05).toFixed(0),n=s=>s.rep
 // PAPER TRACKER: each scalp signal and CME gap setup shown is logged on this device and settled by later candles (stop first if both hit in one candle).
 let paper=[];try{paper=JSON.parse(localStorage.getItem('scalp_paper')||'[]')}catch{}
 const savePaper=()=>{try{localStorage.setItem('scalp_paper',JSON.stringify(paper.slice(-1000)))}catch{}};
-const PLAB={lst:'new-listing fade',s1h:'scalp 1h pullback',b48:'scalp 48h breakout',cme:'CME gap fade',flip:'trend-flip (removed)',pb:'pullback (removed)',sqz:'squeeze (removed)',nr7:'NR7 breakout (removed)',agree:'2+ agree (removed)',fpre:'funding squeeze (removed)',bas:'basis fade (removed)',snp:'snipe pullback (removed)',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
+const PLAB={lst:'new-listing fade',s1h:'scalp 1h pullback',b4h:'price action 4h',rect:'rectangle breakout',b48:'scalp 48h breakout',cme:'CME gap fade',flip:'trend-flip (removed)',pb:'pullback (removed)',sqz:'squeeze (removed)',nr7:'NR7 breakout (removed)',agree:'2+ agree (removed)',fpre:'funding squeeze (removed)',bas:'basis fade (removed)',snp:'snipe pullback (removed)',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
 function trackPaper(raw){const now=Date.now()/1000,fee=P().fee;
  raw.forEach(r=>{const id=[r.s,r.tf,r.name,r.t].join('|');if(!paper.some(x=>x.id===id))paper.push({id,s:r.s,tf:r.tf,name:r.name,d:r.g,at:now,t0:r.t,b0:r.b0,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,until:r.until,wide:r.wide,st:'open'})});
- paper.forEach(x=>{if(x.st!=='open')return;const R=cache[x.s+x.tf];if(!R)return;let n=0;
+ paper.forEach(x=>{if(x.st!=='open')return;if(x.name==='b4h'){const H=SYMS.includes(x.s)?hc[x.s+'4h']:cache[x.s+'4h'];if(H)settle4h(x,H,fee);return}if(x.name==='rect'){const H=SYMS.includes(x.s)?hc[x.s+'1d']:cache[x.s+'1d'];if(H)settleRect(x,asRows(H),fee);return}const R=cache[x.s+x.tf];if(!R)return;let n=0;
   if(SCALPS[x.name])return settle1h(x,R,fee);
   if(x.name==='lst')return; // settled in loadListings, which also fetches its funding
   for(const k of R.slice(0,-1)){if(k.t<=x.at)continue;n++;let ex=null,st=null;
@@ -243,11 +297,11 @@ function settle1h(x,R,fee){if(R.length>=500&&R[0].t>x.t0-200*3600){x.st='gone';r
  for(let i=0;i<R.length-1;i++){const k=R[i];if(k.t<x.t0)continue;let ex=null,why;
   if(x.d>0?k.l<=x.sl:k.h>=x.sl){ex=x.d>0?Math.min(x.sl,k.o):Math.max(x.sl,k.o);why='sl'}else if(over(i)){ex=R[i+1].o;why='trend'}
   if(ex!=null){x.st=why;x.pnl=x.d*(ex-x.entry)/x.entry*100-2*fee*100-0.1-(why==='sl'?0.1:0);return}}}
-function renderPaper(){const by={},shown=paper.filter(x=>x.st!=='gone'&&(x.name==='cme'||SCALPS[x.name]||x.name==='lst'||x.st!=='open'));shown.forEach(x=>{const key=x.name+(x.wide?'|w':''),b=by[key]=by[key]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
+function renderPaper(){const by={},shown=paper.filter(x=>x.st!=='gone'&&(x.name==='cme'||SCALPS[x.name]||x.name==='b4h'||x.name==='rect'||x.name==='lst'||x.st!=='open'));shown.forEach(x=>{const key=x.name+(x.wide?'|w':''),b=by[key]=by[key]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
  const names=Object.keys(by);const last=[...shown].reverse().slice(0,6);
  $('paper').innerHTML=names.length?`<table><tr class="mut"><th>Strategy<th>Done<th>Win<th>PF<th>Net<th>Open</tr>${names.map(k=>{const b=by[k];const [name,w]=k.split('|');return`<tr><td>${PLAB[name]||name}${w?' (untested coins)':''}<td>${b.n}<td>${b.n?(b.w/b.n*100).toFixed(0)+'%':'-'}<td>${b.gl?(b.gp/b.gl).toFixed(2):b.gp?'∞':'-'}<td class="${b.net>=0?'ok':'no'}">${b.net.toFixed(1)}%<td>${b.open}</tr>`}).join('')}</table>
   <div style="margin-top:4px">${last.map(x=>`<div>${x.d>0?'LONG':'SHORT'} ${x.s.replace('USDT','')} ${x.tf} ${PLAB[x.name]||x.name}${x.wide?' (untested coin)':''}: ${x.st==='open'?'<span class="mut">open</span>':`<span class="${x.pnl>=0?'ok':'no'}">${x.st==='tp'?'target hit':x.st==='sl'?'stopped':x.st==='trend'?'rule exit':'timed out'} ${x.pnl.toFixed(2)}%</span>`}</div>`).join('')}</div>`
-  :'No trades logged yet. Each scalp signal, new-listing pair and CME gap setup shown while this app is open is recorded here and settled automatically.'}
+  :'No trades logged yet. Each scalp signal, price-action order that fills, rectangle breakout, new-listing pair and CME gap setup shown while this app is open is recorded here and settled automatically.'}
 function ping(s,d,tf){const t=`${d>0?'LONG':'SHORT'} entry ${s.replace('USDT','')} (${tf})`;
  try{const o=actx.createOscillator();o.connect(actx.destination);o.frequency.value=d>0?880:440;o.start();o.stop(actx.currentTime+.4)}catch{}
  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch{}

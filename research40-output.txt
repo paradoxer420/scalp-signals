@@ -1,0 +1,30 @@
+
+=== B1 SECOND ENTRY 1h: FAIL === (stop orders filled 78%)
+OLD   n=4626 win 34% gross -0.069% net -0.303% PF 0.81  (halves PF 0.75 / 0.86)
+NEW   n=2024 win 40% gross 0.232% net 0.012% PF 1.01  (halves PF 1.09 / 0.92)
+long  n=2497 win 34% gross -0.091% net -0.326% PF 0.80 | short n=4153 win 37% gross 0.091% net -0.136% PF 0.91
+exits: target 29% stop 60%
+by year: 2022 PF 0.77 (1521) | 2023 PF 0.76 (1151) | 2024 PF 0.85 (1368) | 2025 PF 1.02 (1396) | 2026 PF 0.95 (1214)
+BTC volatility: low PF 0.98 | mid 0.94 | high 0.74
+
+=== B2 SECOND ENTRY 4h: FAIL === (stop orders filled 80%)
+OLD   n=1696 win 36% gross 0.036% net -0.214% PF 0.91  (halves PF 1.06 / 0.80)
+NEW   n=622 win 40% gross 0.666% net 0.431% PF 1.22  (halves PF 1.16 / 1.29)
+long  n=855 win 32% gross -0.257% net -0.523% PF 0.80 | short n=1463 win 40% gross 0.475% net 0.241% PF 1.11
+exits: target 32% stop 61%
+by year: 2022 PF 1.33 (470) | 2023 PF 0.80 (517) | 2024 PF 0.70 (511) | 2025 PF 1.01 (440) | 2026 PF 1.29 (380)
+BTC volatility: low PF 0.93 | mid 0.92 | high 1.08
+
+=== B3 FADE FAILED BREAKOUT 1h: FAIL === (stop orders filled 74%)
+OLD   n=3825 win 36% gross -0.007% net -0.239% PF 0.85  (halves PF 0.86 / 0.85)
+NEW   n=1561 win 37% gross -0.046% net -0.272% PF 0.81  (halves PF 0.88 / 0.74)
+long  n=2764 win 35% gross -0.103% net -0.336% PF 0.79 | short n=2622 win 38% gross 0.071% net -0.156% PF 0.90
+exits: target 23% stop 59%
+by year: 2022 PF 0.88 (1131) | 2023 PF 0.83 (1036) | 2024 PF 0.73 (1176) | 2025 PF 1.01 (1197) | 2026 PF 0.73 (846)
+BTC volatility: low PF 0.76 | mid 0.82 | high 0.93
+
+=== breakouts from the 48-bar box, next 5 bars (1h) ===
+sideways  n=14073: closed back inside first 45% | ran one more ATR first 43% | neither or same bar 12%
+other     n=32439: closed back inside first 48% | ran one more ATR first 41% | neither or same bar 11%
+
+PASSED: nothing
