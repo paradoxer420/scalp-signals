@@ -1,17 +1,22 @@
 // Shared helpers for research27/28: daily data, indicators, trade simulator (same rules and costs as research25/26), funding, stats, portfolio simulator.
 import fs from 'node:fs';
 export const FEE=0.0005,SLIP=0.001,SPEN=0.003,DAY=86400;
-export const D=JSON.parse(fs.readFileSync('klines-1d.json')),syms=Object.keys(D);
+// SRC=all (research32+): every coin perp including delisted ones, from fetch32.mjs. Default: the 25-coin file used by research27-31.
+export const ALL=process.env.SRC==='all';
+export const META=ALL?JSON.parse(fs.readFileSync('klines-1d-all.json')):null;
+export const D=ALL?Object.fromEntries(Object.entries(META).map(([s,v])=>[s,v.k])):JSON.parse(fs.readFileSync('klines-1d.json')),syms=Object.keys(D);
 export const ema=(c,n)=>{const k=2/(n+1),o=[c[0]];for(let i=1;i<c.length;i++)o.push(c[i]*k+o[i-1]*(1-k));return o};
 export const atr=K=>{const o=[];let a=0;for(let i=0;i<K.length;i++){const tr=i?Math.max(K[i][2]-K[i][3],Math.abs(K[i][2]-K[i-1][4]),Math.abs(K[i][3]-K[i-1][4])):K[i][2]-K[i][3];a=i<14?(a*i+tr)/(i+1):(a*13+tr)/14;o.push(a)}return o};
 // ---- funding (actual 8h rates; coins without a file get the 0.01%/8h default) ----
-const FUND={};for(const s of syms){let f=[];try{f=JSON.parse(fs.readFileSync(`funding-${s}.json`))}catch{}const t=f.map(x=>+x[0]),cum=[0];f.forEach((x,i)=>cum.push(cum[i]+ +x[1]));FUND[s]={t,cum}}
+const FUND={},FA=ALL?JSON.parse(fs.readFileSync('funding-all.json')):null;for(const s of syms){let f=[];try{f=ALL?FA[s]||[]:JSON.parse(fs.readFileSync(`funding-${s}.json`))}catch{}const t=f.map(x=>+x[0]),cum=[0];f.forEach((x,i)=>cum.push(cum[i]+ +x[1]));FUND[s]={t,cum}}
 const ub=(arr,v)=>{let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]<=v)lo=m+1;else hi=m}return lo};
 export const fsum=(s,a,b)=>{const F=FUND[s];if(!F.t.length)return(b-a)/(8*3600)*0.0001;return F.cum[ub(F.t,b)]-F.cum[ub(F.t,a)]};
 // ---- per-coin indicators ----
 export function prep(s,fa=20,sl=50,mult=3){const K=D[s],c=K.map(k=>k[4]),a=ema(c,fa),b=ema(c,sl),A=atr(K),w=Math.max(51,sl+1),st=c.map((x,i)=>i<w?0:x>b[i]&&a[i]>b[i]?1:x<b[i]&&a[i]<b[i]?-1:0),age=[];let run=0;
  for(let i=0;i<st.length;i++){run=st[i]===0?0:(i>0&&st[i]===st[i-1]?run+1:1);age.push(run)}
- return{s,K,c,a,b,A,st,age,mult,IDX:new Map(K.map((k,i)=>[k[0],i]))}}
+ // dead = delisted: its data really ends, so open trades must be closed there instead of being dropped
+ const dead=ALL&&(META[s].st!=='TRADING');
+ return{s,K,c,a,b,A,st,age,mult,dead,IDX:new Map(K.map((k,i)=>[k[0],i]))}}
 export const X={};for(const s of syms)X[s]=prep(s);
 export function donState(x,N,M){const K=x.K,c=x.c,n=K.length,o=new Array(n).fill(0);for(let i=N;i<n;i++){let hh=-Infinity,ll=Infinity,h2=-Infinity,l2=Infinity;for(let k=i-N;k<i;k++){hh=Math.max(hh,K[k][2]);ll=Math.min(ll,K[k][3])}for(let k=i-M;k<i;k++){h2=Math.max(h2,K[k][2]);l2=Math.min(l2,K[k][3])}
  const p=o[i-1];o[i]=c[i]>hh?1:c[i]<ll?-1:p===1&&c[i]>=l2?1:p===-1&&c[i]<=h2?-1:0}return o}
@@ -23,12 +28,14 @@ export const slPB=(x,i,g)=>{const K=x.K,A=x.A;return g>0?Math.min(K[i][3],K[i-1]
 function mk(x,i,g,e,sl,ex,tx,stopped,sp,jx){const t0=x.K[i+1][0];return{s:x.s,g,i,t0,t1:tx,jx,e,sl,ex,sp,stopped,r:g*(ex/e-1),fu:-g*fsum(x.s,t0,tx),days:(tx-t0)/DAY,atrPct:x.A[i]/x.c[i]}}
 // enter at the next open, stop checked daily, exit at the next open when exitFn(j) is true; null if the stop is over 20% away, {open:true} if still open at the end of data
 export function sim(x,i,g,sl,exitFn){const K=x.K;if(i+1>=K.length)return{open:true};const e=K[i+1][1],sp=Math.abs(e-sl)/e;if(!(sp<=0.2&&(g>0?sl<e:sl>e)))return null;
- for(let j=i+1;j<K.length-1;j++){if(g>0?K[j][3]<=sl:K[j][2]>=sl)return mk(x,i,g,e,sl,sl,K[j][0],true,sp,j);if(exitFn(j))return mk(x,i,g,e,sl,K[j+1][1],K[j+1][0],false,sp,j)}
+ const hit=j=>g>0?K[j][3]<=sl:K[j][2]>=sl,fill=j=>ALL&&(g>0?K[j][1]<sl:K[j][1]>sl)?K[j][1]:sl; // a day that opens beyond the stop fills at the open
+ for(let j=i+1;j<K.length-1;j++){if(hit(j))return mk(x,i,g,e,sl,fill(j),K[j][0],true,sp,j);if(exitFn(j))return mk(x,i,g,e,sl,K[j+1][1],K[j+1][0],false,sp,j)}
+ if(x.dead){const j=K.length-1;return hit(j)?mk(x,i,g,e,sl,fill(j),K[j][0],true,sp,j):mk(x,i,g,e,sl,K[j][4],K[j][0]+DAY,false,sp,j)}
  return{open:true}}
 export const net=(t,o={})=>t.r-2*FEE-2*(o.slip??SLIP)-(t.stopped?(o.spen??SPEN):0)+(o.nofund?0:t.fu);
-export function runMode(x,mode){const T=[],K=x.K,c=x.c,a=x.a;let busy=0;
+export function runMode(x,mode,may){const T=[],K=x.K,c=x.c,a=x.a;let busy=0;
  for(let i=52;i<K.length-1;i++){if(i<busy)continue;const g=x.st[i];if(g===0)continue;
-  const ok=mode==='pb'?x.st[i-1]===g&&(g>0?K[i][3]<=a[i]&&c[i]>a[i]&&c[i]>K[i][1]:K[i][2]>=a[i]&&c[i]<a[i]&&c[i]<K[i][1]):x.st[i-1]!==g;if(!ok)continue;
+  const ok=mode==='pb'?x.st[i-1]===g&&(g>0?K[i][3]<=a[i]&&c[i]>a[i]&&c[i]>K[i][1]:K[i][2]>=a[i]&&c[i]<a[i]&&c[i]<K[i][1]):x.st[i-1]!==g;if(!ok||(may&&!may(i)))continue;
   const t=sim(x,i,g,mode==='pb'?slPB(x,i,g):slFlip(x,i,g),j=>x.st[j]!==g);if(!t)continue;if(t.open)break;t.kind=mode;T.push(t);busy=t.jx}
  return T}
 // generic: enter when state S flips on (onset), 3 ATR stop, exit when the state is not g any more

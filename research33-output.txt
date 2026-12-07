@@ -1,0 +1,49 @@
+
+=== A XMOM (weekly 28-day momentum, long 10 / short 10): FAIL ===
+entries 2816 | all: 36% a year, worst drop 47%, Sharpe 0.90 | older -1%/yr Sharpe 0.15 | newer 86%/yr Sharpe 1.44
+by year: 2020 25% | 2021 -10% | 2022 -21% | 2023 11% | 2024 6% | 2025 193% | 2026 120% | without best year 132% | P(mean>0) 1.00
+legs (sum of daily returns per year): long 31%, short 17%
+regimes: BTC up (90d) 1309 days, Sharpe 0.67 | BTC down 980 days, Sharpe 1.16 | BTC volatility low 763 days, Sharpe 0.77, mid 763 days, Sharpe 1.74, high 763 days, Sharpe 0.07
+with the swing book: correlation 0.11 | book Sharpe 0.60 -> book + half of this 0.99 (older 1.00 -> 0.90, newer 0.07 -> 1.09), P(better) 0.94 | ADDS: NO
+
+=== B XCARRY (weekly funding carry, long 10 lowest / short 10 highest): FAIL ===
+entries 3154 | all: 18% a year, worst drop 63%, Sharpe 0.62 | older 57%/yr Sharpe 1.90 | newer -10%/yr Sharpe 0.06
+by year: 2020 27% | 2021 128% | 2022 7% | 2023 9% | 2024 19% | 2025 -1% | 2026 -27% | without best year 27% | P(mean>0) 0.95
+legs (sum of daily returns per year): long 23%, short 11%
+regimes: BTC up (90d) 1309 days, Sharpe 1.20 | BTC down 980 days, Sharpe 0.02 | BTC volatility low 763 days, Sharpe -0.31, mid 763 days, Sharpe 1.37, high 763 days, Sharpe 1.00
+with the swing book: correlation -0.04 | book Sharpe 0.60 -> book + half of this 0.87 (older 1.00 -> 1.68, newer 0.07 -> 0.09), P(better) 0.85 | ADDS: NO
+
+=== C COMBO (strong and not crowded vs weak and crowded): PASS ===
+entries 3176 | all: 45% a year, worst drop 41%, Sharpe 1.21 | older 48%/yr Sharpe 1.51 | newer 42%/yr Sharpe 1.04
+by year: 2020 40% | 2021 107% | 2022 1% | 2023 3% | 2024 5% | 2025 117% | 2026 49% | without best year 376% | P(mean>0) 1.00
+legs (sum of daily returns per year): long 32%, short 20%
+regimes: BTC up (90d) 1309 days, Sharpe 1.58 | BTC down 980 days, Sharpe 0.82 | BTC volatility low 763 days, Sharpe 0.10, mid 763 days, Sharpe 2.21, high 763 days, Sharpe 1.30
+with the swing book: correlation 0.07 | book Sharpe 0.60 -> book + half of this 1.14 (older 1.00 -> 1.51, newer 0.07 -> 0.74), P(better) 0.99 | ADDS: YES
+
+=== D1 LISTING FADE hedged with BTC: PASS ===
+entries 465 | all: 14% a year, worst drop 26%, Sharpe 0.72 | older 17%/yr Sharpe 1.06 | newer 12%/yr Sharpe 0.55
+by year: 2020 41% | 2021 -9% | 2022 13% | 2023 28% | 2024 20% | 2025 5% | 2026 6% | without best year 76% | P(mean>0) 0.98
+regimes: BTC up (90d) 1407 days, Sharpe 0.91 | BTC down 1085 days, Sharpe 0.41 | BTC volatility low 830 days, Sharpe 1.53, mid 831 days, Sharpe 0.03, high 831 days, Sharpe 0.66
+with the swing book: correlation -0.12 | book Sharpe 0.64 -> book + half of this 0.90 (older 1.06 -> 1.33, newer 0.05 -> 0.36), P(better) 0.96 | ADDS: YES
+per trade, every listing: n=643 win 65% avg 5.87% PF 1.41 stopped out 29%
+
+=== D2 LISTING FADE without hedge (diagnostic only): FAIL ===
+entries 465 | all: 5% a year, worst drop 37%, Sharpe 0.33 | older 11%/yr Sharpe 0.61 | newer -0%/yr Sharpe 0.14
+by year: 2020 23% | 2021 -14% | 2022 25% | 2023 5% | 2024 -18% | 2025 8% | 2026 14% | without best year 13% | P(mean>0) 0.80
+regimes: BTC up (90d) 1407 days, Sharpe 0.05 | BTC down 1085 days, Sharpe 0.84 | BTC volatility low 830 days, Sharpe 1.13, mid 831 days, Sharpe -0.22, high 831 days, Sharpe 0.08
+with the swing book: correlation -0.19 | book Sharpe 0.64 -> book + half of this 0.78 (older 1.06 -> 1.30, newer 0.05 -> 0.14), P(better) 0.77 | ADDS: NO
+
+=== STRESS, double slippage: C COMBO (strong and not crowded vs weak and crowded): FAIL ===
+entries 3176 | all: 38% a year, worst drop 46%, Sharpe 1.06 | older 41%/yr Sharpe 1.33 | newer 34%/yr Sharpe 0.91
+by year: 2020 38% | 2021 95% | 2022 -4% | 2023 -2% | 2024 -0% | 2025 106% | 2026 41% | without best year 258% | P(mean>0) 1.00
+legs (sum of daily returns per year): long 32%, short 20%
+regimes: BTC up (90d) 1309 days, Sharpe 1.42 | BTC down 980 days, Sharpe 0.69 | BTC volatility low 763 days, Sharpe -0.06, mid 763 days, Sharpe 2.07, high 763 days, Sharpe 1.14
+with the swing book: correlation 0.07 | book Sharpe 0.60 -> book + half of this 1.06 (older 1.00 -> 1.44, newer 0.07 -> 0.65), P(better) 0.98 | ADDS: YES
+
+=== STRESS, double slippage: D1 LISTING FADE hedged with BTC: PASS ===
+entries 465 | all: 13% a year, worst drop 28%, Sharpe 0.66 | older 16%/yr Sharpe 1.00 | newer 10%/yr Sharpe 0.48
+by year: 2020 39% | 2021 -9% | 2022 13% | 2023 26% | 2024 18% | 2025 2% | 2026 4% | without best year 62% | P(mean>0) 0.96
+regimes: BTC up (90d) 1407 days, Sharpe 0.84 | BTC down 1085 days, Sharpe 0.35 | BTC volatility low 830 days, Sharpe 1.46, mid 831 days, Sharpe -0.04, high 831 days, Sharpe 0.60
+with the swing book: correlation -0.12 | book Sharpe 0.64 -> book + half of this 0.88 (older 1.06 -> 1.32, newer 0.05 -> 0.32), P(better) 0.94 | ADDS: YES
+
+PASSED: C, D1

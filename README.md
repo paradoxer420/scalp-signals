@@ -179,3 +179,24 @@ Four scalp rules, written down before the download, on 18 months of 1h and 6 mon
 | P3: P1 with a 2R target | 6,776 | 0.88 | 0.86 | 0.90 |
 
 **None passes** (rule: above 1 in both halves). P1 is the least bad and is on the page because a scalp signal was asked for: red card, paper log only. Its last three quarters all lost; wins 23%; longs 1.26, shorts 0.91. `node test34.mjs` checks that the page gives the same signals and results as the tested code.
+
+## 2026-12-07: fair daily study (research32, research33)
+**The swing book's earlier figures were flattered.** They came from testing on today's biggest coins. On every coin perp including the 135 delisted ones, taking each month's 50 biggest (fees, slippage, funding):
+
+| Swing book, top 50 | Before Oct 2022 | Oct 2022 on |
+|---|---|---|
+| Profit factor per trade | 2.95 | 1.01 |
+| Portfolio per year (cap 10, 0.5% risk) | +46% | -1% |
+
+By year at 0.5% risk: 2020 +10%, 2021 +142%, 2022 0%, 2023 +11%, 2024 -16%, 2025 +7%, 2026 -5%. Top 25 did a little better since Oct 2022 (PF 1.13, +6% a year). The research27-31 odds (a typical year +30%) should not be trusted.
+
+**Four new ideas**, written down before the data was downloaded:
+
+| Idea | Per year | Worst drop | Sharpe | Verdict |
+|---|---|---|---|---|
+| A weekly 28-day momentum, long 10 / short 10 | 36% | 47% | 0.90 | fails: older half lost |
+| B weekly funding carry | 18% | 63% | 0.62 | fails: newer half lost |
+| C momentum plus carry | 45% | 41% | 1.21 | passes, then fails with double slippage (2022-24 about flat) |
+| D1 new-listing fade hedged with BTC | 14% | 26% | 0.72 | **passes, also with double slippage** |
+
+D1: short a new coin perp at the open of its 8th day, buy the same dollars of BTC, stop if the coin rises 50%, close both after 30 days. 643 listings: wins 65%, average +5.9% per pair, profit factor 1.41, 29% stopped. On the page as a red, paper-only card. No new crypto coin has been listed on Binance futures since 2026-10-01, so it is idle now. `node test35.mjs` checks the page against the tested code.

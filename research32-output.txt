@@ -1,0 +1,33 @@
+data: 653 coin perps (135 delisted), 2020-01-01 to 2026-12-07
+
+================ UNIVERSE: top 50 by volume, point in time, delisted included ================
+all signals  : flip n=1373 win 24% avg 3.34% PF 1.82 | pullback-resume n=3048 win 24% avg 4.93% PF 1.69 | book n=3656 win 24% avg 4.63% PF 1.71
+side         : long n=1961 win 19% avg 8.34% PF 2.12 | short n=1695 win 30% avg 0.33% PF 1.06
+delisted coins' trades: n=242 win 21% avg -1.22% PF 0.85 | still-trading coins' trades: n=3414 win 24% avg 5.04% PF 1.79
+NEVER SEEN before (entries before 2022-10): n=1135 win 24% avg 14.78% PF 2.95 | 2022-10 on: n=2521 win 24% avg 0.05% PF 1.01
+per trade by entry year: 2020 n=366 PF 7.44 | 2021 n=422 PF 1.35 | 2022 n=497 PF 0.89 | 2023 n=700 PF 1.26 | 2024 n=628 PF 0.88 | 2025 n=596 PF 0.93 | 2026 n=447 PF 1.15
+volatility terciles: low n=1218 win 25% avg 3.91% PF 2.02 | mid n=1219 win 26% avg 9.31% PF 2.48 | high n=1219 win 22% avg 0.65% PF 1.07
+PORTFOLIO (cap 10, 0.5% risk), 1212 trades taken, PF 1.34
+  all        :   14% a year, worst drop  35%, Sharpe 0.64
+  older half :   32% a year, worst drop  27%, Sharpe 1.04
+  newer half :   -0% a year, worst drop  32%, Sharpe 0.09
+  never seen (to 2022-09):   46% a year, worst drop  26%, Sharpe 1.29
+  2022-10 on             :   -1% a year, worst drop  32%, Sharpe 0.04
+  return by calendar year: 2020 10% | 2021 142% | 2022 -0% | 2023 11% | 2024 -16% | 2025 7% | 2026 -5%
+SURVIVORS ONLY (same rule, delisted coins removed): trades n=3414 win 24% avg 5.04% PF 1.79 | portfolio   18% a year, worst drop  30%, Sharpe 0.75
+
+================ UNIVERSE: top 25 by volume, point in time, delisted included ================
+all signals  : flip n=829 win 24% avg 4.85% PF 2.25 | pullback-resume n=1620 win 24% avg 5.32% PF 1.74 | book n=1983 win 24% avg 4.99% PF 1.79
+side         : long n=1139 win 20% avg 8.48% PF 2.19 | short n=844 win 29% avg 0.28% PF 1.05
+delisted coins' trades: n=74 win 22% avg 2.12% PF 1.27 | still-trading coins' trades: n=1909 win 24% avg 5.10% PF 1.81
+NEVER SEEN before (entries before 2022-10): n=687 win 22% avg 12.92% PF 2.79 | 2022-10 on: n=1296 win 25% avg 0.79% PF 1.13
+per trade by entry year: 2020 n=285 PF 3.24 | 2021 n=219 PF 3.69 | 2022 n=251 PF 0.76 | 2023 n=373 PF 1.38 | 2024 n=316 PF 0.85 | 2025 n=298 PF 1.09 | 2026 n=241 PF 1.62
+volatility terciles: low n=661 win 24% avg 6.39% PF 2.72 | mid n=661 win 26% avg 1.22% PF 1.21 | high n=661 win 21% avg 7.36% PF 1.79
+PORTFOLIO (cap 10, 0.5% risk), 1069 trades taken, PF 1.82
+  all        :   22% a year, worst drop  30%, Sharpe 0.85
+  older half :   34% a year, worst drop  30%, Sharpe 1.09
+  newer half :   10% a year, worst drop  29%, Sharpe 0.55
+  never seen (to 2022-09):   52% a year, worst drop  26%, Sharpe 1.38
+  2022-10 on             :    6% a year, worst drop  29%, Sharpe 0.39
+  return by calendar year: 2020 10% | 2021 165% | 2022 2% | 2023 17% | 2024 -16% | 2025 17% | 2026 12%
+SURVIVORS ONLY (same rule, delisted coins removed): trades n=1909 win 24% avg 5.10% PF 1.81 | portfolio   20% a year, worst drop  40%, Sharpe 0.81
