@@ -167,3 +167,15 @@ Question: can a better strategy be built from probability and the history we hav
 - **Funding carry** (spot long + perp short) was looked at and dropped: majors paid only 0.01-0.03% a day (4-12% a year, 3% in 2026) before about 0.5% round-trip costs.
 - **Sizing**: Kelly on the R-multiples (win 24%, avg win 3.06R, avg loss 0.46R, expectancy 0.39R) gives 10% per trade for independent bets, meaningless with ~11 correlated positions open. Bootstrap of the book's own daily returns (research31): at 0.5% risk a typical year +30%, bad year -16%, 17% of years lose money, typical worst drawdown 17%, 15% chance of a drawdown over 25%; at 1% the drawdown over 25% has 79% odds. The page now has a risk-per-trade selector (0.25-1%, default 0.5%) that resizes the trades and shows these odds.
 - Caveats: 4 years, one market cycle, today's biggest coins only (long side flattered, shorts understated), strongly correlated coins, about 27 variants tried in research27-29.
+
+## 2026-12-07: a scalp signal card is back, labelled as losing (research34)
+Four scalp rules, written down before the download, on 18 months of 1h and 6 months of 15m candles, 151 coins (delisted ones included), with fee, slippage, worse stop fills and funding:
+
+| Rule | Trades | Profit factor, all | Older half | Newer half |
+|---|---|---|---|---|
+| F: the old app's best mix (15m + 1h) | 80,280 | 0.82 | 0.86 | 0.81 |
+| **P1: 1h pullback-resume with the daily trend** | 5,227 | 1.05 | 1.18 | **0.90** |
+| P2: 15m pullback-resume with the 4h trend | 5,197 | 0.81 | 0.73 | 0.89 |
+| P3: P1 with a 2R target | 6,776 | 0.88 | 0.86 | 0.90 |
+
+**None passes** (rule: above 1 in both halves). P1 is the least bad and is on the page because a scalp signal was asked for: red card, paper log only. Its last three quarters all lost; wins 23%; longs 1.26, shorts 0.91. `node test34.mjs` checks that the page gives the same signals and results as the tested code.
