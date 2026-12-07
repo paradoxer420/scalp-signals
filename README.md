@@ -200,3 +200,29 @@ By year at 0.5% risk: 2020 +10%, 2021 +142%, 2022 0%, 2023 +11%, 2024 -16%, 2025
 | D1 new-listing fade hedged with BTC | 14% | 26% | 0.72 | **passes, also with double slippage** |
 
 D1: short a new coin perp at the open of its 8th day, buy the same dollars of BTC, stop if the coin rises 50%, close both after 30 days. 643 listings: wins 65%, average +5.9% per pair, profit factor 1.41, 29% stopped. On the page as a red, paper-only card. No new crypto coin has been listed on Binance futures since 2026-10-01, so it is idle now. `node test35.mjs` checks the page against the tested code.
+
+## 2026-12-07: six rules from an online search (research35); none passed
+Hourly candles, point-in-time top 30 with delisted coins, fee + slippage + funding. Pass = above 1 in both halves since June 2025 and above 1 on 2022 to May 2025 (never seen by any intraday rule before).
+
+| Rule | 2022 to May 2025 | Since June 2025 (halves) |
+|---|---|---|
+| R1 BTC 21-23 UTC | 0.53 | 0.59 / 0.30 |
+| R2 fade hourly shocks, BTC hedged | 0.71 | 0.56 / 0.88 |
+| R3 noise-band momentum | 0.72 | 0.89 / 0.77 |
+| R4 Larry Williams breakout | 0.81 | 0.97 / 0.82 |
+| R5 first hour predicts last | 0.55 | 0.52 / 0.57 |
+| R6 48h channel breakout with daily trend | 0.88 | 1.46 / 0.96 |
+
+R6 is on the scalp card **because it was asked for, not because it passed**. `node test34.mjs` checks both scalp rules on the page against their tested code.
+
+## 2026-12-07: four 3-minute rules (research36); none passed, none added
+Asked for only if proven better. June to December 2026, point-in-time top 30, fee + slippage + funding.
+
+| 3m rule | Trades | Profit factor | Older / newer half |
+|---|---|---|---|
+| M1 pullback with the 1h trend | 21,440 | 0.58 | 0.57 / 0.59 |
+| M2 fade 3-minute shocks, BTC hedged | 1,922 | 0.79 | 0.84 / 0.74 |
+| M3 noise-band momentum | 5,473 | 0.38 | 0.46 / 0.30 |
+| M4 4-hour channel breakout | 13,398 | 0.63 | 0.64 / 0.62 |
+
+Every one also lost before costs (gross -0.05% to -0.09% a trade), so cheaper fees would not rescue them.

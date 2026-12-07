@@ -39,7 +39,7 @@ th:first-child,td:first-child{text-align:left}tr.sc{cursor:pointer}tr.sc:hover{b
 </div><div>
 <div class="card" id="today" style="border-color:var(--g)">Loading…</div>
 <div class="card" id="swingCard"><h3>Swing book: daily trend-following. Flat since late 2022 on a fair test: unproven</h3><div class="mut" style="margin:2px 0 4px"><label>Risk per trade <select id="swrisk" onchange="localStorage.setItem('swing_risk',this.value);renderSwing()"><option value="0.0025">0.25%</option><option value="0.0035">0.35%</option><option value="0.005">0.5%</option><option value="0.0075">0.75%</option><option value="0.01">1%</option></select></label> <span id="swodds"></span></div><div id="swing" class="mut">Loading daily candles…</div></div>
-<div class="card" style="border-color:var(--r)"><h3>Scalp signals (1h): pullback with the daily trend. Lost money in recent tests: paper-trade only</h3><div id="scalp" class="mut">Loading 1h candles…</div></div>
+<div class="card" style="border-color:var(--r)"><h3>Scalp signals (1h): two rules, neither passed testing. Paper-trade only</h3><div id="scalp" class="mut">Loading 1h candles…</div></div>
 <div class="card" style="border-color:var(--r)"><h3>New-listing fade: short a new coin on its 8th day, hedged with BTC. Passed the tests: paper-trade until 20+ live trades</h3><div id="listing" class="mut">Loading new listings…</div></div>
 <div class="card" id="mkt"></div>
 <div class="card"><h3>CME gap fade: Sunday weekend-gap trade on BTC and ETH (paper-trade only: too few test trades)</h3><div id="cme" class="mut">Loading…</div></div>
@@ -131,7 +131,7 @@ function renderSwing(){const p=P(),all=[],allPB=[],open=[];let have=0;
  <div class="mut" style="margin:4px 0">${fwd}</div><details style="margin:4px 0"><summary class="mut">Evidence and caveats (since late 2022: profit factor <b>1.01</b> on a fair test)</summary><div class="mut">Track record of this exact rule on the ${have} coins' last 500 days (loaded now, fees included): ${all.length} trades, profit factor <b>${f(pf(all.map(x=>x.r)))}</b> (older half ${f(pf(all.filter(x=>x.t0<cut).map(x=>x.r)))} / newer half ${f(pf(all.filter(x=>x.t0>=cut).map(x=>x.r)))}). That figure uses today's biggest coins, which picks winners with hindsight, so it flatters the rule. <b class="no">Fair test (research32, 2020 to December 2026, 653 coins including 135 delisted, each month's 50 biggest, fees, slippage and funding counted):</b> profit factor 1.71 over all years, but 2.95 before October 2022 and <b>1.01 since</b>. As a portfolio (10 open at most, 0.5% risk): 14% a year overall, 46% a year before October 2022, −1% a year since. With only the 25 biggest coins it did better since (1.13, +6% a year). Longs 2.12, shorts 1.06. Earlier figures of 1.9 on this page came from the hindsight coin list. Coins whose stop would be over 20% away are skipped. Judge it by the forward log.</div></details>
 ${list.filter(x=>x.fresh).map(row).join('')}${list.some(x=>!x.fresh)?`<details style="margin-top:4px"><summary class="mut">${list.filter(x=>!x.fresh).length} older open trends (do not enter; only manage if you hold them)</summary><div style="max-height:300px;overflow:auto">${list.filter(x=>!x.fresh).slice(0,30).map(row).join('')}</div></details>`:''}`}
 function renderToday(){const f=window.swingFresh,n=evRows.length,k=window.scalpFresh||0;if(f==null)return;
- $('today').innerHTML=`<div class="big ${f?'long':'wait'}">${f?'SWING: '+f+' fresh entr'+(f>1?'ies':'y')+' to size':'SWING: nothing to do today'}</div><div class="mut">Nothing here has live proof yet: paper-trade or size tiny. Scalp: <b>${k}</b> signal${k===1?'':'s'} this hour (a losing rule in recent tests: paper only). New-listing fade: <b>${window.listFresh||0}</b> today. CME gap fade: <b>${n}</b> setup${n===1?'':'s'} now (paper only).</div>`}
+ $('today').innerHTML=`<div class="big ${f?'long':'wait'}">${f?'SWING: '+f+' fresh entr'+(f>1?'ies':'y')+' to size':'SWING: nothing to do today'}</div><div class="mut">Nothing here has live proof yet: paper-trade or size tiny. Scalp: <b>${k}</b> signal${k===1?'':'s'} this hour (rules that did not pass testing: paper only). New-listing fade: <b>${window.listFresh||0}</b> today. CME gap fade: <b>${n}</b> setup${n===1?'':'s'} now (paper only).</div>`}
 function swingPick(s,tf){$('sym').value=s;$('tf').value=tf||'1d';busy=0;refresh()}
 function render(){const sym=$('sym').value||SYMS[0],tf=$('tf').value,raw=cache[sym+tf];if(!raw)return;buildRegime();renderMarket();try{renderSwing()}catch(e){$('swing').textContent='swing error: '+e.message}renderEvents();
  cs.setData(raw.map(k=>({time:k.t,open:k.o,high:k.h,low:k.l,close:k.c})));
@@ -145,8 +145,9 @@ async function loadOthers(){if($('tf').value==='1h')return;await Promise.all(SYM
 // SCALP (research34, rule "P1"): the swing book's pullback-resume on 1h candles, taken only with the DAILY trend. Exit at the stop or when the 1h trend breaks.
 // Stop = last two lows minus 0.5 ATR (mirror for shorts), 1% to 8% from entry. One trade per coin at a time. test34.mjs checks this code against the tested one.
 const trendState=c=>{const a=ema(c,20),b=ema(c,50);return c.map((x,i)=>i<55?0:x>b[i]&&a[i]>b[i]?1:x<b[i]&&a[i]<b[i]?-1:0)};
-function scalpRun(R,D1){const n=R.length-1,C=R.slice(0,n),c=C.map(k=>k.c),e20=ema(c,20),st=trendState(c),A=atr(C),dst=trendState(D1.map(k=>k.c));
- const day=t=>{for(let j=D1.length-1;j>=0;j--)if(D1[j].t+86400<=t)return dst[j];return 0}; // last daily candle closed by time t
+// trend of the last daily candle closed by time t
+const dayTrendAt=D1=>{const st=trendState(D1.map(k=>k.c));return t=>{for(let j=D1.length-1;j>=0;j--)if(D1[j].t+86400<=t)return st[j];return 0}};
+function scalpRun(R,D1){const n=R.length-1,C=R.slice(0,n),c=C.map(k=>k.c),e20=ema(c,20),st=trendState(c),A=atr(C),day=dayTrendAt(D1);
  let pos=null;
  for(let i=56;i<n;i++){const k=C[i];
   if(pos&&((pos.g>0?k.l<=pos.sl:k.h>=pos.sl)||st[i]!==pos.g))pos=null;
@@ -154,11 +155,21 @@ function scalpRun(R,D1){const n=R.length-1,C=R.slice(0,n),c=C.map(k=>k.c),e20=em
   const e=R[i+1].o,sl=g>0?Math.min(k.l,C[i-1].l)-0.5*A[i]:Math.max(k.h,C[i-1].h)+0.5*A[i],sp=Math.abs(e-sl)/e;
   if(sp>=0.01&&sp<=0.08&&(g>0?sl<e:sl>e))pos={g,e,sl,sp,t0:R[i+1].t}}
  return pos}
+// SCALP 2 (research35 "R6"): an hourly close beyond the previous 48 hours' high or low, with the daily trend; stop 3 ATR; out when a close breaks the previous 24 hours' low or high.
+function brkExit(C,j,g){let hi=-Infinity,lo=Infinity;for(let q=j-24;q<j;q++){hi=Math.max(hi,C[q].h);lo=Math.min(lo,C[q].l)}return g>0?C[j].c<lo:C[j].c>hi}
+function brkRun(R,D1){const n=R.length-1,C=R.slice(0,n),A=atr(C),day=dayTrendAt(D1);let pos=null;
+ for(let i=56;i<n;i++){const k=C[i];
+  if(pos){if((pos.g>0?k.l<=pos.sl:k.h>=pos.sl)||brkExit(C,i,pos.g))pos=null;continue} // a new signal counts from the candle after the exit
+  let hi=-Infinity,lo=Infinity;for(let q=i-48;q<i;q++){hi=Math.max(hi,C[q].h);lo=Math.min(lo,C[q].l)}
+  const g=k.c>hi?1:k.c<lo?-1:0;if(!g||day(k.t+3600)!==g)continue;
+  const e=R[i+1].o,sl=e-g*3*A[i];if(g>0?sl<e:sl>e)pos={g,e,sl,sp:Math.abs(e-sl)/e,t0:R[i+1].t}}
+ return pos}
+const SCALPS={s1h:{run:scalpRun,tag:'pullback',exit:'close after the first hourly candle where the 1h trend breaks'},b48:{run:brkRun,tag:'48h breakout',exit:'close after an hourly candle closes beyond the last 24 hours the other way'}};
 // a signal is shown only during the hour it was made for (the rule enters at that hour's open); the test used the 30 biggest coins
 function scalpRows(){const shorts=P().shorts,rows=[];let have=0,running=0;
  SYMS.slice(0,30).forEach(s=>{const R=cache[s+'1h'],D1=hc[s+'1d'];if(!R||!D1||R.length<120||D1.length<60||R[R.length-1].t+3780<Date.now()/1000)return;have++;
-  const p=scalpRun(R,D1);if(!p||(p.g<0&&!shorts))return;if(p.t0!==R[R.length-1].t){running++;return}
-  rows.push({s,tf:'1h',g:p.g,px:p.e,now:R[R.length-1].c,pl:{sl:p.sl,tp:null},slp:p.sp*100,t:p.t0,name:'s1h'})});
+  for(const [name,m] of Object.entries(SCALPS)){const p=m.run(R,D1);if(!p||(p.g<0&&!shorts))continue;if(p.t0!==R[R.length-1].t){running++;continue}
+   rows.push({s,tf:'1h',g:p.g,px:p.e,now:R[R.length-1].c,pl:{sl:p.sl,tp:null},slp:p.sp*100,t:p.t0,name})}});
  return{rows,have,running}}
 // Removed 2026-12-07 because they lost money after fees in the tests: scalp room (trend-flip, pullback, squeeze, NR7), snipe, funding squeeze, basis fade (see README).
 // CME gap fade (research15.mjs): Binance BTC/ETH weekend move vs the Friday 16:00 CT close, 30-90 min after the Sunday 17:00 CT reopen; trade back toward the Friday close if the gap is 1%+. Stop max(1%, half the distance), time stop 24h.
@@ -174,15 +185,15 @@ async function scanEvents(){if(Date.now()-evTs<60000)return false;evTs=Date.now(
  const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{},J=u=>fetch('https://fapi.binance.com/fapi/v1/'+u,sg).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()});
  try{evRows=await cmeRows(J)}catch{evRows=[]}
  // open paper trades need fresh candles to be settled (1h candles of listed coins are already loaded)
- const need=new Map(paper.filter(x=>x.st==='open'&&(x.name==='cme'||x.name==='s1h'&&!SYMS.includes(x.s))).map(x=>[x.s+x.tf,x]));
+ const need=new Map(paper.filter(x=>x.st==='open'&&(x.name==='cme'||SCALPS[x.name]&&!SYMS.includes(x.s))).map(x=>[x.s+x.tf,x]));
  for(const [key,x] of need)try{cache[key]=await load(x.s,x.tf)}catch{}
  return true}
 function renderEvents(){const rows=evRows.filter(r=>(r.g>0||P().shorts)&&r.slp<=4),sc=scalpRows(),ls=listRows(),risk=$('acc').value*$('risk').value/100;
  const all=[...sc.rows,...ls.fresh,...rows],ids=new Set(all.map(r=>r.name+r.s+r.t));if(sigSeen&&window.armed)all.forEach(r=>{if(!sigSeen.has(r.name+r.s+r.t))ping(r.s,r.g,r.tf)});sigSeen=ids;
  trackPaper(all);renderPaper();window.scalpFresh=sc.rows.length;window.listFresh=ls.fresh.length;renderListing(ls);renderToday();
- $('scalp').innerHTML=(sc.rows.length?sc.rows.map(r=>`<div onclick="swingPick('${r.s}','1h')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· this hour · rule entry ${fmt(r.px)} · now ${fmt(r.now)}</span><div class="mut"><span class="no">stop ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}% from entry) · size ≈ $${(risk/(r.slp/100)).toFixed(0)} · no target: close after the first hourly candle where the 1h trend breaks</div></div>`).join(''):`<div>${sc.have?'No signal this hour. New ones can only appear when an hourly candle closes.':'Loading 1h candles…'}</div>`)+
+ $('scalp').innerHTML=(sc.rows.length?sc.rows.map(r=>`<div onclick="swingPick('${r.s}','1h')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· ${SCALPS[r.name].tag} · this hour · rule entry ${fmt(r.px)} · now ${fmt(r.now)}</span><div class="mut"><span class="no">stop ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}% from entry) · size ≈ $${(risk/(r.slp/100)).toFixed(0)} · no target: ${SCALPS[r.name].exit}</div></div>`).join(''):`<div>${sc.have?'No signal this hour. New ones can only appear when an hourly candle closes.':'Loading 1h candles…'}</div>`)+
   `<div class="mut" style="margin-top:4px">${sc.have} of the 30 biggest coins checked${sc.running?`, ${sc.running} earlier signal${sc.running===1?'':'s'} still running (do not enter late)`:''}.</div>`+
-  '<div class="mut" style="margin-top:4px"><b class="no">Not a winning rule.</b> Test (research34): 18 months of 1h candles, 151 coins including delisted ones, 5,227 trades, fees, slippage and funding counted. Profit factor 1.18 in the older half, 0.90 in the newer one, and the last three quarters all lost. Longs 1.26, shorts 0.91. Wins 23% of trades. It was the least bad of four scalp rules (the others 0.81 to 0.88). Paper-trade it only.</div>';
+  '<div class="mut" style="margin-top:4px"><b class="no">Neither is a winning rule.</b> Both tested with fees, slippage and funding, delisted coins included. <b>Pullback</b> (research34, June 2025 on, 5,227 trades): profit factor 1.18 in the older half, 0.90 in the newer one; wins 23%. <b>48h breakout</b> (research35): 0.88 from 2022 to May 2025 (5,651 trades, lost); 1.19 since (2,549 trades), but 1.46 in the first half of that and 0.96 in the second; wins 31%. Paper-trade only.</div>';
  $('cme').innerHTML=(rows.length?rows.map(r=>`<div onclick="swingPick('${r.s}')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· ${r.ev}</span><div class="mut">in ${fmt(r.px)} · <span class="no">SL ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">TP ${fmt(r.pl.tp)}</span> · size ≈ $${(risk/(r.slp/100)).toFixed(0)}</div></div>`).join(''):'<div>No setup now. One can only appear 30 to 90 minutes after CME reopens on Sunday (17:00 Chicago time), and only if the weekend move was 1% or more.</div>')+
   '<div class="mut" style="margin-top:4px">Test (research15, 109 weekends of BTC and ETH): wins 48% of trades, profit factor 1.23 older / 1.27 newer. Only 122 trades, under our minimum of 200, so paper-trade it. Close after 24 hours.</div>'}
 // NEW LISTING FADE (research33 "D1"): at the open of a new coin perp's 8th day short it and buy the same dollars of BTC; out if the coin rises 50%, else close both after 30 days.
@@ -215,25 +226,25 @@ function renderListing(l){const size=($('acc').value*0.05).toFixed(0),n=s=>s.rep
 // PAPER TRACKER: each scalp signal and CME gap setup shown is logged on this device and settled by later candles (stop first if both hit in one candle).
 let paper=[];try{paper=JSON.parse(localStorage.getItem('scalp_paper')||'[]')}catch{}
 const savePaper=()=>{try{localStorage.setItem('scalp_paper',JSON.stringify(paper.slice(-1000)))}catch{}};
-const PLAB={lst:'new-listing fade',s1h:'scalp 1h pullback',cme:'CME gap fade',flip:'trend-flip (removed)',pb:'pullback (removed)',sqz:'squeeze (removed)',nr7:'NR7 breakout (removed)',agree:'2+ agree (removed)',fpre:'funding squeeze (removed)',bas:'basis fade (removed)',snp:'snipe pullback (removed)',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
+const PLAB={lst:'new-listing fade',s1h:'scalp 1h pullback',b48:'scalp 48h breakout',cme:'CME gap fade',flip:'trend-flip (removed)',pb:'pullback (removed)',sqz:'squeeze (removed)',nr7:'NR7 breakout (removed)',agree:'2+ agree (removed)',fpre:'funding squeeze (removed)',bas:'basis fade (removed)',snp:'snipe pullback (removed)',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
 function trackPaper(raw){const now=Date.now()/1000,fee=P().fee;
  raw.forEach(r=>{const id=[r.s,r.tf,r.name,r.t].join('|');if(!paper.some(x=>x.id===id))paper.push({id,s:r.s,tf:r.tf,name:r.name,d:r.g,at:now,t0:r.t,b0:r.b0,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,until:r.until,st:'open'})});
  paper.forEach(x=>{if(x.st!=='open')return;const R=cache[x.s+x.tf];if(!R)return;let n=0;
-  if(x.name==='s1h')return settle1h(x,R,fee);
+  if(SCALPS[x.name])return settle1h(x,R,fee);
   if(x.name==='lst')return; // settled in loadListings, which also fetches its funding
   for(const k of R.slice(0,-1)){if(k.t<=x.at)continue;n++;let ex=null,st=null;
    if(x.d>0?k.l<=x.sl:k.h>=x.sl){ex=x.sl;st='sl'}else if(x.d>0?k.h>=x.tp:k.l<=x.tp){ex=x.tp;st='tp'}else if(x.until?k.t+(R[1].t-R[0].t)>=x.until:n>=(x.name==='pb'?40:30)){ex=k.c;st='time'}
    if(st){x.st=st;x.pnl=x.d*(ex-x.entry)/x.entry*100-2*fee*100;break}}});savePaper()}
-// scalp trade, as tested: stop (a candle opening beyond it fills at the open), else out at the open after the first hourly close without the trend. 0.05% slippage per side on top of the fee.
+// scalp trade, as tested: stop (a candle opening beyond it fills at the open, and 0.1% worse), else out at the open after the rule's exit candle. 0.05% slippage per side on top of the fee; funding not counted.
 function settle1h(x,R,fee){if(R.length>=500&&R[0].t>x.t0-200*3600){x.st='gone';return} // app was closed so long that the candles no longer reach this trade: drop it rather than score it wrong
- const st=trendState(R.map(k=>k.c));
+ const st=trendState(R.map(k=>k.c)),over=i=>x.name==='b48'?brkExit(R,i,x.d):st[i]!==x.d;
  for(let i=0;i<R.length-1;i++){const k=R[i];if(k.t<x.t0)continue;let ex=null,why;
-  if(x.d>0?k.l<=x.sl:k.h>=x.sl){ex=x.d>0?Math.min(x.sl,k.o):Math.max(x.sl,k.o);why='sl'}else if(st[i]!==x.d){ex=R[i+1].o;why='trend'}
-  if(ex!=null){x.st=why;x.pnl=x.d*(ex-x.entry)/x.entry*100-2*fee*100-0.1;return}}}
-function renderPaper(){const by={},shown=paper.filter(x=>x.st!=='gone'&&(x.name==='cme'||x.name==='s1h'||x.name==='lst'||x.st!=='open'));shown.forEach(x=>{const b=by[x.name]=by[x.name]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
+  if(x.d>0?k.l<=x.sl:k.h>=x.sl){ex=x.d>0?Math.min(x.sl,k.o):Math.max(x.sl,k.o);why='sl'}else if(over(i)){ex=R[i+1].o;why='trend'}
+  if(ex!=null){x.st=why;x.pnl=x.d*(ex-x.entry)/x.entry*100-2*fee*100-0.1-(why==='sl'?0.1:0);return}}}
+function renderPaper(){const by={},shown=paper.filter(x=>x.st!=='gone'&&(x.name==='cme'||SCALPS[x.name]||x.name==='lst'||x.st!=='open'));shown.forEach(x=>{const b=by[x.name]=by[x.name]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
  const names=Object.keys(by);const last=[...shown].reverse().slice(0,6);
  $('paper').innerHTML=names.length?`<table><tr class="mut"><th>Strategy<th>Done<th>Win<th>PF<th>Net<th>Open</tr>${names.map(k=>{const b=by[k];return`<tr><td>${PLAB[k]||k}<td>${b.n}<td>${b.n?(b.w/b.n*100).toFixed(0)+'%':'-'}<td>${b.gl?(b.gp/b.gl).toFixed(2):b.gp?'∞':'-'}<td class="${b.net>=0?'ok':'no'}">${b.net.toFixed(1)}%<td>${b.open}</tr>`}).join('')}</table>
-  <div style="margin-top:4px">${last.map(x=>`<div>${x.d>0?'LONG':'SHORT'} ${x.s.replace('USDT','')} ${x.tf} ${PLAB[x.name]||x.name}: ${x.st==='open'?'<span class="mut">open</span>':`<span class="${x.pnl>=0?'ok':'no'}">${x.st==='tp'?'target hit':x.st==='sl'?'stopped':x.st==='trend'?'trend ended':'timed out'} ${x.pnl.toFixed(2)}%</span>`}</div>`).join('')}</div>`
+  <div style="margin-top:4px">${last.map(x=>`<div>${x.d>0?'LONG':'SHORT'} ${x.s.replace('USDT','')} ${x.tf} ${PLAB[x.name]||x.name}: ${x.st==='open'?'<span class="mut">open</span>':`<span class="${x.pnl>=0?'ok':'no'}">${x.st==='tp'?'target hit':x.st==='sl'?'stopped':x.st==='trend'?'rule exit':'timed out'} ${x.pnl.toFixed(2)}%</span>`}</div>`).join('')}</div>`
   :'No trades logged yet. Each scalp signal, new-listing pair and CME gap setup shown while this app is open is recorded here and settled automatically.'}
 function ping(s,d,tf){const t=`${d>0?'LONG':'SHORT'} entry ${s.replace('USDT','')} (${tf})`;
  try{const o=actx.createOscillator();o.connect(actx.destination);o.frequency.value=d>0?880:440;o.start();o.stop(actx.currentTime+.4)}catch{}

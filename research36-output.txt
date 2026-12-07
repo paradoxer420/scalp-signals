@@ -1,0 +1,30 @@
+
+=== M1 PULLBACK (3m): FAIL ===
+all   n=21440 win 19% gross -0.053% net -0.278% PF 0.58
+older n=10382 win 19% gross -0.072% net -0.298% PF 0.57
+newer n=11058 win 20% gross -0.034% net -0.258% PF 0.59
+long  n=8889 win 18% gross -0.095% net -0.315% PF 0.56 | short n=12551 win 20% gross -0.023% net -0.252% PF 0.60
+by month: 2026-06 PF 0.57 (4214) | 2026-07 PF 0.61 (2757) | 2026-08 PF 0.53 (3035) | 2026-09 PF 0.53 (3938) | 2026-10 PF 0.55 (2978) | 2026-11 PF 0.58 (3493) | 2026-12 PF 0.90 (1025)
+
+=== M2 SHOCK fade, BTC hedged (3m): FAIL ===
+all   n=1922 win 48% gross -0.091% net -0.444% PF 0.79
+older n=989 win 49% gross -0.006% net -0.360% PF 0.84
+newer n=933 win 46% gross -0.181% net -0.533% PF 0.74
+long  n=916 win 49% gross 0.105% net -0.232% PF 0.89 | short n=1006 win 46% gross -0.269% net -0.637% PF 0.70
+by month: 2026-06 PF 0.99 (417) | 2026-07 PF 0.85 (278) | 2026-08 PF 0.59 (251) | 2026-09 PF 0.84 (383) | 2026-10 PF 0.87 (235) | 2026-11 PF 0.65 (230) | 2026-12 PF 0.60 (128)
+
+=== M3 NOISE band (3m): FAIL ===
+all   n=5473 win 11% gross -0.046% net -0.246% PF 0.38
+older n=2708 win 11% gross -0.026% net -0.225% PF 0.46
+newer n=2765 win 10% gross -0.066% net -0.267% PF 0.30
+long  n=2820 win 11% gross -0.053% net -0.249% PF 0.37 | short n=2653 win 10% gross -0.039% net -0.242% PF 0.39
+by month: 2026-06 PF 0.60 (860) | 2026-07 PF 0.27 (904) | 2026-08 PF 0.33 (860) | 2026-09 PF 0.39 (867) | 2026-10 PF 0.41 (902) | 2026-11 PF 0.31 (876) | 2026-12 PF 0.29 (204)
+
+=== M4 CHANNEL 4h breakout (3m): FAIL ===
+all   n=13398 win 21% gross -0.091% net -0.352% PF 0.63
+older n=6630 win 21% gross -0.087% net -0.350% PF 0.64
+newer n=6768 win 22% gross -0.094% net -0.354% PF 0.62
+long  n=5417 win 20% gross -0.118% net -0.373% PF 0.64 | short n=7981 win 23% gross -0.072% net -0.338% PF 0.63
+by month: 2026-06 PF 0.69 (2125) | 2026-07 PF 0.62 (2271) | 2026-08 PF 0.59 (2036) | 2026-09 PF 0.57 (2171) | 2026-10 PF 0.55 (2191) | 2026-11 PF 0.67 (2200) | 2026-12 PF 0.94 (404)
+
+PASSED: nothing
