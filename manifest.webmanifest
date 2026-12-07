@@ -1,7 +1,7 @@
 {
   "name": "Scalp Signals",
   "short_name": "Scalp",
-  "description": "Binance futures scalping signals with 3-indicator confirmation",
+  "description": "Daily swing signals for Binance futures",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

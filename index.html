@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Crypto Signals: swing + scalp</title>
+<title>Crypto Signals: swing</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1116">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Scalp">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Signals">
 <style>
 :root{--bg:#0e1116;--p:#161b22;--b:#2a313c;--t:#d7dde5;--m:#8b95a3;--g:#26a69a;--r:#ef5350;--y:#f0b90b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:13px/1.45 system-ui,Segoe UI,sans-serif}
@@ -22,54 +22,39 @@ h3{margin:0 0 6px;font-size:12px;color:var(--m);text-transform:uppercase;letter-
 table{width:100%;border-collapse:collapse}td,th{padding:3px 5px;text-align:right;border-bottom:1px solid var(--b)}
 th:first-child,td:first-child{text-align:left}tr.sc{cursor:pointer}tr.sc:hover{background:#ffffff0d}
 .ok{color:var(--g)}.no{color:var(--r)}.mut{color:var(--m)}
-#memo a{color:#6db7ff;text-decoration:underline}#memo h4{margin:10px 0 4px;color:var(--y);font-size:12px;text-transform:uppercase;letter-spacing:.05em}#memo ul{margin:0;padding-left:16px}#memo li{margin:2px 0}#memo .miss{color:var(--r);font-weight:600}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.two>div{background:#ffffff08;border-radius:4px;padding:6px}
 </style></head><body>
 <header><b>CRYPTO SIGNALS</b> <button id="alert">Enable alerts</button><span id="st" class="mut"></span>
-<details id="opts" style="width:100%"><summary>Settings (coin, strategy, fees, account, filters)</summary>
+<details id="opts" style="width:100%"><summary>Settings (coin, chart, fees, account)</summary>
 <label>Coin <select id="sym"></select></label>
-<label title="Auto: Trend-flip on 5m, Pullback on 15m and 1h (the better one on the older data in the 50-coin test)">Strategy <select id="strat"><option value="auto" selected>Auto (best per timeframe)<option value="pb">Pullback<option value="flip">Trend-flip</select></label>
-<label title="Which strategies feed the signal room: all of them, only those that made money on the newer data in the 50-coin test (per timeframe; picked with hindsight, none made money on both halves), or just the one picked in Strategy">Room <select id="room"><option value="all" selected>All strategies<option value="held">Newer-data winners<option value="auto">Strategy above</select></label>
 <label title="How many of the biggest futures coins to scan. Fewer = lighter on your phone and on Binance.">Coins <select id="topn"><option>20<option>30<option selected>50</select></label>
-<label title="Hide signals whose stop is tighter than this % of price. Fees are about 0.1% round trip, so a 0.5% stop gives away a fifth of your risk to fees. Trades with stops under 0.7% lost the most in every test split. 0 = off.">Min stop % <input id="minstop" type="number" min="0" step="0.1" value="1" style="width:56px"></label>
-<label title="Add the 5m timeframe to the signal room. Off by default: 5m lost more to fees in the tests (unseen week profit factor 0.85 vs 1.01 on 15m)."><input id="inc5" type="checkbox"> include 5m</label>
-<label title="Only show coins whose backtest with the current strategy won at least this % of 10+ trades. 0 = off (then coins are filtered by profit factor 1.3+ instead)">Min win % <input id="minwin" type="number" min="0" max="100" value="0" style="width:58px"></label>
 <label title="Extra futures coins to always include, e.g. AAVE,SUI (crypto USDT perpetuals only)">Watchlist <input id="watch" placeholder="AAVE,SUI" style="width:96px"></label>
-<label>Timeframe <select id="tf"><option>1m<option selected>5m<option>15m<option>1h<option>4h</select></label>
+<label>Timeframe <select id="tf"><option>1m<option>5m<option>15m<option>1h<option>4h<option selected>1d</select></label>
 <label>Fee %/side <input id="fee" type="number" step="0.01" value="0.05"></label>
-<label>Reward:Risk <input id="rr" type="number" step="0.1" value="2"></label>
 <label>Account $ <input id="acc" type="number" value="1000"></label>
-<label>Risk % <input id="risk" type="number" step="0.1" value="1"></label>
+<label>CME gap risk % <input id="risk" type="number" step="0.1" value="1"></label>
 <label><input id="short" type="checkbox" checked> shorts (futures)</label>
-<label title="Experimental, pullback only: trade only with the market (top-50 breadth 50%+ in your direction) and only the weakest third of coins for shorts / strongest third for longs. Passed 1 of 18 tests; probably luck."><input id="rg" type="checkbox"> regime filter (experimental)</label>
-<label title="5m: ADX>25 + strong close. 15m: ADX>20 + Supertrend. 1h: EMA200 side + strong close"><input id="q" type="checkbox" checked> quality filter</label>
 </details></header>
 <main><div>
 <div class="card"><div id="chart"></div></div>
-<div class="card"><h3>Backtest (last ~500 candles, fees included, closed candles only)</h3><div id="bt"></div></div>
 </div><div>
 <div class="card" id="today" style="border-color:var(--g)">Loading…</div>
-<div class="card" style="border-color:var(--g)" id="swingCard"><h3>Swing book: daily trend-following (the only family that passed both test halves)</h3><div class="mut" style="margin:2px 0 4px"><label>Risk per trade <select id="swrisk" onchange="localStorage.setItem('swing_risk',this.value);renderSwing()"><option value="0.0025">0.25%</option><option value="0.0035">0.35%</option><option value="0.005">0.5%</option><option value="0.0075">0.75%</option><option value="0.01">1%</option></select></label> <span id="swodds"></span></div><div id="swing" class="mut">Loading daily candles…</div></div>
-<div class="card" style="border-color:var(--y)" id="snipeCard"><h3>Snipe: coin news pumps and dumps, enter on the pullback (NOT proven: paper-trade only)</h3><div id="snipe" class="mut">Loading news and 15m candles…</div></div>
+<div class="card" style="border-color:var(--g)" id="swingCard"><h3>Swing book: daily trend-following (the only one that passed both test halves with 200+ trades)</h3><div class="mut" style="margin:2px 0 4px"><label>Risk per trade <select id="swrisk" onchange="localStorage.setItem('swing_risk',this.value);renderSwing()"><option value="0.0025">0.25%</option><option value="0.0035">0.35%</option><option value="0.005">0.5%</option><option value="0.0075">0.75%</option><option value="0.01">1%</option></select></label> <span id="swodds"></span></div><div id="swing" class="mut">Loading daily candles…</div></div>
 <div class="card" id="mkt"></div>
-<div class="card"><h3>Scalp signal room (15m and 1h; 5m optional): NOT proven, paper-trade only</h3><div id="enter" class="mut">Loading…</div></div>
-<div class="card" id="memoCard"><h3>Setup memo (tap a signal in the room)</h3><div id="memo" class="mut">Tap a signal above for a skeptical read of it: regime, bull case vs bear case, derivatives positioning, exact trigger / stop / targets, and what is still unknown.</div></div>
-<div class="card"><h3>Paper trading log (live test of every signal above)</h3><div id="paper" class="mut"></div><button id="clearpaper" style="margin-top:6px">Clear log</button> <button id="copypaper" style="margin-top:6px" title="Copies the whole log as text so you can paste it to me or save it">Copy log</button></div>
-<div class="card"><h3>Now</h3><div id="now"></div></div>
-<div class="card"><h3>Best coins for this strategy (backtest net %, click a bar)</h3><div id="rank" style="max-height:340px;overflow:auto"></div><div class="mut">Green = strategy made money on that coin recently (after fees). Grey = under 5 trades. ▶ = signal firing now. Past results; not a promise.</div></div>
-<div class="card"><h3>Scanner (click a row)</h3><div style="max-height:520px;overflow:auto"><table id="scan"></table></div></div>
+<div class="card"><h3>CME gap fade: Sunday weekend-gap trade on BTC and ETH (paper-trade only: too few test trades)</h3><div id="cme" class="mut">Loading…</div></div>
+<div class="card"><h3>Paper trading log (CME gap fade, and closed trades of removed strategies)</h3><div id="paper" class="mut"></div><button id="clearpaper" style="margin-top:6px">Clear log</button> <button id="copypaper" style="margin-top:6px" title="Copies the whole log as text so you can paste it to me or save it">Copy log</button></div>
+<div class="card"><h3>Scanner: trend per coin (click a row)</h3><div style="max-height:520px;overflow:auto"><table id="scan"></table></div></div>
 <div class="card mut">Signals use <b>closed</b> candles only (no repainting). Entry = next candle open. Not financial advice; test with paper/tiny size first.</div>
 </div></main>
 <script src="lightweight-charts.js"></script>
 <script>
 const API='https://fapi.binance.com/fapi/v1/klines',$=id=>document.getElementById(id);let SYMS=['BTCUSDT','ETHUSDT','SOLUSDT','BNBUSDT','XRPUSDT','DOGEUSDT'];
-const ATRSL=1.5,MAXBARS=30;
 // Binance USDT-M perpetual futures, crypto only (underlyingType COIN), top 50 by 24h volume
 async function top50(){try{const F='https://fapi.binance.com/fapi/v1/',[e,t]=await Promise.all([fetch(F+'exchangeInfo').then(r=>r.json()),fetch(F+'ticker/24hr').then(r=>r.json())]);
  const ok=new Set(e.symbols.filter(s=>s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&s.status==='TRADING'&&s.underlyingType==='COIN'&&!/^(USDC|FDUSD|TUSD|USDP|DAI|USD1|BFUSD)/.test(s.baseAsset)).map(s=>s.symbol));
- t.forEach(x=>{QV[x.symbol]=+x.quoteVolume});SYMS=t.filter(x=>ok.has(x.symbol)).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,+$('topn').value||50).map(x=>x.symbol);
+ SYMS=t.filter(x=>ok.has(x.symbol)).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,+$('topn').value||50).map(x=>x.symbol);
  $('watch').value.split(/[ ,]+/).filter(Boolean).forEach(w=>{w=w.toUpperCase();if(!w.endsWith('USDT'))w+='USDT';if(ok.has(w)&&!SYMS.includes(w))SYMS.push(w)})}catch{} // watchlist: your own extra futures coins
  $('sym').innerHTML='';SYMS.forEach(s=>$('sym').add(new Option(s.replace('USDT','/USDT'),s)))}
-let cache={},lastAlert={},actx,QV={},roomRows=[];
+let cache={},actx;
 
 // ---------- indicators ----------
 const ema=(a,n)=>{const k=2/(n+1);let p=a[0];return a.map((x,i)=>p=i?x*k+p*(1-k):x)};
@@ -80,102 +65,24 @@ function rsi(c,n=14){const r=Array(c.length).fill(NaN);let g=0,l=0;
 function atr(C,n=14){const r=Array(C.length).fill(NaN);let a=0;
  for(let i=1;i<C.length;i++){const tr=Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c));
   if(i<=n){a+=tr;if(i==n){a/=n;r[i]=a}}else{a=(a*(n-1)+tr)/n;r[i]=a}}return r}
-function vwap(C){let d=-1,pv=0,v=0;return C.map(k=>{const day=Math.floor(k.t/86400);if(day!=d){d=day;pv=v=0}
- pv+=(k.h+k.l+k.c)/3*k.v;v+=k.v;return pv/(v||1)})}
+const P=()=>({fee:+$('fee').value/100,shorts:$('short').checked});
 
-function adx(C,n=14){const N=C.length,r=Array(N).fill(NaN);let tr=0,pd=0,md=0,a=0;
- for(let i=1;i<N;i++){const up=C[i].h-C[i-1].h,dn=C[i-1].l-C[i].l,t=Math.max(C[i].h-C[i].l,Math.abs(C[i].h-C[i-1].c),Math.abs(C[i].l-C[i-1].c)),p=up>dn&&up>0?up:0,m=dn>up&&dn>0?dn:0;
-  if(i<=n){tr+=t;pd+=p;md+=m}else{tr=tr-tr/n+t;pd=pd-pd/n+p;md=md-md/n+m}
-  if(i>=n){const pi=100*pd/tr,mi=100*md/tr,dx=100*Math.abs(pi-mi)/((pi+mi)||1);
-   if(i<2*n){a+=dx;if(i==2*n-1)r[i]=a/n}else r[i]=(r[i-1]*(n-1)+dx)/n}}return r}
-function supertrend(C,m=3){const at=atr(C,10),N=C.length,dir=Array(N).fill(0);let fu=0,fl=0,d=1;
- for(let i=1;i<N;i++){if(isNaN(at[i]))continue;const hl=(C[i].h+C[i].l)/2,bu=hl+m*at[i],bl=hl-m*at[i],pu=fu||bu,pl=fl||bl;
-  fu=(bu<pu||C[i-1].c>pu)?bu:pu;fl=(bl>pl||C[i-1].c<pl)?bl:pl;d=d===1?(C[i].c<fl?-1:1):(C[i].c>fu?1:-1);dir[i]=d}return dir}
-// ---------- strategy: EMA9/21 trend + RSI14 momentum + VWAP side (all 3 must agree) ----------
-// Quality filter (from research.mjs, tested on 50 futures coins): 5m ADX>25 + strong close; 15m ADX>20 + Supertrend; 1h EMA200 side + strong close
-function analyze(C,qtf,fm){const c=C.map(k=>k.c),e9=ema(c,9),e21=ema(c,21),rs=rsi(c),vw=vwap(C),at=atr(C);
- const q=qtf!==undefined?qtf:typeof QF==='function'&&QF(),ax=adx(C),st=supertrend(C),e200=ema(c,200),pos=C.map(k=>(k.c-k.l)/((k.h-k.l)||1)),
-  strong=(i,d)=>d>0?pos[i]>.6:pos[i]<.4,
-  qok=(i,d)=>!q||(q==='5m'?ax[i]>25&&strong(i,d):q==='15m'?ax[i]>20&&st[i]===d:q==='1h'?d*(c[i]-e200[i])>0&&strong(i,d):true);
- const per=C.length>1?C[1].t-C[0].t:0,mode=fm||(typeof SM==='function'?SM(per):'flip'),pb=mode==='pb'&&typeof PB==='function'?PB():0,e50=ema(c,50),L=[],S=[],sig=[],ext=[],rgk=pb&&typeof RGK==='function'?RGK(C):null;
- if(pb){ // PULLBACK: trend (EMA21 vs EMA50 rising) + dip to the EMA within 6 bars with RSI cooled + trigger candle; stop beyond the pullback extreme
-  const ref=pb.depth===50?e50:e21;
-  C.forEach((k,i)=>{sig[i]=0;L[i]=[false,false,false];S[i]=[false,false,false];if(i<210||!(at[i]>0))return;
-   for(const d of[1,-1]){const tr=d>0?e21[i]>e50[i]&&e50[i]>e50[i-10]:e21[i]<e50[i]&&e50[i]<e50[i-10];
-    let touched=false,rsX=d>0?100:0,ex=d>0?Infinity:-Infinity;
-    for(let j=i-6;j<i;j++){const b=C[j];if(d>0){if(b.l<=ref[j]+0.25*at[j])touched=true;rsX=Math.min(rsX,rs[j]);ex=Math.min(ex,b.l)}else{if(b.h>=ref[j]-0.25*at[j])touched=true;rsX=Math.max(rsX,rs[j]);ex=Math.max(ex,b.h)}}
-    const pk=C[i-1],tg=d>0?k.c>pk.h&&k.c>ref[i]&&rs[i]>rs[i-1]:k.c<pk.l&&k.c<ref[i]&&rs[i]<rs[i-1],ok3=[tr&&(!pb.adx||ax[i]>pb.adx),touched&&(d>0?rsX<=pb.rsi:rsX>=100-pb.rsi),tg];
-    (d>0?L:S)[i]=ok3;if(ok3.every(Boolean)&&(!rgk||rgk(i,d))){sig[i]=d;ext[i]=ex;break}}})
- }else C.forEach((k,i)=>{L[i]=[e9[i]>e21[i],k.c>vw[i],rs[i]>50&&rs[i]<70];S[i]=[e9[i]<e21[i],k.c<vw[i],rs[i]<50&&rs[i]>30];
-  const lo=i>50&&L[i].every(Boolean)&&!L[i-1].every(Boolean),so=i>50&&S[i].every(Boolean)&&!S[i-1].every(Boolean);
-  const d=lo?1:so?-1:0;sig[i]=d&&qok(i,d)?d:0});
- return{c,e9,e21,e50,rs,vw,at,L,S,sig,ax,st,ext,mode:pb?'pb':'flip',ok:(i,d)=>pb?sig[i]===d||sig[i-1]===d:(d>0?L:S)[i].every(Boolean)}}
-// ---------- extra strategies for the signal room (fixed definitions, no tuning; tested in research8.mjs) ----------
-// sqz: Bollinger(20,2) width was in its lowest 20% of the last 100 candles within the last 5, then a close outside the band, on the right side of EMA21
-// nr7: close beyond the high/low of the narrowest-range candle of the last 7. Both exit like trend-flip: stop 1.5 ATR, target RR x stop.
-// Removed after the unseen-week review (research12.mjs): breakout (week 0.85), supertrend (0.84), MACD flip (0.82); all three were also poor on older data. Earlier: vwp, ovx (48-hour check).
-function extraSignals(name,C,A){const N=C.length,c=C.map(k=>k.c),sig=Array(N).fill(0),{at,ax,e21,e50,vw,st,rs}=A;
- if(name==='nr7'){for(let i=30;i<N;i++){if(!(at[i]>0))continue;const r=C[i-1].h-C[i-1].l;let nr=true;for(let j=i-7;j<i-1;j++)if(C[j].h-C[j].l<r)nr=false;if(!nr)continue;if(c[i]>C[i-1].h)sig[i]=1;else if(c[i]<C[i-1].l)sig[i]=-1}}
- else if(name==='sqz'){const sma=[],sd=[],bw=[];for(let i=0;i<N;i++){if(i<19){sma[i]=sd[i]=bw[i]=NaN;continue}let m=0;for(let j=i-19;j<=i;j++)m+=c[j];m/=20;let v=0;for(let j=i-19;j<=i;j++)v+=(c[j]-m)**2;sma[i]=m;sd[i]=Math.sqrt(v/20);bw[i]=4*sd[i]/m}
-  for(let i=120;i<N;i++){if(!(at[i]>0))continue;const w=bw.slice(i-100,i).sort((a,b)=>a-b),q=w[20];let sq=false;for(let j=i-5;j<i;j++)if(bw[j]<=q)sq=true;if(!sq)continue;
-   if(c[i]>sma[i]+2*sd[i]&&!(c[i-1]>sma[i-1]+2*sd[i-1])&&c[i]>e21[i])sig[i]=1;else if(c[i]<sma[i]-2*sd[i]&&!(c[i-1]<sma[i-1]-2*sd[i-1])&&c[i]<e21[i])sig[i]=-1}}
- return{...A,sig,ext:[],mode:name,ok:(i,d)=>sig[i]===d||sig[i-1]===d}}
-const SNAME={flip:'trend-flip',pb:'pullback',sqz:'squeeze',nr7:'NR7 breakout'};
-// one analysis per strategy name: flip with the quality filter, pullback, or one of the extras on top of the plain analysis
-const analyzeS=(name,C,tf,qq)=>name==='flip'?analyze(C,qq?tf:0,'flip'):name==='pb'?analyze(C,0,'pb'):extraSignals(name,C,analyze(C,0,'flip'));
-const QF=()=>$('q').checked?$('tf').value:0;
-const PB=()=>({depth:21,rsi:45,adx:0});
-// strategy per candle size: fixed by the dropdown, or in Auto the one that did better on the older data (research6.mjs): 5m trend-flip, 15m and 1h pullback
-const SM=per=>{const v=$('strat').value;return v==='auto'?({300:'flip',900:'pb',3600:'pb'}[per]||'pb'):v};
-const P=()=>({fee:+$('fee').value/100,rr:+$('rr').value,shorts:$('short').checked,auto:$('strat').value==='auto'});
-// fee gate: target move must be >= 2x the round-trip fee or the trade is not worth taking
-// pullback signals (ext given) put the stop just beyond the pullback extreme (0.8-3 ATR); flip uses a fixed 1.5 ATR. Auto uses RR 2 / 1.5 respectively
-const plan=(entry,a,dir,p,ext)=>{const pb=ext!=null;let r=ATRSL*a;if(pb)r=Math.min(3*a,Math.max(0.8*a,Math.abs(entry-(ext-dir*0.2*a))));
- const rr=p.auto?(pb?2:1.5):p.rr,sl=entry-dir*r,tp=entry+dir*rr*r;return{entry,sl,tp,ok:Math.abs(tp-entry)/entry>=4*p.fee}};
-
-function backtest(C,A,p){const T=[];
- for(let i=51;i<C.length-1;i++){const d=A.sig[i];if(!d||(d<0&&!p.shorts))continue;
-  const pl=plan(C[i+1].o,A.at[i],d,p,A.ext&&A.ext[i]);if(!pl.ok)continue;let ex=null,j=i+1;const MB=A.mode==='pb'?40:MAXBARS;
-  for(;j<=Math.min(i+MB,C.length-1);j++){const k=C[j],hs=d>0?k.l<=pl.sl:k.h>=pl.sl,ht=d>0?k.h>=pl.tp:k.l<=pl.tp;
-   if(hs){ex=pl.sl;break}if(ht){ex=pl.tp;break}}
-  if(ex===null){j=Math.min(i+MB,C.length-1);ex=C[j].c}
-  T.push({t:C[i].t,d,pnl:d*(ex-pl.entry)/pl.entry*100-2*p.fee*100});i=j}
- return T}
-function stats(T){if(!T.length)return'No trades in this window (fee gate or quiet market).';
- const w=T.filter(x=>x.pnl>0),gp=w.reduce((a,x)=>a+x.pnl,0),gl=-T.filter(x=>x.pnl<=0).reduce((a,x)=>a+x.pnl,0);
- let eq=0,pk=0,dd=0;T.forEach(x=>{eq+=x.pnl;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)});
- const f=(v,c)=>`<span class="${v>=0?'ok':'no'}">${v.toFixed(2)}${c||''}</span>`;
- return`<table><tr><td>Trades</td><td>${T.length}</td><td>Win rate</td><td>${(w.length/T.length*100).toFixed(0)}%</td></tr>
- <tr><td>Net (sum of %/trade)</td><td>${f(eq,'%')}</td><td>Profit factor</td><td>${(gl?gp/gl:99).toFixed(2)}</td></tr>
- <tr><td>Avg trade</td><td>${f(eq/T.length,'%')}</td><td>Max drawdown</td><td>${dd.toFixed(2)}%</td></tr></table>
- <div class="mut">Positive Net AND profit factor &gt; 1.3 on several coins/timeframes = worth paper-trading. Otherwise skip that pair.</div>`}
 
 // ---------- data ----------
 async function load(sym,tf){const r=await fetch(`${API}?symbol=${sym}&interval=${tf}&limit=500`,typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(12000)}:{});if(!r.ok)throw new Error(r.status); // 12 s timeout so one hung request cannot stall a refresh
  return(await r.json()).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]}))}
-// ---------- market-regime filter (experimental, pullback mode only; research4.mjs variant D) ----------
-// Only take pullbacks WITH the market: breadth of the top 50 (bullish minus bearish coins on 1h) at least 50% in the trade's direction,
-// and the coin's own 24h return in the weakest third (shorts) or strongest third (longs). Passed 1 of 18 tests (5m only): probably luck.
-const PERIOD={'5m':300,'15m':900,'1h':3600},RGF=()=>$('rg').checked;let RGX={bm:new Map(),rk:{}};
-function buildRegime(){const bm=new Map(),rk={};
+// market breadth on 1h, for the context badge below (not a signal)
+let RGX={bm:new Map()};
+function buildRegime(){const bm=new Map();
  SYMS.forEach(s=>{const R=cache[s+'1h'];if(!R||R.length<120)return;const C=R.slice(0,-1),c=C.map(k=>k.c),e20=ema(c,20),e50=ema(c,50),r=rsi(c);
   C.forEach((k,i)=>{if(i<60)return;let e=bm.get(k.t);if(!e)bm.set(k.t,e={u:0,d:0,n:0});e.n++;
    if(c[i]>e50[i]&&e20[i]>e50[i]&&r[i]>50)e.u++;else if(c[i]<e50[i]&&e20[i]<e50[i]&&r[i]<50)e.d++})});
- ['5m','15m','1h'].forEach(tf=>{const m=new Map(),N=Math.round(86400/PERIOD[tf]);
-  SYMS.forEach(s=>{const R=cache[s+tf];if(!R)return;const C=R.slice(0,-1);for(let i=N;i<C.length;i++){let a=m.get(C[i].t);if(!a)m.set(C[i].t,a=[]);a.push(C[i].c/C[i-N].c-1)}});
-  m.forEach(a=>a.sort((x,y)=>x-y));rk[PERIOD[tf]]=m});
- RGX={bm,rk}}
-const RGK=C=>{if(!RGF()||!RGX.bm.size||C.length<2)return null;const P=C[1].t-C[0].t,N=Math.round(86400/P),m=RGX.rk[P];
- return(i,d)=>{const e=RGX.bm.get(Math.floor((C[i].t+P)/3600)*3600-3600);if(!e||e.n<20)return false;const b=(e.u-e.d)/e.n;if(Math.abs(b)<0.5||Math.sign(b)!==d)return false;
-  const a=m&&m.get(C[i].t);if(i<N||!a||a.length<20)return false;const r=C[i].c/C[i-N].c-1;let lo=0,hi=a.length;while(lo<hi){const x=(lo+hi)>>1;a[x]<r?lo=x+1:hi=x}
-  const pc=lo/a.length;return d>0?pc>=0.67:pc<=0.33}};
-const breadthNow=()=>{const b=cache['BTCUSDT1h'];if(!b||!RGX.bm.size)return null;const e=RGX.bm.get(b[b.length-2].t);return e&&e.n>=20?(e.u-e.d)/e.n:null};
+ RGX={bm}}
 // market state badge: trend strategies lost money most in choppy markets (research4.mjs bucket F), so say when to stand aside
 function renderMarket(){const b=cache['BTCUSDT1h'],e=b&&RGX.bm.get(b[b.length-2].t);if(!e||e.n<20){$('mkt').innerHTML='<h3>Market state</h3><span class="mut">Loading…</span>';return}
  const v=(e.u-e.d)/e.n,s=Math.abs(v)>=0.5?(v>0?'bull':'bear'):'chop';
  $('mkt').innerHTML=`<h3>Market state (top ${e.n} coins, 1h trend)</h3><div class="big ${s==='bull'?'long':s==='bear'?'short':'wait'}" style="font-size:18px">${s==='bull'?'BULLISH':s==='bear'?'BEARISH':'CHOPPY'} · ${e.u} up / ${e.d} down / ${e.n-e.u-e.d} flat</div>
  <div class="mut">${s==='chop'?'No clear market-wide trend. For context only: filtering by this did not improve results in tests.':s==='bull'?'Market-wide uptrend: longs go with the market, shorts go against it. Context only.':'Market-wide downtrend: shorts go with the market, longs go against it. Context only.'}</div>`}
-// end regime
 // swing bias on 4h/1d: close vs EMA50, EMA20 vs EMA50, RSI side (all agree = +1/-1, else 0)
 let hc={},hts=0;
 function hbias(s,t){const C=hc[s+t];if(!C||C.length<60)return;const c=C.slice(0,-1).map(k=>k.c),e20=ema(c,20),e50=ema(c,50),r=rsi(c),i=c.length-1;
@@ -188,12 +95,12 @@ async function refresh(){if(busy&&Date.now()-busy<40000)return;busy=Date.now();c
  if(Date.now()-hts>300000){hts=Date.now();loadHTF().then(render)}if(Date.now()-ats>120000){ats=Date.now();loadOthers().then(render)}
  const res=await Promise.allSettled(SYMS.map(async s=>{cache[s+tf]=await load(s,tf)})),bad=res.filter(r=>r.status==='rejected');
  $('st').textContent=bad.length&&bad.length===res.length?`data error (${(bad[0].reason&&bad[0].reason.message)||'no connection'}): Binance unreachable or rate-limited, retrying`:'updated '+new Date().toLocaleTimeString()+(bad.length?` (${bad.length} coins failed)`:'');
- busy=0;try{render()}catch(e){$('st').textContent='display error: '+e.message}scanEvents().then(ran=>{if(ran)try{render()}catch{}});loadNews().then(ran=>{if(ran)try{renderSnipe()}catch{}})}
+ busy=0;try{render()}catch(e){$('st').textContent='display error: '+e.message}scanEvents().then(ran=>{if(ran)try{render()}catch{}});}
 
 // ---------- chart ----------
 const chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#161b22'},textColor:'#d7dde5'},grid:{vertLines:{color:'#222a35'},horzLines:{color:'#222a35'}},timeScale:{timeVisible:true},autoSize:true});
 const cs=chart.addCandlestickSeries({upColor:'#26a69a',downColor:'#ef5350',borderVisible:false,wickUpColor:'#26a69a',wickDownColor:'#ef5350'});
-const l9=chart.addLineSeries({color:'#f0b90b',lineWidth:1,priceLineVisible:false}),l21=chart.addLineSeries({color:'#4aa3ff',lineWidth:1,priceLineVisible:false}),lv=chart.addLineSeries({color:'#b07cff',lineWidth:1,lineStyle:2,priceLineVisible:false});
+const l20=chart.addLineSeries({color:'#f0b90b',lineWidth:1,priceLineVisible:false}),l50=chart.addLineSeries({color:'#4aa3ff',lineWidth:1,priceLineVisible:false});
 const fmt=v=>v>=100?v.toFixed(2):v>=1?v.toFixed(4):v.toFixed(6);
 
 // SWING BOOK (research17.mjs): daily EMA20/EMA50 trend, long when close>EMA50 and EMA20>EMA50 (short mirror), stop 3 ATR from entry (entries with a stop over 20% away are skipped), exit when the trend condition breaks, entry at the next day's open, fee 0.05%/side. 1300 days on 25 coins (research18.mjs): PF 2.60 older / 1.42 newer (long+short), survivorship bias, funding not modelled.
@@ -216,112 +123,25 @@ function renderSwing(){const p=P(),all=[],allPB=[],open=[];let have=0;
  const fr=list.filter(x=>x.fresh).length;window.swingFresh=fr;renderToday();
  {const nowS=Date.now()/1000;list.filter(x=>x.fresh).forEach(o=>{const id=o.s+o.t0;if(!swingLog.some(x=>x.id===id))swingLog.push({id,s:o.s,t0:o.t0,g:o.g,e:o.e,sl:o.sl,k:o.k,at:nowS})});try{localStorage.setItem('swing_log',JSON.stringify(swingLog.slice(-300)))}catch{}}
  const fl=swingLog.map(x=>{const c=[...all,...allPB].find(y=>y.s===x.s&&y.t0===x.t0),o=list.find(y=>y.s===x.s&&y.t0===x.t0),sf=Math.abs(x.e-x.sl)/x.e;return c?{...x,st:'closed',r:c.r,acct:c.r*risk/sf}:o?{...x,st:'open',r:o.run-2*p.fee,acct:(o.run-2*p.fee)*risk/sf}:{...x,st:'gone'}}),cl=fl.filter(x=>x.st==='closed'),op=fl.filter(x=>x.st==='open');
- const fwd=swingLog.length?`Forward log (entries seen fresh on this device since ${new Date(swingLog[0].at*1000).toLocaleDateString()}): ${swingLog.length} logged, ${cl.length} closed, ${op.length} open. Closed: profit factor <b>${cl.length?f(pf(cl.map(x=>x.r))):'?'}</b> (trend flip ${cl.filter(x=>x.k!=='pb').length} trades, PF ${f(pf(cl.filter(x=>x.k!=='pb').map(x=>x.r)))}; pullback-resume ${cl.filter(x=>x.k==='pb').length} trades, PF ${f(pf(cl.filter(x=>x.k==='pb').map(x=>x.r)))}), account effect ${(cl.reduce((s,x)=>s+x.acct,0)*100).toFixed(1)}% at 0.5% risk each; open now ${(op.reduce((s,x)=>s+x.acct,0)*100).toFixed(1)}%. Judge it after 20+ closed trades, not before.`:'Forward log: empty. Fresh entries are recorded automatically when this page is open within 2 days of the flip; judge the strategy on these, not on the backtest.';{const ids=new Set(list.filter(x=>x.fresh).map(x=>x.s+x.t0));if(window.swingSeen&&window.armed)list.filter(x=>x.fresh&&!window.swingSeen.has(x.s+x.t0)).forEach(x=>ping(x.s,x.g,'1d'));window.swingSeen=ids}
+ const fwd=swingLog.length?`Forward log (entries seen fresh on this device since ${new Date(swingLog[0].at*1000).toLocaleDateString()}): ${swingLog.length} logged, ${cl.length} closed, ${op.length} open. Closed: profit factor <b>${cl.length?f(pf(cl.map(x=>x.r))):'?'}</b> (trend flip ${cl.filter(x=>x.k!=='pb').length} trades, PF ${f(pf(cl.filter(x=>x.k!=='pb').map(x=>x.r)))}; pullback-resume ${cl.filter(x=>x.k==='pb').length} trades, PF ${f(pf(cl.filter(x=>x.k==='pb').map(x=>x.r)))}), account effect ${(cl.reduce((s,x)=>s+x.acct,0)*100).toFixed(1)}% at ${+(risk*100).toFixed(2)}% risk each; open now ${(op.reduce((s,x)=>s+x.acct,0)*100).toFixed(1)}%. Judge it after 20+ closed trades, not before.`:'Forward log: empty. Fresh entries are recorded automatically when this page is open within 2 days of the flip; judge the strategy on these, not on the backtest.';{const ids=new Set(list.filter(x=>x.fresh).map(x=>x.s+x.t0));if(window.swingSeen&&window.armed)list.filter(x=>x.fresh&&!window.swingSeen.has(x.s+x.t0)).forEach(x=>ping(x.s,x.g,'1d'));window.swingSeen=ids}
  const row=o=>`<div onclick="swingPick('${o.s}')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${o.g>0?'ok':'no'}">${o.g>0?'LONG':'SHORT'}</b> <b>${o.s.replace('USDT','')}</b> <span class="mut">· ${o.k==='pb'?'pullback-resume · ':'trend flip · '}${o.fresh?'<b class="ok">FRESH</b>':o.days+' days old'} · in ${fmt(o.e)} · now ${fmt(o.px)} (${(o.run*100).toFixed(1)}%)</span> · <span class="no">stop ${fmt(o.sl)}</span> (${(o.stopf*100).toFixed(1)}%) · size ≈ ${'$'}${o.size.toFixed(0)}</div>`;
  {const sel=$('swrisk'),d=SWDIAL[risk],P0=v=>(v>=0?'+':'')+Math.round(v*100)+'%';if(sel)sel.value=String(risk);if($('swodds'))$('swodds').innerHTML=`<b>What to expect at ${(risk*100).toFixed(2).replace(/0$/,'')}% risk</b> (4 years of history, survivor coins, so probably optimistic): a typical year ${P0(d[0])}, a bad year (1 in 20) ${P0(d[1])}, ${Math.round(d[2]*100)}% of years lose money, worst drawdown in a year typically ${Math.round(d[3]*100)}% (1 in 20 years ${Math.round(d[4]*100)}%+), ${Math.round(d[5]*100)}% chance of a drawdown over 25%. About 3 trades in 4 lose; 12 losers in a row happens.`}
- $('swing').innerHTML=`<div><b>${fr?fr+' fresh entr'+(fr>1?'ies':'y')+' (opened in the last 2 days)':'No fresh entries today: waiting is a position'}</b> · ${list.length} trends open across ${have} coins. Two entry types: <b>trend flip</b> (the trend just started) and <b>pullback-resume</b> (an established trend dipped to its 20-day average and bounced; skip it if you already hold that coin). Rule: take fresh entries only, at most 10 open at once, each sized so a stop-out costs 0.5% of the account (${'$'}${(acc*risk).toFixed(0)}). Exit when the trend condition breaks (daily close) or the stop hits.</div>
+ $('swing').innerHTML=`<div><b>${fr?fr+' fresh entr'+(fr>1?'ies':'y')+' (opened in the last 2 days)':'No fresh entries today: waiting is a position'}</b> · ${list.length} trends open across ${have} coins. Two entry types: <b>trend flip</b> (the trend just started) and <b>pullback-resume</b> (an established trend dipped to its 20-day average and bounced; skip it if you already hold that coin). Rule: take fresh entries only, at most 10 open at once, each sized so a stop-out costs ${+(risk*100).toFixed(2)}% of the account (${'$'}${(acc*risk).toFixed(0)}). Exit when the trend condition breaks (daily close) or the stop hits.</div>
  <div class="mut" style="margin:4px 0">${fwd}</div><details style="margin:4px 0"><summary class="mut">Evidence and caveats (profit factor <b>${f(pf(all.map(x=>x.r)))}</b> on loaded data)</summary><div class="mut">Track record of this exact rule on the ${have} coins' last 500 days (loaded now, fees included): ${all.length} trades, profit factor <b>${f(pf(all.map(x=>x.r)))}</b> (older half ${f(pf(all.filter(x=>x.t0<cut).map(x=>x.r)))} / newer half ${f(pf(all.filter(x=>x.t0>=cut).map(x=>x.r)))}). Longer test, 1,300 days on 25 coins: 2.60 / 1.42 (the newer half earned less than the older one, and long-only was only 1.16 there, so keep shorts on). Caveats: today's biggest coins only (dead coins missing), perpetual funding costs measured at about 0.18% per trade (research19: profit factor 1.88, 2.49 older / 1.39 newer), about 3 trades in 4 lose and a few big winners pay for them. Coins whose stop would be over 20% away are skipped. Stress test (research23): with 0.1% extra slippage per side and 0.3% worse stop fills the profit factor stays 1.84 (older 2.46 / newer 1.34); a split that drops trades crossing the boundary gives 1.57 / 1.34. Pullback-resume entries (research25/26, 25 coins, 1,300 days, same costs and stress): ${allPB.length} trades on loaded data, profit factor <b>${f(pf(allPB.map(x=>x.r)))}</b>; long test 1.90 (older 1.87 / newer 1.92), positive every year, 1.82 with 0.2% slippage, purged split 1.41 / 1.96, the part that does not overlap flip trades 2.12 (n=270). Its shorts are weak (1.16 vs longs 2.61). Backtest only, same survivorship caveat, and it was invented after seeing the flip results, so judge it strictly: trust only its forward log. Portfolio view (research28-31: cap of 10 open, 0.5% risk, funding and slippage included): both entry types together earned about 31% a year in BOTH halves of the history (max drawdown 21%, Sharpe 1.16), while simply holding the same coins equal-weight did +126% a year in the older half and 0% (with a 59% drawdown) in the newer one. Flip alone was weak recently (Sharpe 0.45 in the newer half), pullback-resume alone weak earlier (0.67 older), so they are kept together. Tested and not adopted: Donchian breakouts, momentum z-score and 2-of-3 / 3-of-3 ensembles (all worse than the book), a walk-forward model of trade quality (its weights flipped sign between halves), age filters, ranking by relative strength, volatility targeting, 20 smaller positions instead of 10 (same Sharpe, just less return and less drawdown). Flip weak spots: entries made in 2025 were flat (0.98), high-volatility coins 1.17, shorts 1.21 vs longs 2.27.</div></details>
 ${list.filter(x=>x.fresh).map(row).join('')}${list.some(x=>!x.fresh)?`<details style="margin-top:4px"><summary class="mut">${list.filter(x=>!x.fresh).length} older open trends (do not enter; only manage if you hold them)</summary><div style="max-height:300px;overflow:auto">${list.filter(x=>!x.fresh).slice(0,30).map(row).join('')}</div></details>`:''}`}
-function renderToday(){const f=window.swingFresh,n=roomRows.length+evRows.length;if(f==null)return;
- $('today').innerHTML=`<div class="big ${f?'long':'wait'}">${f?'SWING: '+f+' fresh entr'+(f>1?'ies':'y')+' to size':'SWING: nothing to do today'}</div><div class="mut">Snipe radar: <b>${window.snipeAct||0}</b> spike${(window.snipeAct||0)===1?'':'s'} in the pullback zone (unproven). Scalp room: <b>${n}</b> signal${n===1?'':'s'} right now (unproven: paper-trade only; pooled profit factor was 0.92 on the unseen week). The swing book below is the one family that passed both test halves, so it comes first.</div>`}
-// SNIPE (research21/22): a coin spikes 3%+ in 30 min on 3x volume (often news). Plan = limit entry at a 40% retrace of the spike, stop at an 80% retrace, target = the spike's peak.
-// Backtest on 698 Binance announcements: continuation-pullback PF 0.36, fade PF 0.64, price-only spikes 0.68-0.79: no edge shown, so it is logged to the paper log (name snp) for a live test.
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NAMES={BTC:['bitcoin'],ETH:['ethereum'],SOL:['solana'],XRP:['ripple'],DOGE:['dogecoin'],ADA:['cardano'],LINK:['chainlink'],AVAX:['avalanche'],DOT:['polkadot'],LTC:['litecoin'],TRX:['tron'],BCH:['bitcoin cash'],XLM:['stellar'],UNI:['uniswap'],AAVE:['aave'],SUI:['sui'],TAO:['bittensor'],HYPE:['hyperliquid'],ENA:['ethena'],WLD:['worldcoin'],INJ:['injective'],NEAR:['near protocol'],FIL:['filecoin'],ONDO:['ondo'],TRUMP:['official trump','trump coin'],PEPE:['pepe'],BNB:['bnb']},AMBIG=new Set(['AI','ONE','OP','SUN','COMP','NOT','GAS','PEOPLE','ZERO','BIG','LIT','INIT','FIGHT','MEME','PUMP','STABLE','IDOL','BLESS']);
-let newsItems=[],newsTs=0;
-const symsIn=(title,strict)=>{const m=new Map(SYMS.map(s=>[s.replace('USDT','').replace(/^1000/,''),s])),out=new Set(),up=title.match(/\$?\b[A-Z][A-Z0-9]{1,9}\b/g)||[];
- up.forEach(t=>{const d=t[0]==='$',k=d?t.slice(1):t;if(m.has(k)&&(d||!AMBIG.has(k)&&(!strict||k.length>=3)))out.add(m.get(k))});
- const low=title.toLowerCase();Object.entries(NAMES).forEach(([k,ns])=>{if(m.has(k)&&ns.some(n=>new RegExp('\\b'+n+'\\b').test(low)))out.add(m.get(k))});return[...out]};
-async function loadNews(){if(Date.now()-newsTs<240000)return false;newsTs=Date.now();const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(9000)}:{},items=[];
- await Promise.allSettled([
-  ...[48,161,49].map(async c=>{const r=await fetch('https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&catalogId='+c+'&pageNo=1&pageSize=15',sg).then(x=>x.json());(r.data.catalogs[0].articles||[]).forEach(a=>items.push({t:a.releaseDate/1000,title:a.title,src:'Binance',link:'https://www.binance.com/en/support/announcement/detail/'+a.code,syms:symsIn(a.title,false)}))}),
-  ...[['CoinDesk','https://www.coindesk.com/arc/outboundfeeds/rss/'],['Cointelegraph','https://cointelegraph.com/rss'],['Decrypt','https://decrypt.co/feed']].map(async([src,u])=>{const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u),sg).then(x=>x.json());(r.items||[]).forEach(a=>{const t=Date.parse(String(a.pubDate).replace(' ','T')+'Z')/1000;if(t)items.push({t,title:a.title,src,link:/^https?:\/\//.test(a.link)?a.link:'',syms:symsIn(a.title,true)})})})]);
- if(items.length)newsItems=items.sort((a,b)=>b.t-a.t);return true}
-function snipeScan(){const out=[],now=Date.now()/1000,p=P(),BC=(cache['BTCUSDT15m']||[]).slice(0,-1),bix=new Map(BC.map((k,i)=>[k.t,i]));
- SYMS.forEach(s=>{const R=cache[s+'15m'];if(!R||R.length<60)return;const C=R.slice(0,-1),n=C.length-1,live=R[R.length-1],px=live.c;
-  for(let i=n;i>=n-11;i--){const a=C[i-1],b=C[i],m=b.c/a.o-1;if(Math.abs(m)<0.03)continue;const vs=C.slice(i-21,i-1).reduce((x,k)=>x+k.v,0)/20;if(!(Math.max(a.v,b.v)>=3*vs))continue;
-   const g=Math.sign(m),pk=g>0?Math.max(a.h,b.h):Math.min(a.l,b.l),rng=Math.abs(pk-a.o),ent=pk-g*0.4*rng,stp=pk-g*0.8*rng,after=[...C.slice(i+1),live];
-   let state='waiting';if(after.some(k=>g>0?k.l<=stp:k.h>=stp))state='failed';else if(after.some(k=>g>0?k.l<=ent:k.h>=ent))state=after.some(k=>g>0?k.h>=pk:k.l<=pk)&&px*g>=pk*g?'done':'retraced';
-   const zone=state!=='failed'&&state!=='done'&&(g>0?px<=ent+0.15*rng&&px>stp:px>=ent-0.15*rng&&px<stp);if(zone)state='zone';
-   const news=newsItems.filter(x=>x.syms.includes(s)&&x.t>=a.t-10800&&x.t<=now),bj=bix.get(b.t),bm=bj>0?BC[bj].c/BC[bj-1].o-1:0,idio=s==='BTCUSDT'?false:Math.abs(m-bm)>=0.02;
-   out.push({s,g,m,idio,bm,vol:Math.max(a.v,b.v)/vs,pk,ent,stp,px,rng,state,news,t:b.t,age:Math.round((now-b.t)/60),slp:Math.abs(px-stp)/px*100,pl:{ok:true,entry:px,sl:stp,tp:pk},tf:'15m',name:'snp',until:now+4*3600,ev:'spike '+(m*100).toFixed(1)+'% in 30 min on '+(Math.max(a.v,b.v)/vs).toFixed(1)+'x volume'+(news.length?', news: '+news[0].title.slice(0,70):''),tested:{isPf:0.36,oosPf:0.36},al:false});break}});
- return out.sort((a,b)=>(b.state==='zone')-(a.state==='zone')||b.idio-a.idio||(b.news.length>0)-(a.news.length>0)||a.age-b.age)}
-function renderSnipe(){const rows=snipeScan(),act=rows.filter(x=>x.state==='zone'),wait=rows.filter(x=>x.state==='waiting'||x.state==='retraced'),dead=rows.filter(x=>x.state==='failed'||x.state==='done'),acc=+$('acc').value,risk=acc*$('risk').value/100;window.snipeAct=act.length;
- trackPaper(act.filter(r=>r.idio).map(r=>({...r,px:r.px,t:r.t})),[]);renderPaper();
- const row=r=>`<div onclick="swingPick('${r.s}')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· ${r.g>0?'pumped':'dumped'} ${(Math.abs(r.m)*100).toFixed(1)}% in 30 min on ${r.vol.toFixed(1)}x volume, ${r.age} min ago · ${r.idio?'<b class="ok">coin-specific</b>':'market-wide (BTC moved '+(r.bm*100).toFixed(1)+'%)'} · ${r.news.length?'<b class="ok">NEWS</b>':'price only'}</span>
-  <div class="mut">${r.state==='zone'?'<b class="ok">IN THE PULLBACK ZONE</b> · in '+fmt(r.px)+' · ':r.state==='retraced'?'pullback already happened, entry level '+fmt(r.ent)+' passed · ':'waiting for a pullback to '+fmt(r.ent)+' · '}<span class="no">stop ${fmt(r.stp)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">target ${fmt(r.pk)}</span> · size ≈ ${'$'}${(risk/(r.slp/100)).toFixed(0)}</div>${r.news.slice(0,2).map(x=>`<div class="mut">📰 ${x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener" style="color:#6db7ff">'+esc(x.title)+'</a>':esc(x.title)} <span class="mut">(${esc(x.src)}, ${Math.round((Date.now()/1000-x.t)/60)} min ago)</span></div>`).join('')}</div>`;
- const watch=newsItems.filter(x=>x.syms.length&&Date.now()/1000-x.t<6*3600&&!rows.some(r=>x.syms.includes(r.s))).slice(0,6);
- $('snipe').innerHTML=(rows.length?'':'<div>No 3%+ spikes with 3x volume in the last 3 hours. Waiting is a position.</div>')+
-  (act.length?'<div><b>In the zone now ('+act.length+'):</b></div>'+act.map(row).join(''):'')+(wait.length?'<div style="margin-top:4px"><b>Spiked, waiting for the pullback ('+wait.length+'):</b></div>'+wait.map(row).join(''):'')+
-  (dead.length?'<div class="mut" style="margin-top:4px">'+dead.length+' spike'+(dead.length>1?'s':'')+' already failed (stop level broken) or finished.</div>':'')+
-  (watch.length?'<div style="margin-top:6px"><b>News about coins that have not spiked yet (watch):</b></div>'+watch.map(x=>'<div class="mut">📰 '+x.syms.map(s=>'<b>'+s.replace('USDT','')+'</b>').join(', ')+' · '+(x.link?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener" style="color:#6db7ff">'+esc(x.title)+'</a>':esc(x.title))+' ('+esc(x.src)+', '+Math.round((Date.now()/1000-x.t)/60)+' min ago)</div>').join(''):'')+
-  '<details style="margin-top:6px"><summary class="mut">How it works, and why it is red</summary><div class="mut">A coin is flagged when it moves 3%+ in two 15m candles on 3x volume (this is what news pumps and dumps look like on the chart). It is called coin-specific when its move differs from the BTC move over the same two candles by 2 points or more; market-wide moves are listed but not logged (the 2-point rule is my own choice and is untested).  headlines from Binance announcements and CoinDesk / Cointelegraph / Decrypt (through a free RSS proxy) are matched to coins by ticker or name and shown when they appeared within 3 hours before the spike. Entry plan: limit at a 40% retrace of the spike, stop at 80%, target the peak, 4 h limit. Tests (research21/22, 698 Binance announcements, 2024-06 to now, only coins with a perp today): continuation after the pullback profit factor 0.36 (both halves), fading the spike 0.64, price-only spikes 0.68-0.79. News does raise the odds of a spike (57% vs 42% at the same hour a week earlier) but not the profit after fees, so entries here are logged to the paper log and should be judged on live results. Headlines are matched by text, so some will be wrong.</div></details>'}
-function swingPick(s){$('sym').value=s;$('tf').value='1h';busy=0;refresh()}
-function render(){const sym=$('sym').value||SYMS[0],tf=$('tf').value,p=P(),raw=cache[sym+tf];if(!raw)return;buildRegime();renderMarket();try{renderSwing()}catch(e){$('swing').textContent='swing error: '+e.message}try{renderSnipe()}catch(e){$('snipe').textContent='snipe error: '+e.message}
- const C=raw.slice(0,-1),A=analyze(C);
+function renderToday(){const f=window.swingFresh,n=evRows.length;if(f==null)return;
+ $('today').innerHTML=`<div class="big ${f?'long':'wait'}">${f?'SWING: '+f+' fresh entr'+(f>1?'ies':'y')+' to size':'SWING: nothing to do today'}</div><div class="mut">The swing book below comes first. CME gap fade: <b>${n}</b> setup${n===1?'':'s'} now (paper only).</div>`}
+function swingPick(s){$('sym').value=s;$('tf').value='1d';busy=0;refresh()}
+function render(){const sym=$('sym').value||SYMS[0],tf=$('tf').value,raw=cache[sym+tf];if(!raw)return;buildRegime();renderMarket();try{renderSwing()}catch(e){$('swing').textContent='swing error: '+e.message}renderEvents();
  cs.setData(raw.map(k=>({time:k.t,open:k.o,high:k.h,low:k.l,close:k.c})));
- const ln=a=>C.map((k,i)=>({time:k.t,value:a[i]})).slice(A.mode==='pb'?60:21);l9.setData(ln(A.mode==='pb'?A.e50:A.e9));l21.setData(ln(A.e21));lv.setData(ln(A.vw));
- const mk=[];C.forEach((k,i)=>{const d=A.sig[i];if(d&&(d>0||p.shorts)&&plan(C[Math.min(i+1,C.length-1)].o,A.at[i],d,p,A.ext[i]).ok)
-  mk.push({time:k.t,position:d>0?'belowBar':'aboveBar',color:d>0?'#26a69a':'#ef5350',shape:d>0?'arrowUp':'arrowDown',text:d>0?'LONG':'SHORT'})});
- cs.setMarkers(mk);
- // now panel
- const i=C.length-1,px=raw[raw.length-1].c,a=A.at[i],ck=(ok,txt)=>`<div class="${ok?'ok':'no'}">${ok?'✔':'✘'} ${txt}</div>`;
- const lo=A.ok(i,1),so=A.ok(i,-1)&&p.shorts,pbc=A.mode==='pb'?PB():0;
- let last=-1;for(let j=i;j>i-6&&j>51;j--)if(A.sig[j]&&(A.sig[j]>0||p.shorts)){last=j;break}
- const age=last<0?null:i-last,dir=last<0?0:A.sig[last],state=(lo||so)&&age!==null&&age<=1?dir:0;
- let h=`<div class="big ${state>0?'long':state<0?'short':'wait'}">${state>0?'LONG':state<0?'SHORT':'WAIT'}</div>`;
- h+=`<div class="mut">Strategy on ${tf}: <b>${pbc?'Pullback':'Trend-flip'}</b>${p.auto?' (auto-selected)':''}</div><div class="mut" style="margin-top:4px">Long checklist${pbc?' (pullback)':''}</div>`+(pbc?ck(A.L[i][0],`Uptrend: EMA21 &gt; EMA50 and rising`)+ck(A.L[i][1],`Dipped to EMA21 in last 6 candles, RSI cooled to ${pbc.rsi} or less`)+ck(A.L[i][2],`Trigger: closed above prior high, RSI ${A.rs[i].toFixed(0)} turning up`)
-  :ck(A.L[i][0],`EMA9 &gt; EMA21 (trend)`)+ck(A.L[i][1],`Price &gt; VWAP`)+ck(A.L[i][2],`RSI ${A.rs[i].toFixed(0)} in 50–70`));
- h+=`<div class="mut" style="margin-top:4px">Short checklist${pbc?' (pullback)':''}</div>`+(pbc?ck(A.S[i][0],`Downtrend: EMA21 &lt; EMA50 and falling`)+ck(A.S[i][1],`Rallied to EMA21 in last 6 candles, RSI warmed to ${100-pbc.rsi} or more`)+ck(A.S[i][2],`Trigger: closed below prior low, RSI ${A.rs[i].toFixed(0)} turning down`)
-  :ck(A.S[i][0],`EMA9 &lt; EMA21`)+ck(A.S[i][1],`Price &lt; VWAP`)+ck(A.S[i][2],`RSI ${A.rs[i].toFixed(0)} in 30–50`));
- if(state){const pl=plan(px,a,state,p,A.ext[last]),rd=Math.abs(pl.entry-pl.sl),qty=$('acc').value*$('risk').value/100/rd;
-  h+=`<hr style="border-color:var(--b)"><table><tr><td>Entry (≈now)</td><td>${fmt(pl.entry)}</td></tr><tr><td>Stop loss</td><td class="no">${fmt(pl.sl)}</td></tr>
-  <tr><td>Take profit</td><td class="ok">${fmt(pl.tp)}</td></tr><tr><td>Size (risk $${($('acc').value*$('risk').value/100).toFixed(2)})</td><td>${qty.toPrecision(4)} (${(qty*px).toFixed(0)} USDT)</td></tr></table>
-  <div class="${pl.ok?'ok':'no'}">${pl.ok?'Fee gate passed — worth trading':'Fee gate FAILED — target too small vs fees, skip'}</div>
-  <div class="mut">Signal age: ${age} candle(s). Don’t chase if price already moved toward TP. Exit after ${A.mode==='pb'?40:MAXBARS} candles if neither hit.</div>`}
- h+=`<div class="mut" style="margin-top:6px">Swing bias (4h / 1d trend)</div>`+['4h','1d'].map(t=>{const b=hbias(sym,t);return`<div class="${b>0?'ok':b<0?'no':'mut'}">${b>0?'▲ bullish':b<0?'▼ bearish':'– neutral / loading'} ${t}</div>`}).join('');
- if(state){const al=hbias(sym,'4h')===state&&hbias(sym,'1d')===state;h+=`<div class="${al?'ok':'no'}"><b>${al?'✔✔ Swing-aligned: higher timeframes agree, higher-conviction trade':'✘ Not swing-aligned: trading against or without the bigger trend, smaller size or skip'}</b></div>`}
- $('now').innerHTML=h;
- $('bt').innerHTML=stats(backtest(C,A,p));
- // scanner
- // win-rate filter ("Min win %"): only coins whose backtest with the current strategy won at least that share of 10+ trades
- const mw=+$('minwin').value||0,wrm={},AN={},getA=s=>AN[s]||(AN[s]=analyze(cache[s+tf].slice(0,-1))); // one analysis per coin per render
- SYMS.forEach(s=>{const R=cache[s+tf];if(!R)return;const c2=R.slice(0,-1),T=backtest(c2,getA(s),p);wrm[s]={n:T.length,T,wr:T.length?T.filter(x=>x.pnl>0).length/T.length*100:0}});
- const pass=s=>!mw||(wrm[s]&&wrm[s].n>=10&&wrm[s].wr>=mw),bestW=Object.entries(wrm).filter(([,v])=>v.n>=10).sort((a,b)=>b[1].wr-a[1].wr)[0];
- const none=mw&&!SYMS.some(pass)?`<div class="mut" style="margin:4px 0">No coin has a win rate of ${mw}%+ over 10+ trades on ${tf}.${bestW?` Highest: ${bestW[0].replace('USDT','')} at ${bestW[1].wr.toFixed(0)}% (${bestW[1].n} trades).`:''}</div>`:'';
- let rows='<tr class="mut"><th>Coin<th>Price<th>RSI<th>Long<th>Short<th>4h<th>1d<th>Signal</tr>';
- const rk=s=>{const R=cache[s+tf];if(!R)return 0;const B=getA(s),n=R.length-2,g=B.sig[n];return g&&(g>0||p.shorts)?9:Math.max(B.L[n].filter(Boolean).length,p.shorts?B.S[n].filter(Boolean).length:0)},rkv={};
- SYMS.forEach(s=>rkv[s]=rk(s)); // rank each coin once (it used to re-analyze inside the sort comparison)
- [...SYMS].sort((a,b)=>rkv[b]-rkv[a]).forEach(s=>{const R=cache[s+tf];if(!R||!pass(s))return;const c2=R.slice(0,-1),B=getA(s),n=c2.length-1,
-  ls=B.L[n].filter(Boolean).length,ss=B.S[n].filter(Boolean).length,sg=B.sig[n],ok=sg&&(sg>0||p.shorts)&&plan(R[R.length-1].o,B.at[n],sg,p,B.ext[n]).ok;
-  rows+=`<tr class="sc" onclick="$('sym').value='${s}';render()"><td>${s.replace('USDT','')}<td>${fmt(R[R.length-1].c)}<td>${B.rs[n].toFixed(0)}<td>${ls}/3<td>${ss}/3<td>${hb(hbias(s,'4h'))}<td>${hb(hbias(s,'1d'))}<td class="${ok?(sg>0?'ok':'no'):'mut'}">${ok?(sg>0?'LONG':'SHORT')+(hbias(s,'4h')===sg&&hbias(s,'1d')===sg?' ✔✔':''):'—'}</tr>`;
-  });
- $('scan').innerHTML=rows+(none?`<tr><td colspan=8>${none}</td></tr>`:'');
- const rk2=SYMS.filter(s=>cache[s+tf]&&pass(s)).map(s=>{const c2=cache[s+tf].slice(0,-1),B=getA(s),T=wrm[s].T,net=T.reduce((a,x)=>a+x.pnl,0),n=c2.length-1,g=B.sig[n];
-  return{s,net,n:T.length,now:g&&(g>0||p.shorts)}}).sort((a,b)=>b.net-a.net),mx=Math.max(1,...rk2.map(x=>Math.abs(x.net)));
- $('rank').innerHTML=none+rk2.map(x=>`<div onclick="$('sym').value='${x.s}';render()" style="cursor:pointer;display:flex;align-items:center;gap:6px;margin:2px 0${x.s===sym?';outline:1px solid var(--y)':''}"><span style="width:52px">${x.now?'▶ ':''}${x.s.replace('USDT','')}</span><div style="flex:1;height:10px;background:#ffffff0a"><div style="width:${Math.abs(x.net)/mx*100}%;height:100%;background:${x.n<5?'#667':x.net>=0?'var(--g)':'var(--r)'};margin-left:${x.net>=0?0:'auto'}"></div></div><span style="width:70px;text-align:right" class="mut">${x.net.toFixed(1)}% (${x.n})</span></div>`).join('');warmRoom()}
-// "Can enter now": fresh (<=1 candle) signals on 5m/15m/1h, all 3 checks still true, fee gate ok,
-// and the coin's own backtest strong (>=10 trades, net>0, profit factor>=1.3) with a stop <=4%
-// the room uses 15m and 1h by default: 5m trades lost clearly more to fees in the tests (unseen week: pooled profit factor 0.85 on 5m vs 1.01 on 15m)
-const roomTFS=()=>$('inc5').checked?['5m','15m','1h']:['15m','1h'];let ats=0,enterSeen=null;
-async function loadOthers(){const tf=$('tf').value;await Promise.all(SYMS.flatMap(s=>roomTFS().filter(t=>t!==tf).map(async t=>{try{cache[s+t]=await load(s,t)}catch{}})))}
-// SIGNAL ROOM: fresh (<=1 candle) signals from several strategies on 5m/15m/1h, fee gate ok, stop <=4%, and the coin's own backtest
-// with that strategy strong (10+ trades; win rate >= "Min win %" if set, else net>0 and profit factor>=1.3). Each row shows how the
-// strategy did on newer data in the 50-coin test (TESTED, from research8.mjs). Results are cached per candle so the room stays light.
-const TESTED={"5m":{"flip":{"isPf":0.9,"oosPf":1.21,"fwd":1},"pb":{"isPf":0.86,"oosPf":0.95,"fwd":0.78},"sqz":{"isPf":0.77,"oosPf":0.93,"fwd":0.82},"nr7":{"isPf":0.79,"oosPf":0.9,"fwd":0.92}},"15m":{"flip":{"isPf":0.89,"oosPf":0.98,"fwd":1.05},"pb":{"isPf":0.92,"oosPf":0.91,"fwd":1.13},"sqz":{"isPf":0.84,"oosPf":0.89,"fwd":1.07},"nr7":{"isPf":0.88,"oosPf":0.84,"fwd":1.09}},"1h":{"flip":{"isPf":0.91,"oosPf":1.09,"fwd":1.09},"pb":{"isPf":0.96,"oosPf":0.89,"fwd":1.17},"sqz":{"isPf":0.81,"oosPf":1.05,"fwd":1.33},"nr7":{"isPf":0.86,"oosPf":0.93,"fwd":1.04}}}; // profit factor over 50 coins: older 60% / newer 40% of the data (research8) and the unseen week 27 Nov to 4 Dec (fwd, research12)
-const STRATS=tf=>{const v=$('room').value;return v==='auto'?[SM(PERIOD[tf])]:v==='held'?Object.keys(SNAME).filter(n=>((TESTED[tf]||{})[n]||{}).oosPf>=1):Object.keys(SNAME)};
-const memo=new Map();
-function roomStat(s,tf,name,R,p,qq){const key=[s,tf,name,qq,RGF(),p.fee,p.shorts,R.length,R[R.length-2].t].join('|');let m=memo.get(key);if(m)return m;
- const C=R.slice(0,-1),A=analyzeS(name,C,tf,qq),n=C.length-1;let g=0,age=9;for(let j=n;j>=n-1;j--)if(A.sig[j]){g=A.sig[j];age=n-j;break}
- m={g:0};if(g&&(g>0||p.shorts)&&A.ok(n,g)){const T=backtest(C,A,{...p,auto:true}),w=T.filter(x=>x.pnl>0),gp=w.reduce((a,x)=>a+x.pnl,0),gl=-T.filter(x=>x.pnl<=0).reduce((a,x)=>a+x.pnl,0);
-  m={g,age,a:A.at[n],ext:A.ext[n-age],t:C[n].t,n:T.length,wr:T.length?w.length/T.length*100:0,pf:gl?gp/gl:99,net:T.reduce((a,x)=>a+x.pnl,0)}}
- memo.set(key,m);if(memo.size>2500)memo.delete(memo.keys().next().value);return m}
-// EVENT STRATEGIES from the pasted ideas (research14.mjs). Both LOST in the tests (profit factor 0.8-0.9 older and newer), so they are tagged red and forward-tested in the paper log.
-// fpre = funding squeeze: 1-15 min before a settlement, if PREDICTED funding (average premium since the last settlement, Binance's formula) is 0.05% or more either way, trade against the crowded side until the settlement.
-// bas = basis fade: perp premium over the index at 0.15% or more (either way) and turning back on the last two closed 5m candles: trade toward convergence (perp only, no spot leg), hold up to 60 minutes.
-// Not built: CEX-vs-DEX oracle lag and iceberg/spoof traps (need millisecond feeds and order-book depth history).
-const ELAB={fpre:'funding squeeze',bas:'basis fade',cme:'CME gap fade',snp:'snipe pullback'};let evRows=[],evTs=0;
-const lastAtr=C=>{const a=atr(C);return a[a.length-1]};
+ const c=raw.map(k=>k.c),ln=a=>raw.map((k,i)=>({time:k.t,value:a[i]})).slice(50);l20.setData(ln(ema(c,20)));l50.setData(ln(ema(c,50)));
+ let rows='<tr class="mut"><th>Coin<th>Price<th>RSI<th>4h<th>1d</tr>';
+ SYMS.forEach(s=>{const R=cache[s+tf];if(!R)return;rows+=`<tr class="sc" onclick="$('sym').value='${s}';render()"><td>${s.replace('USDT','')}<td>${fmt(R[R.length-1].c)}<td>${rsi(R.slice(0,-1).map(k=>k.c)).pop().toFixed(0)}<td>${hb(hbias(s,'4h'))}<td>${hb(hbias(s,'1d'))}</tr>`});
+ $('scan').innerHTML=rows}
+let ats=0,evRows=[],evTs=0,cmeSeen=null;
+// 1h candles of every coin feed the market-state badge
+async function loadOthers(){if($('tf').value==='1h')return;await Promise.all(SYMS.map(async s=>{try{cache[s+'1h']=await load(s,'1h')}catch{}}))}
+// Removed 2026-12-07 because they lost money after fees in the tests: scalp room (trend-flip, pullback, squeeze, NR7), snipe, funding squeeze, basis fade (see README).
 // CME gap fade (research15.mjs): Binance BTC/ETH weekend move vs the Friday 16:00 CT close, 30-90 min after the Sunday 17:00 CT reopen; trade back toward the Friday close if the gap is 1%+. Stop max(1%, half the distance), time stop 24h.
 const ctp=ts=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date(ts)).map(x=>[x.type,x.value]));
 async function cmeRows(J){const c=ctp(Date.now()),mins=(+c.hour%24-17)*60+ +c.minute;if(c.weekday!=='Sun'||mins<30||mins>90)return[];const out=[];
@@ -332,110 +152,31 @@ async function cmeRows(J){const c=ctp(Date.now()),mins=(+c.hour%24-17)*60+ +c.mi
   out.push({s,tf:'15m',g,age:0,px,pl:{ok:true,entry:px,sl,tp:fri},pf:0,net:0,wr:0,n:0,slp,t:K[oi][0]/1000,name:'cme',until:K[oi][0]/1000+86400,ev:`weekend gap ${(gap*100).toFixed(2)}% vs the Friday CME close ${fmt(fri)}; target = gap fill`,tested:{isPf:1.23,oosPf:1.27},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})}
  return out}
 async function scanEvents(){if(Date.now()-evTs<60000)return false;evTs=Date.now();
- const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{},J=u=>fetch('https://fapi.binance.com/fapi/v1/'+u,sg).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()}),p={...P(),auto:true};
- try{const all=(await J('premiumIndex')).filter(x=>SYMS.includes(x.symbol)),now=Date.now(),rows=[];
-  const pre=all.filter(x=>{const m=(x.nextFundingTime-now)/60000;return m>1&&m<=15&&Math.abs(x.markPrice/x.indexPrice-1)>=0.0002}).slice(0,8),bas=all.filter(x=>Math.abs(x.markPrice/x.indexPrice-1)>=0.0015).slice(0,8);
-  for(const x of pre){const s=x.symbol,R15=cache[s+'15m'];if(!R15)continue;const pk=await J(`premiumIndexKlines?symbol=${s}&interval=5m&limit=110`),T=x.nextFundingTime/1000,v=pk.filter(k=>k[0]/1000>=T-8*3600&&k[0]/1000<T-900).map(k=>+k[4]);if(v.length<10)continue;
-   const Pm=v.reduce((a,b)=>a+b,0)/v.length,pF=Pm+Math.max(-0.0005,Math.min(0.0005,0.0001-Pm));if(Math.abs(pF)<0.0005||Math.abs(pF)>0.005)continue;
-   const g=pF<0?1:-1,px=+x.markPrice,pl=plan(px,lastAtr(R15.slice(0,-1)),g,p,undefined),slp=Math.abs(px-pl.sl)/px*100;
-   rows.push({s,tf:'15m',g,age:0,px,pl,pf:0,net:0,wr:0,n:0,slp,t:T,name:'fpre',until:T,ev:`predicted funding ${(pF*100).toFixed(3)}% (${pF<0?'shorts pay':'longs pay'}), settles in ${Math.round((x.nextFundingTime-now)/60000)} min`,tested:{isPf:0.90,oosPf:0.79},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})}
-  for(const x of bas){const s=x.symbol,pk=await J(`premiumIndexKlines?symbol=${s}&interval=5m&limit=4`),k5=await J(`klines?symbol=${s}&interval=5m&limit=60`);if(pk.length<3||k5.length<20)continue;
-   const p1=+pk[pk.length-2][4],p0=+pk[pk.length-3][4];if(Math.abs(p1)>0.02)continue;const g=p1>=0.0015&&p1<p0?-1:p1<=-0.0015&&p1>p0?1:0;if(!g)continue;
-   const C=k5.slice(0,-1).map(k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5]})),px=+x.markPrice,pl=plan(px,lastAtr(C),g,p,undefined),slp=Math.abs(px-pl.sl)/px*100;
-   rows.push({s,tf:'15m',g,age:0,px,pl,pf:0,net:0,wr:0,n:0,slp,t:pk[pk.length-2][0]/1000,name:'bas',until:now/1000+3600,ev:`perp premium ${(p1*100).toFixed(2)}% over the index and turning back (perp only, no spot leg)`,tested:{isPf:0.87,oosPf:0.88},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})}
-  evRows=[...rows,...await cmeRows(J)]}catch(e){evRows=[]}return true
- renderEnter()}
-// warm the room's cache in small slices so a slow phone never freezes for seconds, then draw the room (cache hits are instant)
-let warming=false;
-async function warmRoom(){if(warming)return;warming=true;try{const p={...P(),auto:true},qq=$('q').checked;let k=0;
- for(const tf of roomTFS()){const names=STRATS(tf);for(const s of SYMS){const R=cache[s+tf];if(!R||R.length<250)continue;for(const name of names){roomStat(s,tf,name,R,p,qq);if(++k%10===0)await new Promise(r=>setTimeout(r,0))}}}}
- catch(e){$('st').textContent='room error: '+e.message}finally{warming=false}renderEnter()}
-function renderEnter(){const p={...P(),auto:true},qq=$('q').checked,mw=+$('minwin').value||0,minstop=+$('minstop').value||0,raw=[],near=[];let weak=0,have=0,tight=0;
- roomTFS().forEach(tf=>{const names=STRATS(tf);SYMS.forEach(s=>{const R=cache[s+tf];if(!R||R.length<250)return;have++;names.forEach(name=>{const m=roomStat(s,tf,name,R,p,qq);if(!m.g)return;
-  const g=m.g,px=R[R.length-1].c,pl=plan(px,m.a,g,p,m.ext);if(!pl.ok)return;const slp=Math.abs(px-pl.sl)/px*100;
-  // fee drag: the round-trip fee is (2 x fee) / stop of your risk, so tight stops are hidden (stops under 0.7% lost the most in all three test splits)
-  if(slp<minstop){tight++;return}
-  // with a min win rate set, that rule replaces the profit-factor rule; either way needs 10+ past trades and a stop of 4% or less
-  if(m.n<10||slp>4||(mw?m.wr<mw:(m.pf<1.3||m.net<=0))){weak++;if(m.n>=10&&slp<=4)near.push({s,tf,g,wr:m.wr,n:m.n});return}
-  raw.push({s,tf,g,age:m.age,px,pl,pf:m.pf,net:m.net,wr:m.wr,n:m.n,slp,t:m.t,name,tested:(TESTED[tf]||{})[name]||{},al:hbias(s,'4h')===g&&hbias(s,'1d')===g})})})});
- // when several strategies signal the same coin, timeframe and direction, show ONE row (best past profit factor) and list the others.
- // Agreement is NOT treated as a quality sign: in the unseen week trades where 2+ others agreed did worse (profit factor 0.86 vs 0.95 alone). The paper log still records "2+ agree" separately.
- if($('room').value==='all')evRows.forEach(r=>{if(r.g<0&&!p.shorts)return;if(r.slp<minstop){tight++;return}if(r.slp>4){weak++;return}raw.push(r)});
- const grp=new Map();raw.forEach(r=>{const k=r.s+'|'+r.tf+'|'+r.g+(r.ev?'|'+r.name:''),e=grp.get(k);if(!e)grp.set(k,{...r,agree:[r.name]});else{const a=[...e.agree,r.name];if(r.pf>e.pf)Object.assign(e,r);e.agree=a}});
- const rows=[...grp.values()].sort((a,b)=>b.al-a.al||b.pf-a.pf);
- const seen=new Set(rows.map(r=>r.s+r.tf+r.name+r.t));if(enterSeen&&window.armed)rows.forEach(r=>{if(!enterSeen.has(r.s+r.tf+r.name+r.t))ping(r.s,r.g,r.tf)});enterSeen=seen;
- trackPaper(raw,rows);renderPaper();roomRows=rows;renderToday();
- const risk=$('acc').value*$('risk').value/100;
- $('enter').innerHTML=(have?'':'Loading timeframes…')+rows.slice(0,12).map((r,i)=>`<div onclick="pickRow(${i})" style="cursor:pointer;padding:6px 0;border-bottom:1px solid var(--b)">
-  <div><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> ${r.tf} <span class="mut">·</span> <b>${SNAME[r.name]||ELAB[r.name]}</b>${r.agree.length>1?' <span class="mut">(also: '+r.agree.filter(n=>n!==r.name).map(n=>SNAME[n]||ELAB[n]).join(', ')+')</span>':''} <span class="mut">· ${r.ev?'event: '+r.ev:(r.age?'1 candle old':'fresh')+' · win '+r.wr.toFixed(0)+'% · PF '+r.pf.toFixed(2)+' ('+r.net.toFixed(1)+'%, '+r.n+' trades)'}</span> <span style="color:${r.tested.isPf>=1&&r.tested.oosPf>=1&&r.tested.fwd>=1?'var(--g)':(r.tested.oosPf>=1||r.tested.fwd>=1)?'var(--y)':'var(--r)'}" title="Profit factor of this strategy over 50 coins: older 60% / newer 40% of the data / the unseen week of 27 Nov to 4 Dec. Above 1 = made money after fees. Green = all three, yellow = some, red = none.">tested ${r.tested.isPf==null?'?':r.tested.isPf.toFixed(2)} / ${r.tested.oosPf==null?'?':r.tested.oosPf.toFixed(2)} / week ${r.tested.fwd==null?'?':r.tested.fwd.toFixed(2)}</span> ${r.al?'<b class="ok">✔✔ swing-aligned</b>':'<span class="mut">swing not aligned: smaller size</span>'}</div>
-  <div class="mut">in ${fmt(r.px)} · <span class="no">SL ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">TP ${fmt(r.pl.tp)}</span> · size ≈ $${(risk/(r.slp/100)).toFixed(0)}</div></div>`).join('')
-  +(rows.length?'':have?`<div>Nothing meets all the rules right now${mw?` (win rate ${mw}%+ over 10+ past trades)`:''}. Waiting is a valid position.</div>`+(mw&&near.length?`<div class="mut">Closest fresh signals by past win rate: ${near.sort((a,b)=>b.wr-a.wr).slice(0,3).map(r=>`${r.s.replace('USDT','')} ${r.tf} ${r.wr.toFixed(0)}% (${r.n} trades)`).join(', ')}.</div>`:''):'')
-  +`<div class="mut" style="margin-top:4px">${weak} weaker signals hidden (history too thin/negative, or stop over 4%)${tight?`, ${tight} more because the stop is under ${minstop}% (fees would eat over ${Math.round(2*p.fee*100/minstop*100)}% of your risk)`:''}. Tap a row to open its chart.</div>${rows.length>3?`<div class="mut" style="margin-top:4px"><b>${rows.length} signals:</b> coins move together, so many signals in one direction are mostly one bet. Take at most about 3 at once.</div>`:''}<div class="mut" style="margin-top:4px"><b>Caveat:</b> "tested" = each strategy's profit factor over 50 coins on older data / newer data / the unseen week of 27 Nov to 4 Dec (above 1 made money after fees). All four hover around break-even or below, so none is proven; the 2-day winners of last week were the worst this week. What helped most was avoiding tight stops and 5m, not any signal. Using limit orders (maker fee 0.02%) would have saved about 0.04% per trade. Trades where several strategies agreed did not do better. ${mw?`Win-rate filter: in the 50-coin test no coin reached 90% (best 52-59%, typical 35-40%) and a coin's past win rate did not predict its future win rate (correlation 0.04, -0.11, 0.27).`:''} Each coin's own history is only ~15-30 trades, mostly noise. Paper-trade first, small size, stop on the exchange, always.</div>`}
-// PAPER TRACKER: every signal the room shows is logged on this device with its entry/stop/target and settled by later candles
-// (stop first if both hit in one candle, or closed after 30/40 candles). It builds a real forward test of each strategy.
+ const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{},J=u=>fetch('https://fapi.binance.com/fapi/v1/'+u,sg).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()});
+ try{evRows=await cmeRows(J)}catch{evRows=[]}
+ // open paper trades need fresh 15m candles to be settled
+ for(const s of new Set(paper.filter(x=>x.name==='cme'&&x.st==='open').map(x=>x.s)))try{cache[s+'15m']=await load(s,'15m')}catch{}
+ return true}
+function renderEvents(){const rows=evRows.filter(r=>(r.g>0||P().shorts)&&r.slp<=4),risk=$('acc').value*$('risk').value/100;
+ const ids=new Set(rows.map(r=>r.s+r.t));if(cmeSeen&&window.armed)rows.forEach(r=>{if(!cmeSeen.has(r.s+r.t))ping(r.s,r.g,'15m')});cmeSeen=ids;
+ trackPaper(rows);renderPaper();renderToday();
+ $('cme').innerHTML=(rows.length?rows.map(r=>`<div onclick="swingPick('${r.s}')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· ${r.ev}</span><div class="mut">in ${fmt(r.px)} · <span class="no">SL ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">TP ${fmt(r.pl.tp)}</span> · size ≈ $${(risk/(r.slp/100)).toFixed(0)}</div></div>`).join(''):'<div>No setup now. One can only appear 30 to 90 minutes after CME reopens on Sunday (17:00 Chicago time), and only if the weekend move was 1% or more.</div>')+
+  '<div class="mut" style="margin-top:4px">Test (research15, 109 weekends of BTC and ETH): wins 48% of trades, profit factor 1.23 older / 1.27 newer. Only 122 trades, under our minimum of 200, so paper-trade it. Close after 24 hours.</div>'}
+// PAPER TRACKER: each CME gap setup shown is logged on this device and settled by later candles (stop first if both hit in one candle, or closed at its time limit).
 let paper=[];try{paper=JSON.parse(localStorage.getItem('scalp_paper')||'[]')}catch{}
 const savePaper=()=>{try{localStorage.setItem('scalp_paper',JSON.stringify(paper.slice(-400)))}catch{}};
-const PLAB={...SNAME,...ELAB,agree:'2+ agree',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
-// every strategy's own signal is logged (so none is picked by its backtest), plus one "2+ agree" entry when several agree
-function trackPaper(raw,merged){const now=Date.now()/1000,fee=P().fee,add=(r,name)=>{const id=[r.s,r.tf,name,r.t].join('|');if(!paper.some(x=>x.id===id))paper.push({id,s:r.s,tf:r.tf,name,d:r.g,at:now,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,until:r.until,st:'open'})};
- raw.forEach(r=>add(r,r.name));merged.forEach(r=>{if(r.agree.length>=2)add(r,'agree')});
+const PLAB={cme:'CME gap fade',flip:'trend-flip (removed)',pb:'pullback (removed)',sqz:'squeeze (removed)',nr7:'NR7 breakout (removed)',agree:'2+ agree (removed)',fpre:'funding squeeze (removed)',bas:'basis fade (removed)',snp:'snipe pullback (removed)',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
+function trackPaper(raw){const now=Date.now()/1000,fee=P().fee;
+ raw.forEach(r=>{const id=[r.s,r.tf,r.name,r.t].join('|');if(!paper.some(x=>x.id===id))paper.push({id,s:r.s,tf:r.tf,name:r.name,d:r.g,at:now,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,until:r.until,st:'open'})});
  paper.forEach(x=>{if(x.st!=='open')return;const R=cache[x.s+x.tf];if(!R)return;let n=0;
   for(const k of R.slice(0,-1)){if(k.t<=x.at)continue;n++;let ex=null,st=null;
    if(x.d>0?k.l<=x.sl:k.h>=x.sl){ex=x.sl;st='sl'}else if(x.d>0?k.h>=x.tp:k.l<=x.tp){ex=x.tp;st='tp'}else if(x.until?k.t+(R[1].t-R[0].t)>=x.until:n>=(x.name==='pb'?40:30)){ex=k.c;st='time'}
    if(st){x.st=st;x.pnl=x.d*(ex-x.entry)/x.entry*100-2*fee*100;break}}});savePaper()}
-function renderPaper(){const by={};paper.forEach(x=>{const b=by[x.name]=by[x.name]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
- const names=Object.keys(by);const last=[...paper].reverse().slice(0,6);
+function renderPaper(){const by={},shown=paper.filter(x=>x.name==='cme'||x.st!=='open');shown.forEach(x=>{const b=by[x.name]=by[x.name]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
+ const names=Object.keys(by);const last=[...shown].reverse().slice(0,6);
  $('paper').innerHTML=names.length?`<table><tr class="mut"><th>Strategy<th>Done<th>Win<th>PF<th>Net<th>Open</tr>${names.map(k=>{const b=by[k];return`<tr><td>${PLAB[k]||k}<td>${b.n}<td>${b.n?(b.w/b.n*100).toFixed(0)+'%':'-'}<td>${b.gl?(b.gp/b.gl).toFixed(2):b.gp?'∞':'-'}<td class="${b.net>=0?'ok':'no'}">${b.net.toFixed(1)}%<td>${b.open}</tr>`}).join('')}</table>
   <div style="margin-top:4px">${last.map(x=>`<div>${x.d>0?'LONG':'SHORT'} ${x.s.replace('USDT','')} ${x.tf} ${PLAB[x.name]||x.name}: ${x.st==='open'?'<span class="mut">open</span>':`<span class="${x.pnl>=0?'ok':'no'}">${x.st==='tp'?'target hit':x.st==='sl'?'stopped':'timed out'} ${x.pnl.toFixed(2)}%</span>`}</div>`).join('')}</div>`
-  :'No signals logged yet. Every signal the room shows while this app is open is recorded here and settled automatically.'}
-// SETUP MEMO: a skeptical, institutional-style read of ONE signal. Facts come from Binance public data; anything this app cannot measure
-// (token supply, unlocks, news) is flagged MISSING DATA instead of guessed. Funding/open interest are shown as context only: a funding-fade signal was tested and had no edge.
-function pickRow(i){const r=roomRows[i];if(!r)return;$('sym').value=r.s;$('tf').value=r.tf;busy=0;refresh();openMemo(r)}
-async function openMemo(r){const box=$('memo');box.innerHTML='Loading derivatives data from Binance…';box.scrollIntoView({behavior:'smooth',block:'start'});
- const s=r.s,tf=r.tf,g=r.g,base=s.replace('USDT','').replace(/^1000/,''),p={...P(),auto:true},qq=$('q').checked,sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{};
- const J=u=>fetch('https://fapi.binance.com/'+u,sg).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()});
- const [pi,oih,ls]=await Promise.allSettled([J('fapi/v1/premiumIndex?symbol='+s),J('futures/data/openInterestHist?symbol='+s+'&period=1h&limit=25'),J('futures/data/globalLongShortAccountRatio?symbol='+s+'&period=1h&limit=1')]);
- const R=cache[s+tf];if(!R){box.textContent='No candle data for this coin yet.';return}
- const C=R.slice(0,-1),A=analyzeS(r.name,C,tf,qq),n=C.length-1,per=C[1].t-C[0].t,px=R[R.length-1].c,MISS=t=>`<span class="miss">MISSING DATA - HIGH RISK</span> ${t}`;
- const adx=A.ax[n],gap=(A.e21[n]-A.e50[n])/A.at[n],regime=adx>=25?'TRENDING':adx<20?'RANGE / MEAN-REVERTING':'TRANSITION (20-25)',trendDir=gap>0?1:-1;
- const bBTC4=hbias('BTCUSDT','4h'),bBTC1d=hbias('BTCUSDT','1d'),br=(()=>{const b=cache['BTCUSDT1h'],e=b&&RGX.bm.get(b[b.length-2].t);return e&&e.n>=20?(e.u-e.d)/e.n:null})();
- const N24=Math.round(86400/per),ret24=C.length>N24?(C[n].c/C[n-N24].c-1)*100:null,vol=QV[s],hi=Math.max(...C.slice(-100).map(k=>k.h)),lo=Math.min(...C.slice(-100).map(k=>k.l));
- const entry=r.pl.entry,sl=r.pl.sl,risk=Math.abs(entry-sl),slp=risk/entry*100,feeR=2*p.fee*entry/risk,T1=entry+g*2*risk,T2=entry+g*3*risk,be1=(1+feeR)/3*100,be2=(1+feeR)/4*100;
- const f=pi.status==='fulfilled'?+pi.value.lastFundingRate*100:null,basis=pi.status==='fulfilled'?(+pi.value.markPrice/+pi.value.indexPrice-1)*100:null;
- const oiv=oih.status==='fulfilled'&&oih.value.length>1?oih.value:null,oiNow=oiv?+oiv[oiv.length-1].sumOpenInterestValue:null,oiCh=oiv?(oiNow/+oiv[0].sumOpenInterestValue-1)*100:null;
- const lsr=ls.status==='fulfilled'&&ls.value.length?ls.value[0]:null,lsv=lsr?+lsr.longShortRatio:null;
- const flevel=f==null?null:Math.abs(f)>=0.05?'crowded':Math.abs(f)>=0.02?'elevated':'normal',crowdedWithMe=f!=null&&((g>0&&f>=0.02)||(g<0&&f<=-0.02));
- const t=r.tested||{},sameDir=roomRows.filter(x=>x.g===g).length,nm=SNAME[r.name]||ELAB[r.name],T=g>0?'LONG':'SHORT',age=r.age?'1 candle old':'fresh';
- const trendFits=(adx>=25&&trendDir===g),rangeBad=adx<20,breadthWith=br!=null&&Math.abs(br)>=0.5&&Math.sign(br)===g;
- const bull=[`${nm} fired on the closed ${tf} candle (${age})`,r.al?'4h and 1d trends both agree with the direction':null,trendFits?`Trend strength is real: ADX ${adx.toFixed(0)}, EMA21 ${gap>0?'above':'below'} EMA50 by ${Math.abs(gap).toFixed(1)} ATR`:null,breadthWith?`Market breadth backs the direction (${(br*100).toFixed(0)}% net)`:null,
-  f!=null&&((g>0&&f<=-0.01)||(g<0&&f>=0.02))?`Funding (${f.toFixed(3)}%) means the crowd is on the other side: squeeze fuel`:null,
-  oiCh!=null&&ret24!=null&&((g>0&&ret24>0&&oiCh>0)||(g<0&&ret24<0&&oiCh>0))?`Price and open interest both moving your way (${ret24.toFixed(1)}% / ${oiCh.toFixed(1)}% in 24h): new money behind it`:null,
-  vol>=100e6?`Deep liquidity: $${(vol/1e6).toFixed(0)}M traded in 24h`:null].filter(Boolean);
- const bear=[`Track record (profit factor, below 1 = lost after fees): ${nm} on ${tf} was ${t.isPf==null?'?':t.isPf.toFixed(2)} older / ${t.oosPf==null?'?':t.oosPf.toFixed(2)} newer / ${t.fwd==null?'?':t.fwd.toFixed(2)} on the unseen week`,
-  `Fees: round trip costs ${feeR.toFixed(2)}R here. At a 2R target you must win ${be1.toFixed(0)}% of the time just to break even${r.ev?' (event strategy: no per-coin backtest, only the 50-coin test above)':` (this strategy won ${r.wr.toFixed(0)}% on this coin's recent backtest)`}`,
-  !r.al?'4h / 1d trends do NOT both agree: you are trading without the bigger trend':null,bBTC4===-g?'BTC 4h trend is against this direction':null,
-  crowdedWithMe?`Funding ${f.toFixed(3)}% per 8h says you are on the crowded side: forced-exit risk if it turns`:null,rangeBad?`ADX ${adx.toFixed(0)} is below 20: trend and breakout signals fail more often in ranges`:null,
-  sameDir>3?`${sameDir} signals in the room share this direction: it is one correlated bet, not ${sameDir} separate chances`:null,vol!=null&&vol<50e6?`Thin market: only $${(vol/1e6).toFixed(0)}M traded in 24h (slippage and stop-runs)`:null,
-  slp<1?`Stop is only ${slp.toFixed(2)}% away: very sensitive to noise and to fees`:null,'Narrative / social momentum is not measured here: a story can be driving this move and vanish'].filter(Boolean);
- const q=oiCh!=null&&ret24!=null?(ret24>=0?(oiCh>=0?'price up, open interest up: new longs entering':'price up, open interest down: short covering, a weaker rally'):(oiCh>=0?'price down, open interest up: new shorts entering':'price down, open interest down: longs capitulating')):null;
- const gate=[[feeR<=0.25,`Fees under 0.25R of the stop (${feeR.toFixed(2)}R)`],[slp>=(+$('minstop').value||0),`Stop at least your Min stop % (${slp.toFixed(2)}%)`],[r.al,'4h and 1d trends agree'],[!crowdedWithMe,'Not on the crowded side of funding'],[r.ev||trendFits||(r.name==='pb'&&adx>=20),r.ev?'Regime irrelevant for an event strategy':'Regime suits a trend strategy'],[t.fwd>=1,'Strategy made money on the unseen week'],[vol==null||vol>=50e6,'24h volume at least $50M'],[sameDir<=3,'At most 3 signals share this direction']],okN=gate.filter(x=>x[0]).length;
- const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>',riskUsd=$('acc').value*$('risk').value/100;
- box.innerHTML=`<div class="mut">Facts come from Binance public data. Anything marked MISSING cannot be measured here.</div>
- <h4>1. Thesis and regime</h4><div><b class="${g>0?'ok':'no'}">${T} ${base}</b> (${tf}, ${nm}). Regime: <b>${regime}</b> (ADX ${adx.toFixed(0)}; EMA21 ${gap>0?'above':'below'} EMA50 by ${Math.abs(gap).toFixed(1)} ATR). Market: ${br==null?'breadth loading':br>=0.5?'BULLISH':br<=-0.5?'BEARISH':'CHOPPY'}, BTC 4h ${bBTC4>0?'up':bBTC4<0?'down':'neutral'}, BTC 1d ${bBTC1d>0?'up':bBTC1d<0?'down':'neutral'}. ${r.ev?`${nm} is an event strategy: it does not need a trend, it bets that a short-lived pricing distortion reverts, so the regime is context only`:`${nm} is a ${r.name==='pb'||r.name==='flip'?'trend':'breakout'} strategy: it needs a trend, and ${regime.startsWith('TREND')&&trendDir===g?'the regime fits':'the regime does not clearly fit'}`}. Distribution (smart money selling into strength) needs order-flow data: MISSING.</div>
- <h4>2. Supply (tokenomics)</h4><div>${MISS('circulating vs fully diluted supply, unlock cliffs, emission rate')}: the marginal buyer and the forced seller cannot be identified here. Check <a href="https://www.coingecko.com/en/search?query=${encodeURIComponent(base)}" target="_blank" rel="noopener">CoinGecko</a> and <a href="https://tokenomist.ai" target="_blank" rel="noopener">tokenomist.ai</a> before sizing up.</div>
- <h4>3. Bull case vs bear case</h4><div class="two"><div><b class="ok">Bull case</b>${li(bull)}</div><div><b class="no">Bear case (counter-thesis)</b>${li(bear)}</div></div>
- <h4>4. Technical and positioning</h4>${li([`Range (last 100 candles): high ${fmt(hi)}, low ${fmt(lo)}. The runner target ${fmt(T2)} is ${g>0?(T2>hi?'above':'inside'):(T2<lo?'below':'inside')} that range: ${g>0?(T2>hi?'it needs a new high, where stops cluster':'room to run'):(T2<lo?'it needs a new low, where stops cluster':'room to run')}. Stops are usually hunted just beyond obvious highs and lows.`,
-  f==null?MISS('funding rate'):`Funding ${f.toFixed(3)}% per 8h (${flevel})${basis!=null?`, perp vs index ${basis.toFixed(3)}%`:''}: ${f>0?'longs pay shorts':'shorts pay longs'}.`,
-  oiv?`Open interest $${(oiNow/1e6).toFixed(0)}M, ${oiCh>=0?'+':''}${oiCh.toFixed(1)}% over 24h; price ${ret24!=null?ret24.toFixed(1)+'%':'?'}: ${q||'n/a'}.`:MISS('open interest'),
-  lsv!=null?`Account long/short ratio ${lsv.toFixed(2)} (${(+lsr.longAccount*100).toFixed(0)}% of accounts long)${lsv>=1.8?': crowded long':lsv<=0.7?': crowded short':''}.`:MISS('long/short ratio'),
-  'Order-book depth and spread: '+MISS('not measured; check the book before using market orders')])}<div class="mut">Funding is context only: a funding-fade strategy was tested and had no edge (profit factor 0.96 over 48 h, 0.77-0.93 on older data).</div>
- <h4>5. Execution and invalidation plan</h4>${li([`<b>Trigger:</b> ${r.ev?r.ev+'.':`the ${tf} signal candle has closed (${age}).`} Enter only while price is within 0.25R of ${fmt(entry)} (${fmt(entry-0.25*risk)} to ${fmt(entry+0.25*risk)}); beyond that, skip: chasing wrecks the R:R.`,
-  `<b>Invalidation (stop-loss):</b> ${fmt(sl)} (${slp.toFixed(2)}% away). ${r.ev?'The event is over once it settles or fades, so the time stop matters more than a trend line.':`The thesis is already wrong if a candle closes ${g>0?'below':'above'} the EMA50 (${fmt(A.e50[n])}).`} Time stop: ${r.until?'close by '+new Date(r.until*1000).toLocaleTimeString()+' if nothing happened.':`close after ${r.name==='pb'?40:30} candles if nothing happened.`}`,
-  `<b>Conservative target (1:2):</b> ${fmt(T1)}, worth about +${(2-feeR).toFixed(2)}R after fees (break-even win rate ${be1.toFixed(0)}%).`,
-  `<b>Runner (1:3):</b> ${fmt(T2)}, about +${(3-feeR).toFixed(2)}R after fees (break-even win rate ${be2.toFixed(0)}%). A full stop-out costs about -${(1+feeR).toFixed(2)}R.`,
-  `<b>Size:</b> risking $${riskUsd.toFixed(2)} (${$('risk').value}% of $${$('acc').value}) means a position of about $${(riskUsd/(slp/100)).toFixed(0)}.`,
-  `<b>Blind spots to check first:</b> (1) token supply, unlocks and FDV (MISSING above); (2) order-book depth plus news or regulatory events for ${base}.`])}
- <h4>Capital-preservation gate: ${okN} of ${gate.length} passed</h4>${li(gate.map(x=>`<span class="${x[0]?'ok':'no'}">${x[0]?'✔':'✘'}</span> ${x[1]}`))}<div class="mut">A checklist, not a prediction: in the unseen-week test even strict filters only reduced the average loss.</div>`}
+  :'No trades logged yet. Each CME gap setup shown while this app is open is recorded here and settled automatically.'}
 function ping(s,d,tf){const t=`${d>0?'LONG':'SHORT'} entry ${s.replace('USDT','')} (${tf})`;
  try{const o=actx.createOscillator();o.connect(actx.destination);o.frequency.value=d>0?880:440;o.start();o.stop(actx.currentTime+.4)}catch{}
  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch{}
@@ -446,13 +187,13 @@ $('alert').onclick=async()=>{actx=new AudioContext();window.armed=true;try{Notif
 document.addEventListener('visibilitychange',async()=>{if(window.armed&&document.visibilityState==='visible')try{window.wl=await navigator.wakeLock.request('screen')}catch{}});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // settings are remembered on this device (phone or PC)
-const SAVE=['strat','tf','fee','rr','acc','risk','topn','watch','minwin','minstop','inc5','room','short','q','rg'];
+const SAVE=['tf','fee','acc','risk','topn','watch','short'];
 $('copypaper').onclick=async()=>{const t=JSON.stringify(paper);try{await navigator.clipboard.writeText(t);$('copypaper').textContent='Copied ('+paper.length+')'}catch{prompt('Copy this text:',t)}setTimeout(()=>$('copypaper').textContent='Copy log',2500)};
 $('clearpaper').onclick=()=>{if(confirm('Delete the whole paper trading log on this device?')){paper=[];savePaper();renderPaper()}};
 try{const s=JSON.parse(localStorage.getItem('scalp')||'{}');SAVE.forEach(id=>{if(id in s){const e=$(id);e.type==='checkbox'?e.checked=s[id]:e.value=s[id]}})}catch{}
 const save=()=>{try{const s={};SAVE.forEach(id=>{const e=$(id);s[id]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('scalp',JSON.stringify(s))}catch{}};
-['sym','tf','fee','rr','acc','risk','short','q','strat','rg','topn','watch','minwin','room','minstop','inc5'].forEach(id=>$(id).onchange=()=>{if(id==='strat'&&$('strat').value!=='auto')$('rr').value=$('strat').value==='pb'?2:1.5;save();
- if(id==='topn'||id==='watch'){const keep=$('sym').value;top50().then(()=>{if(SYMS.includes(keep))$('sym').value=keep;ats=0;hts=0;enterSeen=null;busy=0;refresh()})}else id==='tf'||id==='inc5'?(busy=0,ats=0,refresh()):render()});
+['sym','tf','fee','acc','risk','short','topn','watch'].forEach(id=>$(id).onchange=()=>{save();
+ if(id==='topn'||id==='watch'){const keep=$('sym').value;top50().then(()=>{if(SYMS.includes(keep))$('sym').value=keep;ats=0;hts=0;busy=0;refresh()})}else id==='tf'?(busy=0,refresh()):render()});
 addEventListener('error',e=>{$('st').textContent='error: '+(e.message||'unknown')});addEventListener('unhandledrejection',e=>{$('st').textContent='error: '+((e.reason&&e.reason.message)||e.reason)});
 top50().then(()=>{refresh();setInterval(refresh,30000)}); // signals use closed candles, so 30 s polling is plenty and halves the load on Binance and your phone
 </script></body></html>

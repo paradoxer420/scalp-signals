@@ -4,7 +4,12 @@ Open-source only: TradingView Lightweight Charts (Apache-2.0) + Binance public m
 
 ## Start
 Double-click `start.bat` (needs Python, already installed). Browser opens at http://localhost:8765. Leave the window open.
-Click **Enable alerts** once: you get a beep + notification when a new signal appears on any of the 6 coins.
+Click **Enable alerts** once: you get a beep + notification when a fresh swing entry or CME gap setup appears.
+
+## 2026-12-07: money-losing strategies removed from the app
+Removed: the scalp signal room (trend-flip, pullback, squeeze, NR7), Snipe, funding squeeze and basis fade, plus the Now, Backtest, Best-coins and Setup memo panels that only served them. Rule used: lost money after fees in the tests. Not win rate: the swing book wins about 26% of trades and still makes money, and no money-making rule on the site won more than half.
+Kept: the daily swing book, the CME gap fade (paper only: 122 test trades, under the 200 minimum), chart, market state, scanner. Old paper-log entries stay on the device and in "Copy log".
+**The sections below that describe the removed parts are research history, not the current app.** The old app is commit `dc838f6`.
 
 ## The strategy (3 confirmations, all must agree)
 | | LONG | SHORT (futures only) |
