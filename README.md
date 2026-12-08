@@ -264,3 +264,20 @@ Data: Binance's archive of open interest, biggest accounts' long/short position 
 - Passing finalist, **whales adding**: biggest accounts' long share jumps (2 standard deviations, 14 days) over 24h; limit buy at that close, filled if the next hour trades below it, 4-ATR stop, out after 24h. 3,900 trades; profit factor 1.09 selected, 1.08 unseen (halves 1.17, 1.02), average +0.20% unseen. Only the most volatile third of coins made money (1.24; others 0.97, 0.92). Thin edge: on the page as UNPROVEN, paper only.
 - Limit entry beat market entry in 94 of 96 pairs (lower costs). The fill model ignores queue position, so real fills can be worse.
 - The page reads the live figures (same values as the archive, stamped 5 minutes later than the one tested). Binance posts them a few minutes after each hour, so dips in those minutes are fills the test and paper log count but a person would miss. Its paper log counts only reached limit orders and leaves out funding. test43.mjs checks page against research.
+
+## 2026-12-08: published "ensemble trend" replicated (research44); not added
+Zarattini, Pagani and Barbon, "Catching Crypto Trends" (2025): nine breakout lengths, size by volatility, monthly top 20, long only; the paper reports Sharpe 1.57 and 18% a year for 2015 to March 2025. Here: Binance perpetuals with delisted coins, 2021 on, funding, 0.15% costs.
+| | Per year | Sharpe | Worst drop | After the paper's data ends |
+|---|---|---|---|---|
+| A long only (the paper) | 2.6% | 0.41 | 15% | -0.7% a year: **fails** |
+| B long and short (our addition) | 1.9% | 0.24 | 15% | +2.1% a year |
+**B met every condition written before the run, at both 0.15% and 0.25% costs.** It is still left off the page, for a reason added after seeing the result: too weak to tell from zero (Sharpe 0.24 over six years, about 0.2% a year from October 2022 at 0.25%), and its short side lost overall (-0.6% a year; -1.3% from October 2022), helping mainly since March 2025 (+2.9% a year against -0.3% for longs). By coin volatility the calmest third of each day's coins contributed most (at 0.15% costs: A 1.7 of 2.8 points a year, B 1.5 of 2.3). Holding BTC did 8% a year with a 77% worst drop, and -45% since March 2025, so A mostly protected money without earning.
+Web search 2026-12-08, not tested here: reports say funding carry has shrunk sharply since 2024; reversal at short horizons is eaten by costs; nothing academic found on top-trader ratios.
+
+## 2026-12-08: reviewed by three reviewers; more of what happens, not more rules (research45, sw v24)
+Asked for more active signals. No tested way was found to get more signals that make money, so no rule was added and no bar was lowered. What changed on the page:
+- **Last 48 hours:** every whale and bounce signal with how it went, winners and losers, worked out from the candles (also hours when the page was closed).
+- **Rules that lost in tests** moved out of "Enter now" and "Watch this" into a folded "Practice only" list.
+- **Late entry (research45, 6 variants):** a bounce signal bought one hour late passed (210 trades from June 2025, profit factor 1.50, halves 1.44 and 1.55), so it stays under "Enter now" for that hour. Three and six hours late: positive but under 200 trades, so not offered. Whale signals bought late failed (second half 0.91 to 0.96).
+- Fixed: signals whose stop or target was already reached could still show to enter; a missing chart candle froze every signal; alerts fired on unusable signals and, per browser documentation, would not have shown on Android; open paper trades could be trimmed or overwritten by a second tab; a swing result could be erased when its coin left the list; a failed coin list was never retried.
+- Not fixed: paper logs still leave out funding; alerts still need the page open; the whale stop can be very wide on wild coins and then sits off the chart.
