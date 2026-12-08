@@ -3,24 +3,33 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
 import './books.js';
-import {late} from './research45.mjs';
+import {late,walk,net} from './research45.mjs';
+import {fsum} from './research35.mjs';
 import {series} from './research38.mjs';
 const html=fs.readFileSync('index.html','utf8').replace(/\r\n/g,'\n'),cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
-const bookState=new Function(cut('const asBars=','// end of book logic')+';return bookState')();
+const SYMS=['X'],cache={},clock={t:0};
+const {bookState,bookRows,settleLate}=new Function('SYMS','cache','P','Date',cut('const asBars=','// end of whale logic')+cut('function settleLate','// end of late logic')+';return{bookState,bookRows,settleLate}')(SYMS,cache,()=>({fee:0.0005}),{now:()=>clock.t*1000});
 const win={},val={acc:{value:1000},risk:{value:1}};
 const lists=new Function('window','$','fmt','SCALPS',cut('const TAGS=','const lines=[]')+';return lists')(win,id=>val[id],v=>String(v),{s1h:{exit:'x'},b48:{exit:'x'}});
 
 const obj=k=>({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4],v:k[5]});
-let checked=0,offered=0;
+let checked=0,offered=0,settled=0;
 for(const [s,R] of Object.entries(series(1e12))){if(R.length<800)continue;const x=globalThis.BOOKS.prep(R);let seen=0;
  for(let i=600;i<R.length-3&&seen<4;i+=1){if(globalThis.BOOKS.pick(x,i)!=='fire'||R[i+2][0]!==R[i][0]+7200)continue;
   // the page one hour after the entry hour: the new candle has only just opened
   const o=R[i+2][1],w=R.slice(i+2-499,i+2).map(obj).concat({t:R[i+2][0],o,h:o,l:o,c:o,v:0}),log=[];bookState(w,log);
   const q=log[log.length-1];if(!q||q.t0!==R[i+1][0])continue;seen++;checked++;
   const p=(o-q.e)/(q.e-q.sl),page=!q.done&&p<=0.25&&p>=-0.5,want=late(R,i,1,q.e,q.sl,q.tp)!==null;
-  assert.equal(page,want,`${s} candle ${i}: page ${page}, research ${want}`);if(page)offered++}
+  assert.equal(page,want,`${s} candle ${i}: page ${page}, research ${want}`);
+  // the page's own rows: offered and logged exactly when research45 would buy, and settled to the same result
+  cache['X1h']=w;clock.t=R[i+2][0]+60;const b=bookRows();
+  assert.equal(b.late.length,want?1:0,'card');assert.equal(b.logLate.length,want?1:0,'paper row');
+  if(!want)continue;offered++;
+  const r=b.logLate[0],paper={t0:r.t,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,until:r.until,st:'open'},t=walk(R,i+2,r.px,r.pl.sl,r.pl.tp,R[i+1][0]+48*3600);
+  if(!t)continue;settleLate(paper,R.slice(0,i+80).map(obj),0.0005);settled++;
+  assert(Math.abs(paper.pnl/100-(net(s,t,r.px,r.t)+fsum(s,r.t,t.tx)))<1e-9,`${s} candle ${i}: page ${paper.pnl}`)}
  if(checked>=200)break}
-console.log(`late bounce entries: ${checked} signals checked, ${offered} offered, page and research45 agree`);
+console.log(`late bounce entries: ${checked} signals checked, ${offered} offered, page and research45 agree; ${settled} settled to the same result`);
 assert(checked>=50&&offered>10);
 
 const row=(extra)=>({s:'AAAUSDT',tf:'1h',g:1,px:100,now:100,pl:{sl:98,tp:104},t:3600,...extra});

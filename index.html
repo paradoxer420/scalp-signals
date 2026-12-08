@@ -54,7 +54,7 @@ th:first-child,td:first-child{text-align:left}tr.sc{cursor:pointer}tr.sc:hover{b
 <div class="card" style="border-color:var(--r)"><h3>Price action, 4-hour second entry (holds up to 4 days). Did not pass testing: paper-trade only</h3><div id="brooks" class="mut">Loading 4h candles…</div></div>
 <div class="card" style="border-color:var(--r)"><h3>Rectangle breakout, daily (holds up to 60 days). Only 76 test trades: paper-trade only</h3><div id="rect" class="mut">Loading daily candles…</div></div>
 <div class="card" style="border-color:var(--r)"><h3>Follow the whales, 24-hour swing, long only: unproven, paper-trade only</h3><div class="mut">Binance publishes how its biggest accounts are positioned. When their share of longs jumps unusually over 24 hours: limit buy at that hour's closing price (cancel if not reached within the next hour), stop 4 ATR below, sell after 24 hours. Test (research43, mostly 2023 to December 2026, 30 biggest coins, fees, slippage and funding counted): from June 2025 on, 1,474 trades, wins 44%, average +0.20% a trade, profit factor 1.08 (1.17 in the first half, 1.02 in the second). <b class="no">A thin edge.</b> All of it came from the jumpiest third of coins; the calmer ones lost. 192 combinations were tried; this was the only one of 3 finalists that held up (random timing produced none). The quick whale scalps lost. Taken one, three or six hours late it failed on past data (research45): buy in its hour or not at all. Binance posts these figures a few minutes after each hour, so a real order can miss fills that the test and the paper log count. The paper log also leaves out funding.</div><div id="whale" class="mut">Loading big-account figures…</div></div>
-<div class="card" style="border-color:var(--r)"><h3>Bounce + trend, 1h, long only (from the scalping books): unproven, paper-trade only</h3><div class="mut">A Bollinger-band bounce and an Aroon turn within 4 hours of each other, while the trend gauge (ADX) is 25 or more. Target twice the risk, out after 48 hours. On past data it won 46% and made 1.35 for every 1 lost on the unseen period (June 2025 on, 252 trades). <b class="no">But it was one of 5,292 combinations and the only one of 4 finalists that held up; of all those that looked good on older data, only 1 in 7 held up later, against 1 in 3 with random timing.</b> All its profit came from the jumpiest coins. The books’ own rules, as written on 15-minute candles, all lost after fees. Bought one hour late it still held up on past data (research45: 210 trades from June 2025, tested as buying at the start of that hour); three and six hours late there were too few trades to say.</div></div>
+<div class="card" style="border-color:var(--r)"><h3>Bounce + trend, 1h, long only (from the scalping books): unproven, paper-trade only</h3><div class="mut">A Bollinger-band bounce and an Aroon turn within 4 hours of each other, while the trend gauge (ADX) is 25 or more. Target twice the risk, out after 48 hours. On past data it won 46% and made 1.35 for every 1 lost on the unseen period (June 2025 on, 252 trades). <b class="no">But it was one of 5,292 combinations and the only one of 4 finalists that held up; of all those that looked good on older data, only 1 in 7 held up later, against 1 in 3 with random timing.</b> All its profit came from the jumpiest coins. The books’ own rules, as written on 15-minute candles, all lost after fees. Bought one hour late it still held up on past data (research45: 210 trades from June 2025, tested as buying at the start of that hour); three and six hours late there were too few trades to say. That is not separate proof: it is the same period the rule was picked on, shifted by an hour, and one of 6 late versions tried. Late entries have their own line in the paper log.</div></div>
 <div class="card" style="border-color:var(--r)"><h3>New-listing fade: short a new coin on its 8th day, hedged with BTC. Passed the tests: paper-trade until 20+ live trades</h3><div id="listing" class="mut">Loading new listings…</div></div>
 <div class="card" id="mkt"></div>
 <div class="card"><h3>CME gap fade: Sunday weekend-gap trade on BTC and ETH (paper-trade only: too few test trades)</h3><div id="cme" class="mut">Loading…</div></div>
@@ -279,14 +279,18 @@ function settleBook(x,R,fee){const rows=asBars(R),j=rows.findIndex(k=>k[0]===x.t
  const t=BOOKS.trade(rows,null,j,1,x.entry,x.sl,'2R',null,3600);if(!t||t.end)return;
  x.st=t.maker?'tp':t.stopped?'sl':'time';x.pnl=(t.ex/x.entry-1)*100-(fee*100+0.05)-(t.maker?0.02:fee*100+0.05)-(t.stopped?0.1:0)}
 // end of book logic
-function bookRows(){const fresh=[],half=[],late=[],past=[],fee=P().fee;
+function bookRows(){const fresh=[],half=[],late=[],logLate=[],past=[],fee=P().fee;
  SYMS.slice(0,30).forEach(s=>{const R=cache[s+'1h'];if(!R||R.length<400||R[R.length-1].t+3780<Date.now()/1000)return;const log=[],st=bookState(R,log),{c:now,t:hour}=R[R.length-1],q=log[log.length-1];
   log.filter(a=>a.t0>=hour-48*3600).forEach(a=>{const x={t0:a.t0,entry:a.e,sl:a.sl};settleBook(x,R,fee);past.push({s,rule:'Bounce + trend',t:a.t0,e:a.e,sl:a.sl,tp:a.tp,st:x.st||'open',pnl:x.pnl??(now/a.e-1)*100-2*(fee*100+0.05)})});
   const row=a=>({s,tf:'1h',name:'bk1',g:1,px:a.e,now,pl:{sl:a.sl,tp:a.tp},t:a.t0});
   if(st.fresh)fresh.push({...row(q),hit:q.done});
-  else{if(q&&!q.done&&q.t0===hour-3600)late.push({...row(q),late:true}); // research45: still good one hour late
+  else{if(q&&q.t0===hour-3600){ // research45: still good one hour late, bought at that hour's open
+    const prev=R[R.length-2],o=R[R.length-1].o,p=(o-q.e)/(q.e-q.sl);
+    if(prev.l>q.sl&&prev.h<=q.tp&&p<=0.25&&p>=-0.5){
+     logLate.push({s,tf:'1h',name:'bk1L',g:1,px:o,pl:{sl:q.sl,tp:q.tp},t:hour,until:q.t0+48*3600}); // logged even if it has stopped since
+     if(!q.done)late.push({...row(q),late:true})}}
    if(st.half)half.push({s,now})}});
- return{fresh,half,late,past}}
+ return{fresh,half,late,logLate,past}}
 // WHALE RULE (research43; the signal and the trade walk live in whales.js). Long only, on the 30 biggest coins as tested.
 // m = candle open time -> [open interest, big accounts' ratio, all accounts' ratio]. The live figure stamped at a candle's close belongs to that candle.
 function whaleMap(oi,top,all){const m=new Map(),put=(L,k,f)=>L.forEach(r=>{const t=r.timestamp/1000-3600,v=m.get(t)||[];v[k]=+r[f];m.set(t,v)});
@@ -318,6 +322,12 @@ function whaleRows(){const fresh=[],half=[],past=[],fee=P().fee;let have=0;
   log.filter(a=>a.t0>=hour-48*3600&&(a.filled||a.t0<hour)).forEach(a=>{const x={t0:a.t0,entry:a.e,sl:a.sl};if(a.filled)settleWhale(x,R,fee);past.push({s,rule:'Whales adding',t:a.t0,e:a.e,sl:a.sl,tp:null,st:a.filled?x.st||'open':'nofill',pnl:x.pnl??(now/a.e-1)*100-0.02-(fee*100+0.05)})});
   if(st.fresh)fresh.push({s,tf:'1h',name:'wh1',g:1,px:st.fresh.e,now,pl:{sl:st.fresh.sl,tp:null},t:st.fresh.t0,hit:log[log.length-1].done});else if(st.half)half.push({s,now})});
  return{fresh,half,past,have}}
+// the late bounce entry, settled as research45 walks it: the signal's own stop and target, out 48 hours after the signal
+function settleLate(x,R,fee){const j=R.findIndex(k=>k.t===x.t0);if(j<0){if(R.length&&R[0].t>x.t0)x.st='gone';return}
+ for(let q=j;q<R.length;q++){const k=R[q],next=R[q+1];let ex,st;
+  if(k.l<=x.sl){ex=q===j?x.sl:Math.min(x.sl,k.o);st='sl'}else if(k.h>x.tp){ex=x.tp;st='tp'}else if(next&&next.t>=x.until){ex=next.o;st='time'}
+  if(st){x.st=st;x.pnl=(ex/x.entry-1)*100-(fee*100+0.05)-(st==='tp'?0.02:fee*100+0.05)-(st==='sl'?0.1:0);return}}}
+// end of late logic
 // RECTANGLE BREAKOUT, daily (research41 "K2"; the rules live in rectangle.js)
 const asRows=C=>C.map(k=>[k.t,k.o,k.h,k.l,k.c]);
 function rectState(R){const C=R.slice(0,-1),n=C.length,x=RECT.prep(C);
@@ -358,12 +368,12 @@ async function scanEvents(){if(Date.now()-evTs<60000)return false;evTs=Date.now(
  const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{},J=u=>fetch('https://fapi.binance.com/fapi/v1/'+u,sg).then(x=>{if(!x.ok)throw new Error(x.status);return x.json()});
  try{evRows=await cmeRows(J)}catch{evRows=[]}
  // open paper trades need fresh candles to be settled (1h candles of listed coins are already loaded)
- const need=new Map(paper.filter(x=>x.st==='open'&&(x.name==='cme'||(SCALPS[x.name]||x.name==='b4h'||x.name==='rect'||x.name==='bk1'||x.name==='wh1')&&!SYMS.includes(x.s))).map(x=>[x.s+x.tf,x]));
+ const need=new Map(paper.filter(x=>x.st==='open'&&(x.name==='cme'||(SCALPS[x.name]||x.name==='b4h'||x.name==='rect'||x.name==='bk1'||x.name==='bk1L'||x.name==='wh1')&&!SYMS.includes(x.s))).map(x=>[x.s+x.tf,x]));
  for(const [key,x] of need)try{cache[key]=await load(x.s,x.tf)}catch{}
  return true}
 function renderEvents(){const rows=evRows.filter(r=>(r.g>0||P().shorts)&&r.slp<=4),sc=scalpRows(),bk=bookRows(),whr=whaleRows(),br=brooksRows(),rc=rectRows(),ls=listRows(),risk=$('acc').value*$('risk').value/100;
  $('whale').textContent=whr.have?`${whr.have} of ${Math.min(30,SYMS.length)} coins have this hour's figures.`:'Loading big-account figures…';
- const all=[...whr.fresh,...bk.fresh,...sc.rows,...br.orders,...rc.fresh,...ls.fresh,...rows];
+ const all=[...whr.fresh,...bk.fresh,...bk.logLate,...sc.rows,...br.orders,...rc.fresh,...ls.fresh,...rows];
  trackPaper(all);renderPaper();window.lastSig={sc,bk,wh:whr,br,rc,ls,cme:rows};renderBrooks(br);renderRect(rc);renderListing(ls);renderToday();
  $('scalp').innerHTML=(sc.rows.length?sc.rows.map(r=>`<div onclick="swingPick('${r.s}','1h')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· ${SCALPS[r.name].tag}${r.wide?' · coin outside the tested 30':''} · this hour · rule entry ${fmt(r.px)} · now ${fmt(r.now)}</span><div class="mut"><span class="no">stop ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}% from entry) · size ≈ $${(risk/(r.slp/100)).toFixed(0)} · no target: ${SCALPS[r.name].exit}</div></div>`).join(''):`<div>${sc.have?'No signal this hour. New ones can only appear when an hourly candle closes.':'Loading 1h candles…'}</div>`)+
   `<div class="mut" style="margin-top:4px">${sc.have} coins checked.</div>`+
@@ -404,13 +414,14 @@ let paper=[];try{paper=JSON.parse(localStorage.getItem('scalp_paper')||'[]')}cat
 // open trades are never trimmed away; only old closed ones
 const savePaper=()=>{try{localStorage.setItem('scalp_paper',JSON.stringify(paper.filter((x,i)=>x.st==='open'||i>=paper.length-1000)))}catch{}};
 addEventListener('storage',e=>{if(e.key==='scalp_paper')try{paper=JSON.parse(e.newValue||'[]')}catch{}}); // another tab or the installed app saved: use its copy, do not overwrite it
-const PLAB={lst:'new-listing fade',s1h:'scalp 1h pullback',b4h:'price action 4h',bk1:'bounce + trend (books)',wh1:'whales adding',rect:'rectangle breakout',b48:'scalp 48h breakout',cme:'CME gap fade',flip:'trend-flip (removed)',pb:'pullback (removed)',sqz:'squeeze (removed)',nr7:'NR7 breakout (removed)',agree:'2+ agree (removed)',fpre:'funding squeeze (removed)',bas:'basis fade (removed)',snp:'snipe pullback (removed)',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
+const PLAB={lst:'new-listing fade',s1h:'scalp 1h pullback',b4h:'price action 4h',bk1:'bounce + trend (books)',bk1L:'bounce + trend, 1h late',wh1:'whales adding',rect:'rectangle breakout',b48:'scalp 48h breakout',cme:'CME gap fade',flip:'trend-flip (removed)',pb:'pullback (removed)',sqz:'squeeze (removed)',nr7:'NR7 breakout (removed)',agree:'2+ agree (removed)',fpre:'funding squeeze (removed)',bas:'basis fade (removed)',snp:'snipe pullback (removed)',vwp:'VWAP reclaim (removed)',ovx:'panic fade (removed)',brk:'breakout (removed)',st:'supertrend (removed)',macd:'MACD flip (removed)'};
 function trackPaper(raw){const now=Date.now()/1000,fee=P().fee;
  raw.forEach(r=>{const id=[r.s,r.tf,r.name,r.t].join('|');if(!paper.some(x=>x.id===id))paper.push({id,s:r.s,tf:r.tf,name:r.name,d:r.g,at:now,t0:r.t,b0:r.b0,entry:r.px,sl:r.pl.sl,tp:r.pl.tp,until:r.until,wide:r.wide,st:'open'})});
  paper.forEach(x=>{if(x.st!=='open')return;if(x.name==='b4h'){const H=SYMS.includes(x.s)?hc[x.s+'4h']:cache[x.s+'4h'];if(H)settle4h(x,H,fee);return}if(x.name==='rect'){const H=SYMS.includes(x.s)?hc[x.s+'1d']:cache[x.s+'1d'];if(H)settleRect(x,asRows(H),fee);return}const R=cache[x.s+x.tf];if(!R)return;let n=0;
   if(SCALPS[x.name])return settle1h(x,R,fee);
   if(x.name==='bk1')return settleBook(x,R,fee);
   if(x.name==='wh1')return settleWhale(x,R,fee);
+  if(x.name==='bk1L')return settleLate(x,R,fee);
   if(x.name==='lst')return; // settled in loadListings, which also fetches its funding
   if(x.until&&R[0].t>x.at){x.st='gone';return} // candles no longer reach this trade: drop it rather than score it on later prices
   for(const k of R.slice(0,-1)){if(k.t<=x.at)continue;n++;let ex=null,st=null;
@@ -422,7 +433,7 @@ function settle1h(x,R,fee){if(R.length>=500&&R[0].t>x.t0-200*3600){x.st='gone';r
  for(let i=0;i<R.length-1;i++){const k=R[i];if(k.t<x.t0)continue;let ex=null,why;
   if(x.d>0?k.l<=x.sl:k.h>=x.sl){ex=x.d>0?Math.min(x.sl,k.o):Math.max(x.sl,k.o);why='sl'}else if(over(i)){ex=R[i+1].o;why='trend'}
   if(ex!=null){x.st=why;x.pnl=x.d*(ex-x.entry)/x.entry*100-2*fee*100-0.1-(why==='sl'?0.1:0);return}}}
-function renderPaper(){const by={},shown=paper.filter(x=>x.st!=='gone'&&(x.name==='cme'||SCALPS[x.name]||x.name==='b4h'||x.name==='rect'||x.name==='bk1'||x.name==='wh1'||x.name==='lst'||x.st!=='open'));shown.forEach(x=>{const key=x.name+(x.wide?'|w':''),b=by[key]=by[key]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
+function renderPaper(){const by={},shown=paper.filter(x=>x.st!=='gone'&&(x.name==='cme'||SCALPS[x.name]||x.name==='b4h'||x.name==='rect'||x.name==='bk1'||x.name==='bk1L'||x.name==='wh1'||x.name==='lst'||x.st!=='open'));shown.forEach(x=>{const key=x.name+(x.wide?'|w':''),b=by[key]=by[key]||{n:0,w:0,gp:0,gl:0,net:0,open:0};if(x.st==='open'){b.open++;return}b.n++;if(x.pnl>0){b.w++;b.gp+=x.pnl}else b.gl-=x.pnl;b.net+=x.pnl});
  const names=Object.keys(by);const last=[...shown].reverse().slice(0,6);
  $('paper').innerHTML=names.length?`<table><tr class="mut"><th>Strategy<th>Done<th>Win<th>PF<th>Net<th>Open</tr>${names.map(k=>{const b=by[k];const [name,w]=k.split('|');return`<tr><td>${PLAB[name]||name}${w?' (untested coins)':''}<td>${b.n}<td>${b.n?(b.w/b.n*100).toFixed(0)+'%':'-'}<td>${b.gl?(b.gp/b.gl).toFixed(2):b.gp?'∞':'-'}<td class="${b.net>=0?'ok':'no'}">${b.net.toFixed(1)}%<td>${b.open}</tr>`}).join('')}</table>
   <div style="margin-top:4px">${last.map(x=>`<div>${x.d>0?'LONG':'SHORT'} ${x.s.replace('USDT','')} ${x.tf} ${PLAB[x.name]||x.name}${x.wide?' (untested coin)':''}: ${x.st==='open'?'<span class="mut">open</span>':`<span class="${x.pnl>=0?'ok':'no'}">${x.st==='tp'?'target hit':x.st==='sl'?'stopped':x.st==='trend'?'rule exit':'timed out'} ${x.pnl.toFixed(2)}%</span>`}</div>`).join('')}</div>`
