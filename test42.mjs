@@ -31,4 +31,8 @@ const b={t0:3600,entry:100,sl:98,st:'open'};page.settleBook(b,[bar(0,100,100,100
 assert(b.st==='sl'&&Math.abs(b.pnl-(-2-0.1-0.1-0.1))<1e-9,'stop');
 const c={t0:3600,entry:100,sl:98,st:'open'};page.settleBook(c,[bar(0,100,100,100,100),bar(1,100,101,99,100)],0.0005);
 assert.equal(c.st,'open','a running trade stays open');
+// short side of the shared walk: the 2R target sits BELOW a short entry (it was above it until 2026-12-08)
+const S=(h,l)=>globalThis.BOOKS.trade([[0,100,100,100,100],[3600,100,h,l,l],[7200,l,l,l,l]],null,1,-1,100,102,'2R',null,3600);
+assert.equal(S(101,99).maker,undefined,'no fill at a target that was not reached');
+assert(S(101,95).maker&&S(101,95).ex===96,'short target at 96');
 console.log('PASS: page matches research42');

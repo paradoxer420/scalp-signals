@@ -1,6 +1,15 @@
 configurations 5292
-REAL signals: passed the 2022 to May 2025 gate 130; of those also above 1 in both later halves 6; finalists that passed 1 of 4
-CONTROL (signals moved): passed the 2022 to May 2025 gate 24; of those also above 1 in both later halves 6; finalists that passed 1 of 4
+REAL signals: passed the 2022 to May 2025 gate 292; of those also above 1 in both later halves 41; finalists that passed 1 of 4
+CONTROL (signals moved): passed the 2022 to May 2025 gate 66; of those also above 1 in both later halves 21; finalists that passed 0 of 4
+
+=== 4h mfi+rsibb | filter none | exit 2R | short: FAIL ===
+selected on  n=435 win 46% net 1.15% PF 1.32
+unseen       n=207 win 45% net -0.26% PF 0.95
+ unseen half 1 n=106 win 46% net 0.30% PF 1.08
+ unseen half 2 n=101 win 45% net -0.84% PF 0.85
+by year: 2022 PF 1.29 (102) | 2023 PF 1.20 (156) | 2024 PF 1.28 (126) | 2025 PF 1.40 (136) | 2026 PF 0.85 (122)
+long n=0 | short n=642 win 46% net 0.70% PF 1.17
+coin volatility: low n=214 win 40% net 0.04% PF 1.02 | mid n=214 win 48% net 1.09% PF 1.33 | high n=214 win 50% net 0.96% PF 1.15
 
 === 1h bbrsi+aroon | filter trend | exit 2R | long: PASS ===
 selected on  n=514 win 47% net 0.68% PF 1.31
@@ -11,32 +20,23 @@ by year: 2022 PF 1.20 (134) | 2023 PF 1.28 (183) | 2024 PF 1.51 (148) | 2025 PF 
 long n=766 win 46% net 0.73% PF 1.33 | short n=0
 coin volatility: low n=255 win 43% net -0.20% PF 0.86 | mid n=255 win 44% net 0.21% PF 1.10 | high n=256 win 52% net 2.17% PF 1.70
 
-=== 4h kelt+mfi | filter e500 | exit trail | short: FAIL ===
-selected on  n=375 win 40% net 0.54% PF 1.18
-unseen       n=186 win 34% net -0.29% PF 0.92
- unseen half 1 n=98 win 41% net 2.13% PF 1.81
- unseen half 2 n=88 win 27% net -2.99% PF 0.39
-by year: 2022 PF 1.18 (166) | 2023 PF 1.21 (95) | 2024 PF 1.17 (67) | 2025 PF 1.40 (119) | 2026 PF 0.60 (114)
-long n=0 | short n=561 win 38% net 0.26% PF 1.08
-coin volatility: low n=187 win 30% net -0.36% PF 0.83 | mid n=187 win 39% net 1.01% PF 1.39 | high n=187 win 44% net 0.13% PF 1.03
+=== 4h engbrk | filter e200 | exit 2R | short: FAIL ===
+selected on  n=458 win 50% net 1.51% PF 1.41
+unseen       n=256 win 45% net 1.21% PF 1.27
+ unseen half 1 n=131 win 42% net -0.23% PF 0.95
+ unseen half 2 n=125 win 49% net 2.72% PF 1.69
+by year: 2022 PF 1.40 (124) | 2023 PF 1.18 (143) | 2024 PF 1.56 (127) | 2025 PF 1.14 (153) | 2026 PF 1.53 (167)
+long n=0 | short n=714 win 48% net 1.40% PF 1.35
+coin volatility: low n=238 win 50% net 1.53% PF 1.65 | mid n=238 win 49% net 2.15% PF 1.65 | high n=238 win 45% net 0.54% PF 1.09
 
-=== 4h rsibb | filter vol | exit 2R | long: FAIL ===
-selected on  n=1380 win 43% net 1.19% PF 1.38
-unseen       n=688 win 33% net -0.46% PF 0.90
- unseen half 1 n=283 win 39% net 0.41% PF 1.13
- unseen half 2 n=405 win 29% net -1.08% PF 0.79
-by year: 2022 PF 1.07 (356) | 2023 PF 1.47 (319) | 2024 PF 1.68 (488) | 2025 PF 1.14 (432) | 2026 PF 0.87 (473)
-long n=2068 win 40% net 0.64% PF 1.18 | short n=0
-coin volatility: low n=689 win 36% net -0.15% PF 0.93 | mid n=689 win 37% net -0.10% PF 0.97 | high n=690 win 47% net 2.16% PF 1.42
-
-=== 4h bbrsi+mfi | filter e500 | exit trail | short: FAIL ===
-selected on  n=323 win 40% net 0.44% PF 1.14
-unseen       n=157 win 37% net -0.17% PF 0.96
- unseen half 1 n=74 win 43% net 2.80% PF 2.07
- unseen half 2 n=83 win 31% net -2.82% PF 0.43
-by year: 2022 PF 1.05 (141) | 2023 PF 1.16 (92) | 2024 PF 1.49 (49) | 2025 PF 1.45 (96) | 2026 PF 0.65 (102)
-long n=0 | short n=480 win 39% net 0.24% PF 1.07
-coin volatility: low n=160 win 31% net -0.26% PF 0.88 | mid n=160 win 41% net 1.03% PF 1.40 | high n=160 win 46% net -0.04% PF 0.99
+=== 4h engbrk | filter e500 | exit 2R | short: FAIL ===
+selected on  n=403 win 50% net 1.38% PF 1.37
+unseen       n=238 win 45% net 1.23% PF 1.28
+ unseen half 1 n=124 win 42% net -0.51% PF 0.90
+ unseen half 2 n=114 win 49% net 3.12% PF 1.86
+by year: 2022 PF 1.36 (123) | 2023 PF 1.15 (118) | 2024 PF 1.83 (98) | 2025 PF 0.95 (144) | 2026 PF 1.65 (158)
+long n=0 | short n=641 win 48% net 1.32% PF 1.33
+coin volatility: low n=213 win 51% net 1.49% PF 1.63 | mid n=214 win 50% net 2.18% PF 1.67 | high n=214 win 44% net 0.31% PF 1.05
 
 === each rule as the book writes it (its filter, its exit), 15m candles ===
 Hull + Stoch RSI       (Carson) n=18545 profit factor 0.64 average -0.224% a trade after costs

@@ -12,6 +12,7 @@
 //  PASS = in 2025-06 onwards: 200+ trades and profit factor above 1 in BOTH halves (split 2026-03-01).
 //  CONTROL: the same pipeline with every signal moved 1009 candles away from its real place, to count how many pass by luck.
 //  Also reported, not used for choosing: each book rule exactly as written, on 15m candles (the books' own timeframe, only about 6 months of data).
+// RE-RUN 2026-12-08 after a bug fix in books.js: short 2R targets sat on the wrong side of the entry. Rules and gates unchanged.
 // Usage: node --max-old-space-size=8192 research42.mjs
 import fs from 'node:fs';
 import './books.js';

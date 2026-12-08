@@ -1,0 +1,56 @@
+coins 255; hours in the top 30 with whale data 82.2%; configurations 192
+REAL signals: passed the 2022 to May 2025 gate 17; of those also above 1 in both later halves 2; finalists that passed 1 of 3
+CONTROL moved 1009: passed the 2022 to May 2025 gate 5; of those also above 1 in both later halves 0; finalists that passed 0 of 2
+CONTROL moved 2003: passed the 2022 to May 2025 gate 0; of those also above 1 in both later halves 0; finalists that passed 0 of 0
+CONTROL moved 3001: passed the 2022 to May 2025 gate 0; of those also above 1 in both later halves 0; finalists that passed 0 of 0
+
+=== each signal on its own (market entry, no filter, both directions), all years, after costs ===
+Whales adding              scalp  n=9566 win 35% net -0.279% PF 0.86
+Whales adding              h4     n=11527 win 44% net -0.212% PF 0.80
+Whales adding              h24    n=7957 win 47% net -0.155% PF 0.93
+Whales adding              h72    n=6193 win 42% net 0.023% PF 1.01
+Whales against the crowd   scalp  n=9054 win 37% net -0.108% PF 0.95
+Whales against the crowd   h4     n=12347 win 43% net -0.133% PF 0.87
+Whales against the crowd   h24    n=8107 win 46% net -0.064% PF 0.97
+Whales against the crowd   h72    n=5871 win 42% net 0.186% PF 1.05
+New money pushing          scalp  n=8850 win 38% net -0.315% PF 0.88
+New money pushing          h4     n=11239 win 43% net -0.174% PF 0.85
+New money pushing          h24    n=8753 win 44% net -0.144% PF 0.94
+New money pushing          h72    n=6771 win 40% net 0.029% PF 1.01
+Forced exit bounce         scalp  n=8905 win 35% net -0.070% PF 0.96
+Forced exit bounce         h4     n=9454 win 48% net -0.189% PF 0.82
+Forced exit bounce         h24    n=7726 win 48% net -0.163% PF 0.93
+Forced exit bounce         h72    n=6131 win 44% net -0.017% PF 1.00
+
+=== limit entry against market entry, same configuration: how often is the limit one better ===
+94 of 96
+
+=== Forced exit bounce | scalp | limit entry | filter none | long: FAIL ===
+selected on  n=3743 win 38% net 0.247% PF 1.14
+unseen       n=2126 win 32% net -0.168% PF 0.90
+ unseen half 1 n=1045 win 32% net -0.189% PF 0.89
+ unseen half 2 n=1081 win 32% net -0.148% PF 0.92
+by year: 2022 PF 1.15 (64) | 2023 PF 1.17 (1551) | 2024 PF 1.10 (1517) | 2025 PF 1.04 (1434) | 2026 PF 0.90 (1303)
+long n=5869 win 36% net 0.097% PF 1.06
+short n=0
+coin volatility: low n=1956 win 32% net -0.295% PF 0.71 | mid n=1956 win 35% net -0.210% PF 0.87 | high n=1957 win 40% net 0.795% PF 1.31
+
+=== Whales adding | h24 | limit entry | filter none | long: PASS ===
+selected on  n=2426 win 48% net 0.175% PF 1.09
+unseen       n=1474 win 44% net 0.200% PF 1.08
+ unseen half 1 n=742 win 45% net 0.349% PF 1.17
+ unseen half 2 n=732 win 44% net 0.050% PF 1.02
+by year: 2022 PF 1.09 (83) | 2023 PF 1.06 (1011) | 2024 PF 1.15 (938) | 2025 PF 1.11 (979) | 2026 PF 1.03 (889)
+long n=3900 win 46% net 0.185% PF 1.08
+short n=0
+coin volatility: low n=1300 win 47% net -0.039% PF 0.97 | mid n=1300 win 44% net -0.158% PF 0.92 | high n=1300 win 48% net 0.751% PF 1.24
+
+=== New money pushing | h72 | limit entry | filter none | long: FAIL ===
+selected on  n=2987 win 39% net 0.391% PF 1.12
+unseen       n=1669 win 35% net 0.010% PF 1.00
+ unseen half 1 n=827 win 36% net 0.570% PF 1.16
+ unseen half 2 n=842 win 34% net -0.540% PF 0.87
+by year: 2022 PF 1.26 (75) | 2023 PF 1.29 (1232) | 2024 PF 0.99 (1217) | 2025 PF 1.10 (1136) | 2026 PF 0.93 (996)
+long n=4656 win 38% net 0.255% PF 1.07
+short n=0
+coin volatility: low n=1552 win 38% net 0.130% PF 1.06 | mid n=1552 win 35% net -0.057% PF 0.98 | high n=1552 win 40% net 0.691% PF 1.13

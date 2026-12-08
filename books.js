@@ -98,7 +98,7 @@ function stopFor(x,i,g,e){let far=wick(x,g,i);for(let j=i-4;j<i;j++)if(g*(wick(x
 const FILTERS={none:()=>true,e200:(x,i,g)=>g*(x.c[i]-x.e200[i])>0,e500:(x,i,g)=>g*(x.c[i]-x.e500[i])>0,
  trend:(x,i)=>x.adx[i]>=25,range:(x,i)=>x.adx[i]<25,vol:(x,i)=>x.v[i]>=1.5*x.vAvg[i-1]};
 // one trade: entry at candle j (price e), stop sl. Stop is checked first; a target needs the price to trade through it.
-function trade(R,x,j,g,e,sl,kind,own,step,stopEntry){const tp=kind==='2R'?e+2*g*(e-sl):kind==='1R'?e+g*Math.abs(e-sl):null,limit=kind==='2R'||kind==='1R'?48:96;let s=sl,best=e;
+function trade(R,x,j,g,e,sl,kind,own,step,stopEntry){const tp=kind==='2R'?e+2*(e-sl):kind==='1R'?e+g*Math.abs(e-sl):null,limit=kind==='2R'||kind==='1R'?48:96;let s=sl,best=e;
  for(let q=j;q<R.length;q++){const k=R[q];
   if(g>0?k[3]<=s:k[2]>=s)return{q,ex:q===j?s:g>0?Math.min(s,k[1]):Math.max(s,k[1]),stopped:true,tx:k[0]+step/2};
   if(tp!==null&&!(stopEntry&&q===j)&&(g>0?k[2]>tp:k[3]<tp))return{q,ex:tp,maker:true,tx:k[0]+step/2};
