@@ -9,8 +9,8 @@ import {series} from './research38.mjs';
 const html=fs.readFileSync('index.html','utf8').replace(/\r\n/g,'\n'),cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));
 const SYMS=['X'],cache={},clock={t:0};
 const {bookState,bookRows,settleLate}=new Function('SYMS','cache','P','Date',cut('const asBars=','// end of whale logic')+cut('function settleLate','// end of late logic')+';return{bookState,bookRows,settleLate}')(SYMS,cache,()=>({fee:0.0005}),{now:()=>clock.t*1000});
-const win={},val={acc:{value:1000},risk:{value:1}};
-const lists=new Function('window','$','fmt','SCALPS',cut('const TAGS=','const lines=[]')+';return lists')(win,id=>val[id],v=>String(v),{s1h:{exit:'x'},b48:{exit:'x'}});
+const win={},val={acc:{value:1000},risk:{value:1},lev:{value:12}};
+const lists=new Function('window','$','fmt','SCALPS','carryRows','CRY_H','CRY_NOTE',cut('const TAGS=','const lines=[]')+';return lists')(win,id=>val[id],v=>String(v),{s1h:{exit:'x'},b48:{exit:'x'}},()=>({today:0,L:null}),14,'');
 
 const obj=k=>({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4],v:k[5]});
 let checked=0,offered=0,settled=0;
@@ -41,4 +41,6 @@ assert.deepEqual(L.now.map(r=>r.s),['AAAUSDT','LATEUSDT'],'stopped and ran-ahead
 assert.deepEqual(L.watch.map(r=>r.s),['FARUSDT'],'ran ahead goes to watch');
 assert.equal(L.lost.length,1,'a losing rule goes to its own list, and not once stopped');
 assert(L.now[0].text.includes('loses $10 at the stop')&&L.now[1].text.startsWith('1 hour late'),'card text');
+// leverage guard: at 60x a 1% stop is beyond half the liquidation distance (about 0.7%), so no card stays in Enter now; at 12x they did (above)
+val.lev.value=60;const H=lists();assert(H.now.every(r=>r.basket)&&H.watch.some(r=>/too wide at 60x/.test(r.text)),'stop too wide for the leverage goes to watch with the reason');val.lev.value=12;
 console.log('PASS: page lists and late entry');
