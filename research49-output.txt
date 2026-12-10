@@ -1,0 +1,32 @@
+DEVELOPMENT: trades entering from 2021-12-12, exiting before 2025-12-01 (BTC and ETH pooled, stop cap 3%)
+1h grid all   R 1.5: 5981 trades, win 37%, avg net -0.354%, PF 0.61 | older 0.61 (2990) newer 0.61 (2991) since 2025-03-20 0.64 | 2x costs PF 0.46 | long PF 0.61 short PF 0.61 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+1h grid all   R 2: 5414 trades, win 32%, avg net -0.336%, PF 0.65 | older 0.66 (2707) newer 0.64 (2707) since 2025-03-20 0.67 | 2x costs PF 0.51 | long PF 0.63 short PF 0.67 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+1h grid all   R 3: 4928 trades, win 28%, avg net -0.314%, PF 0.69 | older 0.71 (2464) newer 0.66 (2464) since 2025-03-20 0.72 | 2x costs PF 0.55 | long PF 0.66 short PF 0.71 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+1h grid major R 1.5: 1437 trades, win 40%, avg net -0.235%, PF 0.73 | older 0.74 (718) newer 0.72 (719) since 2025-03-20 0.68 | 2x costs PF 0.56 | long PF 0.69 short PF 0.78 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+1h grid major R 2: 1372 trades, win 36%, avg net -0.214%, PF 0.77 | older 0.81 (686) newer 0.73 (686) since 2025-03-20 0.71 | 2x costs PF 0.61 | long PF 0.71 short PF 0.84 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+1h grid major R 3: 1340 trades, win 32%, avg net -0.185%, PF 0.81 | older 0.86 (670) newer 0.75 (670) since 2025-03-20 0.70 | 2x costs PF 0.65 | long PF 0.74 short PF 0.89 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+4h grid all   R 1.5: 3077 trades, win 39%, avg net -0.262%, PF 0.75 | older 0.71 (1538) newer 0.79 (1539) since 2025-03-20 0.84 | 2x costs PF 0.61 | long PF 0.74 short PF 0.76 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+4h grid all   R 2: 2797 trades, win 34%, avg net -0.280%, PF 0.76 | older 0.71 (1398) newer 0.81 (1399) since 2025-03-20 0.85 | 2x costs PF 0.63 | long PF 0.76 short PF 0.76 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+4h grid all   R 3: 2494 trades, win 28%, avg net -0.331%, PF 0.73 | older 0.67 (1247) newer 0.80 (1247) since 2025-03-20 0.89 | 2x costs PF 0.61 | long PF 0.75 short PF 0.71 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+4h grid major R 1.5: 892 trades, win 38%, avg net -0.263%, PF 0.75 | older 0.67 (446) newer 0.85 (446) since 2025-03-20 0.84 | 2x costs PF 0.61 | long PF 0.75 short PF 0.76 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+4h grid major R 2: 856 trades, win 34%, avg net -0.217%, PF 0.81 | older 0.75 (428) newer 0.87 (428) since 2025-03-20 0.82 | 2x costs PF 0.67 | long PF 0.78 short PF 0.84 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+4h grid major R 3: 829 trades, win 31%, avg net -0.169%, PF 0.86 | older 0.79 (414) newer 0.94 (415) since 2025-03-20 0.89 | 2x costs PF 0.72 | long PF 0.83 short PF 0.88 | fail: pfOlder,pfNewer,pfSince,pf2x,mean
+
+real variants that clear the gate: 0 of 12
+placebo (grid shifted by half a step) variants that clear the gate: 0 of 12
+  placebo 1h all R 1.5: 5743 trades, PF 0.69, 2x PF 0.52
+  placebo 1h all R 2: 5126 trades, PF 0.72, 2x PF 0.56
+  placebo 1h all R 3: 4590 trades, PF 0.78, 2x PF 0.62
+  placebo 1h major R 1.5: 1508 trades, PF 0.67, 2x PF 0.51
+  placebo 1h major R 2: 1447 trades, PF 0.67, 2x PF 0.53
+  placebo 1h major R 3: 1400 trades, PF 0.71, 2x PF 0.57
+  placebo 4h all R 1.5: 2963 trades, PF 0.75, 2x PF 0.61
+  placebo 4h all R 2: 2685 trades, PF 0.76, 2x PF 0.62
+  placebo 4h all R 3: 2406 trades, PF 0.78, 2x PF 0.65
+  placebo 4h major R 1.5: 872 trades, PF 0.69, 2x PF 0.56
+  placebo 4h major R 2: 849 trades, PF 0.69, 2x PF 0.57
+  placebo 4h major R 3: 806 trades, PF 0.67, 2x PF 0.56
+No real variant cleared the gate.
+HOLDOUT: not opened.
+
+for the record, best development profit factor: 4h major R 3 (PF 0.86); by year PF: 2021 1.31 (13) | 2022 0.85 (161) | 2023 1.12 (73) | 2024 0.73 (282) | 2025 0.93 (300)

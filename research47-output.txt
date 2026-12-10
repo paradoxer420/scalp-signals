@@ -1,0 +1,38 @@
+DEVELOPMENT: cohorts entering 2021-03-01 to 2025-12-01 (exits before the cut), split at 2023-07-13
+S1 carry       hold  7d: net 39.0%/yr Sh 1.88 | older 58.6%/yr Sh 2.65 | newer 19.4%/yr Sh 1.02 | since 2025-03-20 6.1%/yr Sh 0.37 | since 2023 17.4%/yr Sh 0.93 | t 2.27 | 2x costs + | fail: t3
+S1 carry       hold 14d: net 47.0%/yr Sh 3.19 | older 53.7%/yr Sh 3.55 | newer 40.3%/yr Sh 2.82 | since 2025-03-20 4.4%/yr Sh 0.36 | since 2023 37.6%/yr Sh 2.79 | t 3.22 | 2x costs + | GATE PASS
+S1 carry       hold 28d: net 37.8%/yr Sh 3.03 | older 46.2%/yr Sh 3.65 | newer 29.2%/yr Sh 2.38 | since 2025-03-20 -45.2%/yr Sh -3.87 | since 2023 24.3%/yr Sh 2.14 | t 1.48 | 2x costs + | fail: since2025,t3
+S2 carryZ      hold  7d: net 12.7%/yr Sh 0.71 | older 33.2%/yr Sh 1.77 | newer -7.6%/yr Sh -0.44 | since 2025-03-20 22.0%/yr Sh 1.49 | since 2023 4.4%/yr Sh 0.26 | t 0.27 | 2x costs - | fail: newer,t3,doubleCost
+S2 carryZ      hold 14d: net 17.5%/yr Sh 1.30 | older 42.3%/yr Sh 2.90 | newer -7.4%/yr Sh -0.61 | since 2025-03-20 17.1%/yr Sh 1.82 | since 2023 4.7%/yr Sh 0.40 | t 0.97 | 2x costs + | fail: newer,t3
+S2 carryZ      hold 28d: net 1.5%/yr Sh 0.13 | older 29.6%/yr Sh 2.33 | newer -27.2%/yr Sh -2.75 | since 2025-03-20 -31.6%/yr Sh -3.94 | since 2023 -11.9%/yr Sh -1.26 | t -0.15 | 2x costs - | fail: newer,since2025,since2023,t3,doubleCost
+S3 lowvol      hold  7d: net 26.1%/yr Sh 1.11 | older 18.6%/yr Sh 0.81 | newer 33.7%/yr Sh 1.41 | since 2025-03-20 88.0%/yr Sh 3.55 | since 2023 19.1%/yr Sh 0.81 | t 0.84 | 2x costs + | fail: t3
+S3 lowvol      hold 14d: net 46.3%/yr Sh 2.79 | older 37.5%/yr Sh 2.40 | newer 55.2%/yr Sh 3.15 | since 2025-03-20 96.7%/yr Sh 5.49 | since 2023 46.0%/yr Sh 2.70 | t 1.60 | 2x costs + | fail: t3
+S3 lowvol      hold 28d: net 50.9%/yr Sh 3.73 | older 45.6%/yr Sh 3.74 | newer 56.2%/yr Sh 3.76 | since 2025-03-20 64.7%/yr Sh 4.19 | since 2023 48.0%/yr Sh 3.34 | t 1.62 | 2x costs + | fail: t3
+S4 MAX         hold  7d: net -54.0%/yr Sh -2.57 | older -21.5%/yr Sh -1.03 | newer -86.4%/yr Sh -4.12 | since 2025-03-20 -152.1%/yr Sh -7.19 | since 2023 -75.8%/yr Sh -3.64 | t -2.52 | 2x costs - | fail: older,newer,since2025,since2023,t3,doubleCost
+S4 MAX         hold 14d: net -53.5%/yr Sh -3.52 | older -32.8%/yr Sh -2.29 | newer -74.2%/yr Sh -4.65 | since 2025-03-20 -147.5%/yr Sh -9.92 | since 2023 -71.2%/yr Sh -4.59 | t -2.61 | 2x costs - | fail: older,newer,since2025,since2023,t3,doubleCost
+S4 MAX         hold 28d: net -47.2%/yr Sh -3.65 | older -32.6%/yr Sh -2.73 | newer -62.2%/yr Sh -4.50 | since 2025-03-20 -102.4%/yr Sh -7.32 | since 2023 -55.9%/yr Sh -4.21 | t -1.57 | 2x costs - | fail: older,newer,since2025,since2023,t3,doubleCost
+S5 reversal    hold  7d: net -40.3%/yr Sh -1.71 | older -23.2%/yr Sh -0.93 | newer -57.4%/yr Sh -2.59 | since 2025-03-20 -49.6%/yr Sh -2.43 | since 2023 -43.4%/yr Sh -1.99 | t -1.86 | 2x costs - | fail: older,newer,since2025,since2023,t3,doubleCost
+S5 reversal    hold 14d: net -39.9%/yr Sh -2.42 | older -18.6%/yr Sh -1.11 | newer -61.4%/yr Sh -3.77 | since 2025-03-20 -84.3%/yr Sh -5.70 | since 2023 -48.1%/yr Sh -3.02 | t -1.36 | 2x costs - | fail: older,newer,since2025,since2023,t3,doubleCost
+S5 reversal    hold 28d: net -32.3%/yr Sh -2.50 | older -23.3%/yr Sh -1.70 | newer -41.6%/yr Sh -3.45 | since 2025-03-20 -63.9%/yr Sh -5.57 | since 2023 -35.2%/yr Sh -3.03 | t 0.01 | 2x costs - | fail: older,newer,since2025,since2023,t3,doubleCost
+S6 momentum    hold  7d: net -12.7%/yr Sh -0.58 | older -30.0%/yr Sh -1.27 | newer 4.6%/yr Sh 0.23 | since 2025-03-20 -29.2%/yr Sh -1.48 | since 2023 -8.9%/yr Sh -0.45 | t -0.81 | 2x costs - | fail: older,since2025,since2023,t3,doubleCost
+S6 momentum    hold 14d: net -2.2%/yr Sh -0.15 | older -24.4%/yr Sh -1.60 | newer 20.2%/yr Sh 1.51 | since 2025-03-20 -23.7%/yr Sh -1.91 | since 2023 7.1%/yr Sh 0.55 | t -0.54 | 2x costs - | fail: older,since2025,t3,doubleCost
+S6 momentum    hold 28d: net -17.8%/yr Sh -1.63 | older -48.0%/yr Sh -4.32 | newer 13.1%/yr Sh 1.24 | since 2025-03-20 -63.5%/yr Sh -6.43 | since 2023 9.3%/yr Sh 0.93 | t -1.65 | 2x costs - | fail: older,since2025,t3,doubleCost
+S7 composite   hold  7d: net 30.0%/yr Sh 1.50 | older 49.9%/yr Sh 2.46 | newer 10.2%/yr Sh 0.52 | since 2025-03-20 6.7%/yr Sh 0.42 | since 2023 5.5%/yr Sh 0.29 | t 0.49 | 2x costs + | fail: t3
+S7 composite   hold 14d: net 27.8%/yr Sh 1.99 | older 48.3%/yr Sh 3.58 | newer 7.1%/yr Sh 0.50 | since 2025-03-20 -35.4%/yr Sh -2.68 | since 2023 6.6%/yr Sh 0.49 | t 1.62 | 2x costs + | fail: since2025,t3
+S7 composite   hold 28d: net 14.7%/yr Sh 1.34 | older 30.4%/yr Sh 3.00 | newer -1.4%/yr Sh -0.12 | since 2025-03-20 -85.5%/yr Sh -8.69 | since 2023 2.0%/yr Sh 0.19 | t 0.94 | 2x costs + | fail: newer,since2025,t3
+
+real variants that clear the gate: 1 of 21
+placebo (shuffled scores) variants that clear the gate, seeds 1,2,3: 0, 0, 0 of 21 each
+PLACEBO RULE: placebos pass clearly less than real signals.
+
+HOLDOUT S1 carry hold 14d, entries from 2025-12-01: 358 cohorts; net 74.2%/yr Sh 2.83; doubled costs 63.8%/yr Sh 2.43; => HOLDOUT PASS (not contradicted; one year, low power)
+
+DIAG S1 carry hold 14d (added after the results, changes no decision), per year before costs: price long | price short | funding on longs | funding on shorts | net after 0.40%
+  2021: 132.0% | -6.1% | -6.3% | 35.8% | 145.0%  (306 cohorts, coins dropped for a missing price per cohort 0.00)
+  2022: -156.3% | 127.1% | 28.3% | 3.2% | -8.2%  (365 cohorts, coins dropped for a missing price per cohort 0.00)
+  2023: 88.8% | -90.7% | 17.9% | 7.8% | 13.4%  (365 cohorts, coins dropped for a missing price per cohort 0.00)
+  2024: 41.2% | 21.1% | 0.9% | 18.0% | 70.8%  (366 cohorts, coins dropped for a missing price per cohort 0.02)
+  2025: -98.0% | 113.2% | 16.6% | 6.1% | 27.5%  (321 cohorts, coins dropped for a missing price per cohort 0.05)
+  all: -0.4% | 32.2% | 11.9% | 13.6%
+
+data to 2026-12-06

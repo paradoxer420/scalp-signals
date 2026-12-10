@@ -1,0 +1,19 @@
+DEVELOPMENT: cohorts entering 2021-03-01 to 2025-12-01 (exits before the cut), split at 2023-07-13
+S1 beta        hold 14d: net 37.6%/yr Sh 2.19 | older 45.4%/yr Sh 2.66 | newer 29.7%/yr Sh 1.72 | since 2025-03-20 57.7%/yr Sh 3.49 | since 2023 20.0%/yr Sh 1.17 | t 1.42 | 2x costs + | fail: t3
+S1 beta        hold 28d: net 25.8%/yr Sh 1.78 | older 33.3%/yr Sh 2.22 | newer 18.2%/yr Sh 1.30 | since 2025-03-20 31.5%/yr Sh 2.45 | since 2023 18.6%/yr Sh 1.37 | t 0.57 | 2x costs + | fail: t3
+S2 skew        hold 14d: net 7.6%/yr Sh 0.54 | older 5.3%/yr Sh 0.36 | newer 10.0%/yr Sh 0.74 | since 2025-03-20 86.8%/yr Sh 6.76 | since 2023 16.9%/yr Sh 1.31 | t 0.52 | 2x costs - | fail: t3,doubleCost
+S2 skew        hold 28d: net 12.9%/yr Sh 1.10 | older 4.9%/yr Sh 0.39 | newer 21.0%/yr Sh 1.95 | since 2025-03-20 84.2%/yr Sh 9.62 | since 2023 20.8%/yr Sh 2.08 | t 1.13 | 2x costs + | fail: t3
+S3 high52      hold 14d: net 28.8%/yr Sh 1.78 | older -20.5%/yr Sh -1.28 | newer 67.0%/yr Sh 4.19 | since 2025-03-20 3.3%/yr Sh 0.17 | since 2023 54.3%/yr Sh 3.19 | t 1.26 | 2x costs + | fail: older,t3
+S3 high52      hold 28d: net 16.9%/yr Sh 1.53 | older -18.6%/yr Sh -1.64 | newer 45.0%/yr Sh 4.23 | since 2025-03-20 -30.8%/yr Sh -2.21 | since 2023 42.8%/yr Sh 3.76 | t 0.36 | 2x costs + | fail: older,since2025,t3
+S4 attention   hold 14d: net -11.9%/yr Sh -0.74 | older 37.1%/yr Sh 2.00 | newer -61.3%/yr Sh -4.85 | since 2025-03-20 -85.5%/yr Sh -6.65 | since 2023 -52.3%/yr Sh -4.34 | t -0.50 | 2x costs - | fail: newer,since2025,since2023,t3,doubleCost
+S4 attention   hold 28d: net 9.9%/yr Sh 0.78 | older 60.6%/yr Sh 4.31 | newer -41.9%/yr Sh -4.01 | since 2025-03-20 -19.0%/yr Sh -1.56 | since 2023 -37.7%/yr Sh -3.87 | t 1.73 | 2x costs + | fail: newer,since2025,since2023,t3
+S5 size        hold 14d: net -12.5%/yr Sh -0.92 | older 38.3%/yr Sh 2.68 | newer -63.6%/yr Sh -5.22 | since 2025-03-20 -42.5%/yr Sh -3.83 | since 2023 -51.6%/yr Sh -4.27 | t -0.04 | 2x costs - | fail: newer,since2025,since2023,t3,doubleCost
+S5 size        hold 28d: net -13.6%/yr Sh -1.31 | older 33.6%/yr Sh 3.04 | newer -61.8%/yr Sh -6.92 | since 2025-03-20 -36.8%/yr Sh -4.45 | since 2023 -57.1%/yr Sh -6.58 | t -0.38 | 2x costs - | fail: newer,since2025,since2023,t3,doubleCost
+
+real variants that clear the gate: 0 of 10
+placebo (shuffled scores) variants that clear the gate, seeds 1,2,3: 0, 0, 0 of 10 each
+PLACEBO RULE: placebos pass clearly less than real signals.
+
+HOLDOUT: not opened (no finalist).
+
+data to 2026-12-06

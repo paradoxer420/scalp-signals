@@ -1,0 +1,50 @@
+
+=== variant A: follow, relative, hold 3 days; 1418 cohorts (370 days skipped, under 20 coins) ===
+cost 0.40% per cohort: all -83.4%/yr  Sharpe -1.95 | older half -86.3%/yr  Sharpe -3.22 | newer half -81.7%/yr  Sharpe -1.63 | since 2025-03-20 -72.5%/yr  Sharpe -1.30 | t on non-overlapping cohorts -2.11
+position-opens: older half 5326, newer half 8268; before costs (funding in): -34.8%/yr  Sharpe -0.81; long leg 4.4%/yr, short leg -39.2%/yr (before costs)
+by year (net, per year): 2022 10.8% | 2023 -55.0% | 2024 -144.3% | 2025 -47.4% | 2026 -89.0%
+by BTC volatility, calm / middle / wild (net, per year): -125.7% / -49.0% / -16.3%
+cost 0.80% per cohort: all -132.1%/yr  Sharpe -3.08 | older half -135.0%/yr  Sharpe -5.04 | newer half -130.3%/yr  Sharpe -2.60 | since 2025-03-20 -121.2%/yr  Sharpe -2.17 | t on non-overlapping cohorts -3.56
+VERDICT A: FAIL (1x: older half, newer half, since 2025-03-20, t<2)
+
+=== variant B: follow, relative, hold 1 days; 1420 cohorts (370 days skipped, under 20 coins) ===
+cost 0.40% per cohort: all -156.4%/yr  Sharpe -2.01 | older half -196.6%/yr  Sharpe -4.08 | newer half -131.9%/yr  Sharpe -1.45 | since 2025-03-20 -121.8%/yr  Sharpe -1.21 | t on non-overlapping cohorts -3.97
+position-opens: older half 5326, newer half 8288; before costs (funding in): -10.4%/yr  Sharpe -0.13; long leg 25.4%/yr, short leg -35.8%/yr (before costs)
+by year (net, per year): 2022 -509.2% | 2023 -145.0% | 2024 -240.6% | 2025 -141.9% | 2026 -86.4%
+by BTC volatility, calm / middle / wild (net, per year): -202.0% / -84.2% / -198.4%
+cost 0.80% per cohort: all -302.4%/yr  Sharpe -3.89 | older half -342.6%/yr  Sharpe -7.12 | newer half -277.9%/yr  Sharpe -3.05 | since 2025-03-20 -267.8%/yr  Sharpe -2.65 | t on non-overlapping cohorts -7.68
+VERDICT B: FAIL (1x: older half, newer half, since 2025-03-20, t<2)
+
+=== variant C: follow, relative, hold 5 days; 1416 cohorts (370 days skipped, under 20 coins) ===
+cost 0.40% per cohort: all -65.2%/yr  Sharpe -1.96 | older half -49.1%/yr  Sharpe -2.46 | newer half -75.0%/yr  Sharpe -1.91 | since 2025-03-20 -60.5%/yr  Sharpe -1.40 | t on non-overlapping cohorts -1.41
+position-opens: older half 5326, newer half 8248; before costs (funding in): -36.0%/yr  Sharpe -1.08; long leg 6.5%/yr, short leg -42.5%/yr (before costs)
+by year (net, per year): 2022 187.9% | 2023 -27.1% | 2024 -123.4% | 2025 -21.2% | 2026 -96.1%
+by BTC volatility, calm / middle / wild (net, per year): -98.5% / -51.6% / 31.9%
+cost 0.80% per cohort: all -94.4%/yr  Sharpe -2.84 | older half -78.3%/yr  Sharpe -3.93 | newer half -104.2%/yr  Sharpe -2.65 | since 2025-03-20 -89.7%/yr  Sharpe -2.08 | t on non-overlapping cohorts -2.11
+VERDICT C: FAIL (1x: older half, newer half, since 2025-03-20, t<2)
+
+=== variant D: follow, raw, hold 3 days; 1477 cohorts (311 days skipped, under 20 coins) ===
+cost 0.40% per cohort: all -103.5%/yr  Sharpe -2.85 | older half -76.9%/yr  Sharpe -3.03 | newer half -120.9%/yr  Sharpe -2.88 | since 2025-03-20 -131.1%/yr  Sharpe -2.90 | t on non-overlapping cohorts -3.08
+position-opens: older half 5888, newer half 8730; before costs (funding in): -54.9%/yr  Sharpe -1.51; long leg -30.6%/yr, short leg -24.2%/yr (before costs)
+by year (net, per year): 2022 -221.7% | 2023 -105.5% | 2024 -52.5% | 2025 -62.4% | 2026 -185.6%
+by BTC volatility, calm / middle / wild (net, per year): -99.9% / -118.1% / -75.7%
+cost 0.80% per cohort: all -152.2%/yr  Sharpe -4.19 | older half -125.6%/yr  Sharpe -4.95 | newer half -169.6%/yr  Sharpe -4.04 | since 2025-03-20 -179.8%/yr  Sharpe -3.97 | t on non-overlapping cohorts -4.52
+VERDICT D: FAIL (1x: older half, newer half, since 2025-03-20, t<2)
+
+=== variant E: contrarian, relative, hold 3 days; 1418 cohorts (370 days skipped, under 20 coins) ===
+cost 0.40% per cohort: all -13.9%/yr  Sharpe -0.32 | older half -11.0%/yr  Sharpe -0.41 | newer half -15.7%/yr  Sharpe -0.31 | since 2025-03-20 -24.8%/yr  Sharpe -0.45 | t on non-overlapping cohorts -0.79
+position-opens: older half 5326, newer half 8268; before costs (funding in): 34.8%/yr  Sharpe 0.81; long leg 39.2%/yr, short leg -4.4%/yr (before costs)
+by year (net, per year): 2022 -108.1% | 2023 -42.3% | 2024 46.9% | 2025 -50.0% | 2026 -8.3%
+by BTC volatility, calm / middle / wild (net, per year): 28.4% / -48.4% / -81.0%
+cost 0.80% per cohort: all -62.6%/yr  Sharpe -1.46 | older half -59.7%/yr  Sharpe -2.23 | newer half -64.3%/yr  Sharpe -1.28 | since 2025-03-20 -73.5%/yr  Sharpe -1.32 | t on non-overlapping cohorts -2.24
+VERDICT E: FAIL (1x: older half, newer half, since 2025-03-20, t<2)
+
+=== variant F: contrarian, raw, hold 3 days; 1477 cohorts (311 days skipped, under 20 coins) ===
+cost 0.40% per cohort: all 6.2%/yr  Sharpe 0.17 | older half -20.4%/yr  Sharpe -0.80 | newer half 23.6%/yr  Sharpe 0.56 | since 2025-03-20 33.8%/yr  Sharpe 0.75 | t on non-overlapping cohorts 0.22
+position-opens: older half 5888, newer half 8730; before costs (funding in): 54.9%/yr  Sharpe 1.51; long leg 24.2%/yr, short leg 30.6%/yr (before costs)
+by year (net, per year): 2022 124.3% | 2023 8.1% | 2024 -44.8% | 2025 -35.0% | 2026 88.2%
+by BTC volatility, calm / middle / wild (net, per year): 2.5% / 20.7% / -21.7%
+cost 0.80% per cohort: all -42.5%/yr  Sharpe -1.17 | older half -69.1%/yr  Sharpe -2.72 | newer half -25.1%/yr  Sharpe -0.60 | since 2025-03-20 -14.9%/yr  Sharpe -0.33 | t on non-overlapping cohorts -1.22
+VERDICT F: FAIL (1x: older half, t<2)
+
+cohort dates 2022-01-12 to 2026-12-06, split at 2024-06-25
