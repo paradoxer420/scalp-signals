@@ -29,6 +29,8 @@ h3{margin:0 0 6px;font-size:14px}
 table{width:100%;border-collapse:collapse}td,th{padding:3px 5px;text-align:right;border-bottom:1px solid var(--b)}
 th:first-child,td:first-child{text-align:left}tr.sc{cursor:pointer}tr.sc:hover{background:#ffffff0d}
 .ok{color:var(--g)}.no{color:var(--r)}.mut{color:var(--m)}
+.tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{flex:1;padding:8px 6px;font-size:14px}.tabs button.on{border-color:var(--y);color:var(--y);font-weight:600}
+main[data-v=scalp] .vs,main[data-v=sig] .vsc{display:none}
 </style></head><body>
 <header><b>CRYPTO SIGNALS</b> <button id="alert">Enable alerts</button><span id="st" class="mut"></span>
 <details id="opts" style="width:100%"><summary>Settings (coin, chart, fees, account)</summary>
@@ -42,17 +44,28 @@ th:first-child,td:first-child{text-align:left}tr.sc{cursor:pointer}tr.sc:hover{b
 <label>Scalp / CME risk % <input id="risk" type="number" step="0.1" value="1"></label>
 <label><input id="short" type="checkbox" checked> shorts (futures)</label>
 </details></header>
-<main>
+<main data-v="sig">
+<div class="tabs" role="tablist"><button type="button" role="tab" data-v="sig" class="on" onclick="setTab('sig')">Signals</button><button type="button" role="tab" data-v="scalp" onclick="setTab('scalp')">Scalp 1h <span id="nScalp"></span></button></div>
+<div class="vs">
 <h2>Enter now <span id="nNow" aria-live="polite"></span></h2><div id="now" class="mut">Loading candles…</div>
 <h2>Watch this <span id="nWatch" aria-live="polite"></span></h2><div id="watchList" class="mut">Loading candles…</div>
 <details class="fold"><summary>Options levels, BTC and ETH: context, not a tested rule <span id="nOpt"></span></summary><div id="opt" class="mut">Loading Deribit…</div></details>
 <h2>Last 48 hours <span id="nPast"></span></h2><div id="past" class="mut">Loading candles…</div>
 <details class="fold"><summary>Practice only, rules that lost in tests <span id="nLost"></span></summary><div id="lost" class="mut"></div></details>
 <div class="mut" style="margin-top:8px">Paper-trade everything: no rule has a live record yet. <b class="ok">TESTED</b> passed on past data. <b style="color:var(--y)">UNPROVEN</b> has shown no reliable edge: too little evidence, or about zero in recent years. <b class="no">LOST IN TESTS</b> lost money after fees.</div>
+</div>
+<div class="vsc" id="scalpTab">
+<h2>Scalp signals, 1h <span class="no" style="font-size:12px">neither rule passed testing</span></h2>
+<div class="mut" id="scClock"></div>
+<div id="scalp" class="mut">Loading 1h candles…</div>
+<h3 style="margin-top:12px">Live record, paper log <span class="mut" style="font-weight:400">(the tested 30 coins; this is the number that counts)</span></h3><div id="scRec" class="mut"></div>
+<div id="scRun"></div>
+<label style="margin-top:8px"><input id="scAll" type="checkbox" onchange="localStorage.setItem('scalp_all',this.checked?'1':'0');renderScalp(window.lastSig.sc)"> also show coins outside the tested 30</label>
+<div class="mut" style="margin-top:6px"><b class="no">Neither is a winning rule.</b> Both tested with fees, slippage and funding, delisted coins included. <b>Pullback</b> (research34, June 2025 on, 5,227 trades): profit factor 1.18 in the older half, 0.90 in the newer one; wins 23%. <b>48h breakout</b> (research35): 0.88 from 2022 to May 2025 (5,651 trades, lost); 1.19 since (2,549 trades), but 1.46 in the first half of that and 0.96 in the second; wins 31%. Also tried and lost: limit-order versions, and three rules built from a scan of 2022 to August 2026 (research37 to 39). At 10 to 15x a 1% stop already risks 10 to 15% of the margin, so the size shown is set by the risk % in Settings, not by the leverage. Paper-trade only.</div>
+</div>
 <details class="fold" id="chartBox"><summary id="chartName">Chart (tap a signal to open it)</summary><div class="card"><div id="chart"></div></div></details>
-<details class="fold"><summary>Rules, test results and paper log</summary>
+<details class="fold vs"><summary>Rules, test results and paper log</summary>
 <div class="card" id="swingCard"><h3>Swing book: daily trend-following. Flat since late 2022 on a fair test: unproven</h3><div class="mut" style="margin:2px 0 4px"><label>Risk per trade <select id="swrisk" onchange="localStorage.setItem('swing_risk',this.value);renderSwing()"><option value="0.0025">0.25%</option><option value="0.0035">0.35%</option><option value="0.005">0.5%</option><option value="0.0075">0.75%</option><option value="0.01">1%</option></select></label> <span id="swodds"></span></div><div id="swing" class="mut">Loading daily candles…</div></div>
-<div class="card" style="border-color:var(--r)"><h3>Scalp signals (1h): two rules, neither passed testing. Paper-trade only</h3><div id="scalp" class="mut">Loading 1h candles…</div></div>
 <div class="card" style="border-color:var(--r)"><h3>Price action, 4-hour second entry (holds up to 4 days). Did not pass testing: paper-trade only</h3><div id="brooks" class="mut">Loading 4h candles…</div></div>
 <div class="card" style="border-color:var(--r)"><h3>Rectangle breakout, daily (holds up to 60 days). Only 76 test trades: paper-trade only</h3><div id="rect" class="mut">Loading daily candles…</div></div>
 <div class="card" style="border-color:var(--r)"><h3>Follow the whales, 24-hour swing, long only: unproven, paper-trade only</h3><div class="mut">Binance publishes how its biggest accounts are positioned. When their share of longs jumps unusually over 24 hours: limit buy at that hour's closing price (cancel if not reached within the next hour), stop 4 ATR below, sell after 24 hours. Test (research43, mostly 2023 to December 2026, 30 biggest coins, fees, slippage and funding counted): from June 2025 on, 1,474 trades, wins 44%, average +0.20% a trade, profit factor 1.08 (1.17 in the first half, 1.02 in the second). <b class="no">A thin edge.</b> All of it came from the jumpiest third of coins; the calmer ones lost. 192 combinations were tried; this was the only one of 3 finalists that held up (random timing produced none). The quick whale scalps lost. Taken one, three or six hours late it failed on past data (research45): buy in its hour or not at all. Binance posts these figures a few minutes after each hour, so a real order can miss fills that the test and the paper log count. The paper log also leaves out funding.</div><div id="whale" class="mut">Loading big-account figures…</div></div>
@@ -168,7 +181,7 @@ function lists(){const now=[],watch=[],lost=[],e=window.lastSig,acc=+$('acc').va
   const buy=r.late?r.now:r.px,gap=Math.abs(buy-r.sl)/buy,sz=r.size??risk/gap,lev=+$('lev').value||1,liq=liqDist(lev,r.s);
   if(!why&&lev>1&&liq>0&&gap>liq/2)why=`stop ${(gap*100).toFixed(1)}% away is too wide at ${lev}x (liquidated about ${(liq*100).toFixed(1)}% away)`;
   put({...r,text:(r.late?`1 hour late: buy at the price now · signal was ${fmt(r.px)}`:`entry ${fmt(r.px)}`)+` · now ${fmt(r.now)} · stop ${fmt(r.sl)}${r.tp?' · target '+fmt(r.tp):''}`+
-   (r.tag==='lost'?' · paper only':` · paper size ≈ $${sz.toFixed(0)}, loses $${(sz*gap).toFixed(0)} at the stop, margin ≈ $${(sz/lev).toFixed(0)} at ${lev}x`)+
+   (r.tag==='lost'?` · paper only, size ≈ $${sz.toFixed(0)} for $${(sz*gap).toFixed(0)} risk, margin ≈ $${(sz/lev).toFixed(0)} at ${lev}x`:` · paper size ≈ $${sz.toFixed(0)}, loses $${(sz*gap).toFixed(0)} at the stop, margin ≈ $${(sz/lev).toFixed(0)} at ${lev}x`)+
    (why?' · '+why:'')+(r.until?' · valid until '+hm(r.until):'')+(r.exit?' · '+r.exit:'')+(r.wide?' · coin outside the tested ones':'')},why?watch:now)};
  (window.swingList||[]).filter(o=>o.fresh).forEach(o=>add({s:o.s,g:o.g,tf:'1d',t:o.t0,rule:o.k==='pb'?'Daily pullback':'Daily trend start',tag:'unproven',px:o.e,now:o.px,sl:o.sl,size:o.size,exit:'out when the daily trend breaks'}));
  if(e){
@@ -434,15 +447,26 @@ async function scanEvents(){if(Date.now()-evTs<60000)return false;evTs=Date.now(
  const need=new Map(paper.filter(x=>x.st==='open'&&(x.name==='cme'||(SCALPS[x.name]||x.name==='b4h'||x.name==='rect'||x.name==='bk1'||x.name==='bk1L'||x.name==='wh1')&&!SYMS.includes(x.s))).map(x=>[x.s+x.tf,x]));
  for(const [key,x] of need)try{cache[key]=await load(x.s,x.tf)}catch{}
  return true}
+// SCALP TAB (the two 1h rules; neither passed testing). The signal cards are the ones lists() builds, so they carry the same leverage guard; the record comes from the paper log, never from the running list below it.
+function scalpRecord(P_){return Object.keys(SCALPS).map(name=>{const x=P_.filter(q=>q.name===name&&!q.wide&&q.st!=='gone'),c=x.filter(q=>q.st!=='open'),gp=c.filter(q=>q.pnl>0).reduce((p,q)=>p+q.pnl,0),gl=-c.filter(q=>q.pnl<=0).reduce((p,q)=>p+q.pnl,0);
+ return{name,n:c.length,w:c.filter(q=>q.pnl>0).length,pf:gl?gp/gl:gp?Infinity:null,net:c.reduce((p,q)=>p+q.pnl,0),open:x.length-c.length}})}
+// end of scalp tab logic
+const SCNAME={s1h:'1h pullback',b48:'1h breakout'},SCTEST={s1h:'tested: profit factor 1.18 older half, 0.90 newer',b48:'tested: 0.88 for 2022 to May 2025, 1.19 since (1.46, then 0.96)'};
+function setTab(v){document.querySelector('main').dataset.v=v;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));try{localStorage.setItem('scalp_tab',v)}catch{}}
+function renderScalp(sc){const all=localStorage.getItem('scalp_all')==='1',ok=r=>all||!r.wide,lev=+$('lev').value||1;$('scAll').checked=all;
+ const L=lists().lost.filter(r=>/^1h (pullback|breakout)$/.test(r.rule)&&ok(r)),min=Math.ceil((Math.ceil(Date.now()/36e5)*3600-Date.now()/1000)/60);
+ $('nScalp').textContent=L.length?'('+L.length+')':'';
+ $('scClock').textContent=sc.have?`${sc.have} coins checked. A signal can only appear when an hourly candle closes: the next one closes in ${min} min. Stops wider than half the liquidation distance at ${lev}x are marked.`:'';
+ $('scalp').innerHTML=L.map(card).join('')||(sc.have?'No signal this hour.':'Loading 1h candles…');
+ $('scRec').innerHTML='<table><tr class="mut"><th>Rule<th>Done<th>Win<th>PF<th>Net<th>Open</tr>'+scalpRecord(paper).map(r=>`<tr><td>${SCNAME[r.name]}<div class="mut" style="font-size:11px">${SCTEST[r.name]}</div><td>${r.n}<td>${r.n?(100*r.w/r.n).toFixed(0)+'%':'-'}<td>${r.pf==null?'-':r.pf===Infinity?'∞':r.pf.toFixed(2)}<td class="${r.net>=0?'ok':'no'}">${r.net.toFixed(1)}%<td>${r.open}</tr>`).join('')+'</table><div class="mut">Net is the sum of closed trades in % of price, after fees and slippage. Under 20 closed trades per rule means nothing yet.</div>';
+ const run=sc.open.filter(r=>ok(r)&&!r.hit);
+ $('scRun').innerHTML=run.length?`<div style="margin-top:8px"><b>Running now (${run.length})</b> <span class="mut">started earlier: watch them, do not enter late</span></div><div class="mut"><b class="no">This list flatters the rule:</b> losing trades get stopped out and drop off, winners stay. Judge by the live record above.</div><div style="max-height:340px;overflow:auto">${run.map(r=>{const v=r.g*(r.now/r.px-1)*100-2*P().fee*100-0.1,R=r.g*(r.now-r.px)/Math.abs(r.px-r.pl.sl),age=Math.round((Date.now()/1000-r.t)/3600);
+  return`<div onclick="swingPick('${r.s}','1h')" class="mut" style="cursor:pointer;padding:3px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> · ${SCALPS[r.name].tag}${r.wide?' · outside tested 30':''} · ${age}h ago · entry ${fmt(r.px)} · stop ${fmt(r.pl.sl)} · <b class="${R>0?'ok':'no'}">${R>0?'+':''}${R.toFixed(1)}R</b> (${v>0?'+':''}${v.toFixed(1)}% after costs)</div>`}).join('')}</div>`:'';}
 function renderEvents(){const rows=evRows.filter(r=>(r.g>0||P().shorts)&&r.slp<=4),sc=scalpRows(),bk=bookRows(),whr=whaleRows(),br=brooksRows(),rc=rectRows(),ls=listRows(),risk=$('acc').value*$('risk').value/100;
  $('whale').textContent=whr.have?`${whr.have} of ${Math.min(30,SYMS.length)} coins have this hour's figures.`:'Loading big-account figures…';
  const all=[...whr.fresh,...bk.fresh,...bk.logLate,...sc.rows,...br.orders,...rc.fresh,...ls.fresh,...rows];
  trackCarry();trackPaper(all);renderPaper();window.lastSig={sc,bk,wh:whr,br,rc,ls,cme:rows};renderBrooks(br);renderRect(rc);renderListing(ls);renderToday();
- $('scalp').innerHTML=(sc.rows.length?sc.rows.map(r=>`<div onclick="swingPick('${r.s}','1h')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· ${SCALPS[r.name].tag}${r.wide?' · coin outside the tested 30':''} · this hour · rule entry ${fmt(r.px)} · now ${fmt(r.now)}</span><div class="mut"><span class="no">stop ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}% from entry) · size ≈ $${(risk/(r.slp/100)).toFixed(0)} · no target: ${SCALPS[r.name].exit}</div></div>`).join(''):`<div>${sc.have?'No signal this hour. New ones can only appear when an hourly candle closes.':'Loading 1h candles…'}</div>`)+
-  `<div class="mut" style="margin-top:4px">${sc.have} coins checked.</div>`+
-  (sc.open.length?`<div style="margin-top:8px"><b>Running now (${sc.open.length})</b> <span class="mut">started earlier: watch them, do not enter late</span></div><div class="mut"><b class="no">This list flatters the rule:</b> losing trades get stopped out and drop off, winners stay. Judge it by the paper log, not by this list.</div><div style="max-height:340px;overflow:auto">${sc.open.map(r=>{const v=r.g*(r.now/r.px-1)*100-2*P().fee*100-0.1,age=Math.round((Date.now()/1000-r.t)/3600);
-   return`<div onclick="swingPick('${r.s}','1h')" class="mut" style="cursor:pointer;padding:3px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> · ${SCALPS[r.name].tag}${r.wide?' · outside tested 30':''} · ${age}h ago · entry ${fmt(r.px)} · stop ${fmt(r.pl.sl)} · ${r.hit?'<b class="no">stop hit this hour</b>':`<b class="${v>0?'ok':'no'}">${v>0?'+':''}${v.toFixed(1)}%</b> after costs`}</div>`}).join('')}</div>`:'')+
-  '<div class="mut" style="margin-top:4px"><b class="no">Neither is a winning rule.</b> Both tested with fees, slippage and funding, delisted coins included. <b>Pullback</b> (research34, June 2025 on, 5,227 trades): profit factor 1.18 in the older half, 0.90 in the newer one; wins 23%. <b>48h breakout</b> (research35): 0.88 from 2022 to May 2025 (5,651 trades, lost); 1.19 since (2,549 trades), but 1.46 in the first half of that and 0.96 in the second; wins 31%. Also tried and lost: limit-order versions, and three rules built from a scan of 2022 to August 2026 (research37 to 39). Paper-trade only.</div>';
+ renderScalp(sc);
  $('cme').innerHTML=(rows.length?rows.map(r=>`<div onclick="swingPick('${r.s}')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b>${r.s.replace('USDT','')}</b> <span class="mut">· ${r.ev}</span><div class="mut">in ${fmt(r.px)} · <span class="no">SL ${fmt(r.pl.sl)}</span> (${r.slp.toFixed(1)}%) · <span class="ok">TP ${fmt(r.pl.tp)}</span> · size ≈ $${(risk/(r.slp/100)).toFixed(0)}</div></div>`).join(''):'<div>No setup now. One can only appear 30 to 90 minutes after CME reopens on Sunday (17:00 Chicago time), and only if the weekend move was 1% or more.</div>')+
   '<div class="mut" style="margin-top:4px">Test (research15, 109 weekends of BTC and ETH): wins 48% of trades, profit factor 1.23 older / 1.27 newer. Only 122 trades, under our minimum of 200, so paper-trade it. Close after 24 hours.</div>'}
 // NEW LISTING FADE (research33 "D1"): at the open of a new coin perp's 8th day short it and buy the same dollars of BTC; out if the coin rises 50%, else close both after 30 days.
@@ -513,6 +537,7 @@ document.addEventListener('visibilitychange',async()=>{if(window.armed&&document
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // settings are remembered on this device (phone or PC)
 const SAVE=['tf','fee','acc','risk','topn','watch','short'];
+setTab(location.hash==='#scalp'?'scalp':localStorage.getItem('scalp_tab')==='scalp'?'scalp':'sig');
 $('copyopt').onclick=async()=>{const t=localStorage.getItem('scalp_opt')||'[]';try{await navigator.clipboard.writeText(t);$('copyopt').textContent='Copied'}catch{prompt('Copy this text:',t)}setTimeout(()=>$('copyopt').textContent='Copy options log',2500)};
 $('copypaper').onclick=async()=>{const t=JSON.stringify(paper);try{await navigator.clipboard.writeText(t);$('copypaper').textContent='Copied ('+paper.length+')'}catch{prompt('Copy this text:',t)}setTimeout(()=>$('copypaper').textContent='Copy log',2500)};
 $('clearpaper').onclick=()=>{if(confirm('Delete the whole paper trading log on this device?')){paper=[];savePaper();renderPaper()}};
