@@ -49,6 +49,7 @@ main[data-v=scalp] .vs,main[data-v=sig] .vsc{display:none}
 <div class="vs">
 <h2>Enter now <span id="nNow" aria-live="polite"></span></h2><div id="now" class="mut">Loading candles…</div>
 <h2>Watch this <span id="nWatch" aria-live="polite"></span></h2><div id="watchList" class="mut">Loading candles…</div>
+<h2>The plan: three rules together <span class="mut"><b style="color:var(--y)">UNPROVEN</b>, paper</span></h2><div class="mut"><label>Size <select id="planx" onchange="localStorage.setItem('plan_x',this.value);renderToday()"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option></select></label></div><div id="plan" class="mut">Loading candles…</div>
 <details class="fold"><summary>Options levels, BTC and ETH: context, not a tested rule <span id="nOpt"></span></summary><div id="opt" class="mut">Loading Deribit…</div></details>
 <h2>Last 48 hours <span id="nPast"></span></h2><div id="past" class="mut">Loading candles…</div>
 <details class="fold"><summary>Practice only, rules that lost in tests <span id="nLost"></span></summary><div id="lost" class="mut"></div></details>
@@ -87,10 +88,10 @@ const API='https://fapi.binance.com/fapi/v1/klines',$=id=>document.getElementByI
 // Binance USDT-M perpetual futures, crypto only (underlyingType COIN), top 50 by 24h volume
 async function top50(){ltry=Date.now();const keep=$('sym').value;try{const F='https://fapi.binance.com/fapi/v1/',T=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(12000)}:{},[e,t]=await Promise.all([fetch(F+'exchangeInfo',T).then(r=>r.json()),fetch(F+'ticker/24hr',T).then(r=>r.json())]);
  const ok=new Set(e.symbols.filter(s=>s.contractType==='PERPETUAL'&&s.quoteAsset==='USDT'&&s.status==='TRADING'&&s.underlyingType==='COIN'&&!/^(USDC|FDUSD|TUSD|USDP|DAI|USD1|BFUSD)/.test(s.baseAsset)).map(s=>s.symbol));
- SYMS=t.filter(x=>ok.has(x.symbol)).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,+$('topn').value||50).map(x=>x.symbol);
+ MINN=Object.fromEntries(e.symbols.map(s=>[s.symbol,+((s.filters||[]).find(f=>f.filterType==='MIN_NOTIONAL')?.notional||5)]));const byVol=t.filter(x=>ok.has(x.symbol)).sort((a,b)=>b.quoteVolume-a.quoteVolume).map(x=>x.symbol);SYMS=byVol.slice(0,+$('topn').value||50);BIG=byVol.slice(0,60);
  $('watch').value.split(/[ ,]+/).filter(Boolean).forEach(w=>{w=w.toUpperCase();if(!w.endsWith('USDT'))w+='USDT';if(ok.has(w)&&!SYMS.includes(w))SYMS.push(w)});NEWL=e.symbols.filter(s=>ok.has(s.symbol)&&Date.now()-s.onboardDate<45*864e5).map(s=>s.symbol);LASTL=Math.max(...e.symbols.filter(s=>ok.has(s.symbol)).map(s=>s.onboardDate));listed=true}catch{} // watchlist: your own extra futures coins
  $('sym').innerHTML='';SYMS.forEach(s=>$('sym').add(new Option(s.replace('USDT','/USDT'),s)));if(SYMS.includes(keep))$('sym').value=keep}
-let cache={},actx,NEWL=[],LASTL=0,listed=false,ltry=0;
+let cache={},actx,NEWL=[],LASTL=0,listed=false,ltry=0,BIG=[],MINN={}; // BIG: the 60 busiest coins, for the carry basket whatever the coin setting
 
 // ---------- indicators ----------
 const ema=(a,n)=>{const k=2/(n+1);let p=a[0];return a.map((x,i)=>p=i?x*k+p*(1-k):x)};
@@ -143,25 +144,28 @@ const fmt=v=>v>=100?v.toFixed(2):v>=1?v.toFixed(4):v.toFixed(6);
 // SWING BOOK (research17.mjs): daily EMA20/EMA50 trend, long when close>EMA50 and EMA20>EMA50 (short mirror), stop 3 ATR from entry (entries with a stop over 20% away are skipped), exit when the trend condition breaks, entry at the next day's open, fee 0.05%/side. 1300 days on 25 coins (research18.mjs): PF 2.60 older / 1.42 newer (long+short), survivorship bias, funding not modelled.
 function swingRun(K,shorts,fee,pb){const n=K.length-1,C=K.slice(0,n),c=C.map(k=>k.c),a=ema(c,20),b=ema(c,50),A=atr(C),st=c.map((x,i)=>i<60?0:x>b[i]&&a[i]>b[i]?1:x<b[i]&&a[i]<b[i]?-1:0),T=[];let pos=null;
  for(let i=1;i<n;i++){const w=st[i]===-1&&!shorts?0:st[i];
-  if(pos){let ex=null;if(pos.g>0?K[i].l<=pos.sl:K[i].h>=pos.sl)ex=pos.sl;else if(w!==pos.g)ex=K[i+1].o;if(ex!=null){T.push({t0:pos.t0,r:pos.g*(ex/pos.e-1)-2*fee});pos=null}}
+  if(pos){let ex=null;if(pos.g>0?K[i].l<=pos.sl:K[i].h>=pos.sl)ex=pos.sl;else if(w!==pos.g)ex=K[i+1].o;if(ex!=null){T.push({t0:pos.t0,g:pos.g,e:pos.e,sl:pos.sl,x1:K[i+1].t,r:pos.g*(ex/pos.e-1)-2*fee});pos=null}}
   if(!pos&&w!==0&&A[i]===A[i]){
    if(!pb){if(st[i-1]===w)continue;const e=K[i+1].o,sl=e-w*3*A[i];if(Math.abs(e-sl)/e>0.2)continue;pos={g:w,e,sl,t0:K[i+1].t}}
    else{const k=K[i];if(st[i-1]!==w||!(w>0?k.l<=a[i]&&k.c>a[i]&&k.c>k.o:k.h>=a[i]&&k.c<a[i]&&k.c<k.o))continue;const e=K[i+1].o,sl=w>0?Math.min(k.l,K[i-1].l)-0.5*A[i]:Math.max(k.h,K[i-1].h)+0.5*A[i];if(Math.abs(e-sl)/e>0.2||(w>0?sl>=e:sl<=e))continue;pos={g:w,e,sl,t0:K[i+1].t}}}}
- if(pos){const k=K[n];if(pos.g>0?k.l<=pos.sl:k.h>=pos.sl){T.push({t0:pos.t0,r:pos.g*(pos.sl/pos.e-1)-2*fee});pos=null}}
+ if(pos){const k=K[n];if(pos.g>0?k.l<=pos.sl:k.h>=pos.sl){T.push({t0:pos.t0,g:pos.g,e:pos.e,sl:pos.sl,x1:k.t+86400,r:pos.g*(pos.sl/pos.e-1)-2*fee});pos=null}}
  return{T,pos}}
+// every entry of the last two days, open or already closed: logging only the open ones drops quick losers and flatters the rule (test51)
+const swingRecent=(r,q,now)=>{const flips=[...r.T,r.pos].filter(Boolean),held=t=>flips.some(x=>x.g===t.g&&x.t0<=t.t0&&!(x.x1<=t.t0));
+ return[...flips.map(x=>({...x,k:'flip'})),...[...q.T,q.pos].filter(x=>x&&!held(x)).map(x=>({...x,k:'pb'}))].filter(x=>now-x.t0<172800)};
 const swRisk=()=>{const v=+(localStorage.getItem('swing_risk')||0.005);return v>0&&v<=0.01?v:0.005};
-let swingLog=[];try{swingLog=JSON.parse(localStorage.getItem('swing_log')||'[]')}catch{}
-function renderSwing(){const p=P(),all=[],allPB=[],open=[];let have=0;
- SYMS.forEach(s=>{const K=hc[s+'1d'];if(!K||K.length<120)return;have++;const r=swingRun(K,p.shorts,p.fee),q=swingRun(K,p.shorts,p.fee,1),px=K[K.length-1].c;all.push(...r.T.map(x=>({...x,s})));allPB.push(...q.T.map(x=>({...x,s})));if(r.pos)open.push({s,...r.pos,k:'flip',px});if(q.pos&&!(r.pos&&r.pos.g===q.pos.g))open.push({s,...q.pos,k:'pb',px})});
+let swingLog=[];try{swingLog=JSON.parse(localStorage.getItem('swing_log2')||'[]')}catch{} // swing_log2: the first log kept only trades still open when seen
+function renderSwing(){const p=P(),all=[],allPB=[],open=[],recent=[];let have=0;
+ SYMS.forEach(s=>{const K=hc[s+'1d'];if(!K||K.length<120)return;have++;const r=swingRun(K,p.shorts,p.fee),q=swingRun(K,p.shorts,p.fee,1),px=K[K.length-1].c;all.push(...r.T.map(x=>({...x,s})));recent.push(...swingRecent(r,q,Date.now()/1000).map(x=>({...x,s})));allPB.push(...q.T.map(x=>({...x,s})));if(r.pos)open.push({s,...r.pos,k:'flip',px});if(q.pos&&!(r.pos&&r.pos.g===q.pos.g))open.push({s,...q.pos,k:'pb',px})});
  if(!have){$('swing').textContent='Loading daily candles…';return}
  const ts=all.map(x=>x.t0).sort((a,b)=>a-b),cut=ts[ts.length>>1],pf=a=>{const w=a.filter(x=>x>0).reduce((s,x)=>s+x,0),l=-a.filter(x=>x<=0).reduce((s,x)=>s+x,0);return a.length?(l?w/l:9):null},f=x=>x==null?'?':x.toFixed(2);
  const day=86400,now=Date.now()/1000,acc=+$('acc').value,risk=swRisk(),list=open.map(o=>{const stopf=Math.abs(o.e-o.sl)/o.e,run=o.g*(o.px/o.e-1),fresh=now-o.t0<2*day;return{...o,stopf,run,fresh,size:acc*risk/stopf,days:Math.round((now-o.t0)/day)}}).sort((a,b)=>b.fresh-a.fresh||a.days-b.days);
  const fr=list.filter(x=>x.fresh).length;window.swingList=list;renderToday();
- {const nowS=Date.now()/1000;list.filter(x=>x.fresh).forEach(o=>{const id=o.s+o.t0;if(!swingLog.some(x=>x.id===id))swingLog.push({id,s:o.s,t0:o.t0,g:o.g,e:o.e,sl:o.sl,k:o.k,at:nowS})})}
+ {const nowS=Date.now()/1000;recent.forEach(o=>{const id=o.s+o.t0;if(!swingLog.some(x=>x.id===id))swingLog.push({id,s:o.s,t0:o.t0,g:o.g,e:o.e,sl:o.sl,k:o.k,at:nowS,...(o.r!=null&&{r:o.r})})})}
  swingLog.forEach(x=>{if(x.r==null){const c=[...all,...allPB].find(y=>y.s===x.s&&y.t0===x.t0);if(c)x.r=c.r}}); // a closed result is kept, so a coin leaving the scanned list cannot erase it
- try{localStorage.setItem('swing_log',JSON.stringify(swingLog.slice(-300)))}catch{}
+ try{localStorage.setItem('swing_log2',JSON.stringify(swingLog.slice(-300)))}catch{}
  const fl=swingLog.map(x=>{const o=list.find(y=>y.s===x.s&&y.t0===x.t0),sf=Math.abs(x.e-x.sl)/x.e;return x.r!=null?{...x,st:'closed',acct:x.r*risk/sf}:o?{...x,st:'open',r:o.run-2*p.fee,acct:(o.run-2*p.fee)*risk/sf}:{...x,st:'gone'}}),cl=fl.filter(x=>x.st==='closed'),op=fl.filter(x=>x.st==='open');
- const fwd=swingLog.length?`Forward log (entries seen fresh on this device since ${new Date(swingLog[0].at*1000).toLocaleDateString()}): ${swingLog.length} logged, ${cl.length} closed, ${op.length} open. Closed: profit factor <b>${cl.length?f(pf(cl.map(x=>x.r))):'?'}</b> (trend flip ${cl.filter(x=>x.k!=='pb').length} trades, PF ${f(pf(cl.filter(x=>x.k!=='pb').map(x=>x.r)))}; pullback-resume ${cl.filter(x=>x.k==='pb').length} trades, PF ${f(pf(cl.filter(x=>x.k==='pb').map(x=>x.r)))}), account effect ${(cl.reduce((s,x)=>s+x.acct,0)*100).toFixed(1)}% at ${+(risk*100).toFixed(2)}% risk each; open now ${(op.reduce((s,x)=>s+x.acct,0)*100).toFixed(1)}%. Judge it after 20+ closed trades, not before.`:'Forward log: empty. Fresh entries are recorded automatically when this page is open within 2 days of the flip; judge the strategy on these, not on the backtest.';
+ const fwd=swingLog.length?`Forward log (every entry of the 2 days before each visit since ${new Date(swingLog[0].at*1000).toLocaleDateString()}, already-stopped ones included; restarted 13 Dec 2026 because the old log kept only trades still open and looked better than the rule): ${swingLog.length} logged, ${cl.length} closed, ${op.length} open. Closed: profit factor <b>${cl.length?f(pf(cl.map(x=>x.r))):'?'}</b> (trend flip ${cl.filter(x=>x.k!=='pb').length} trades, PF ${f(pf(cl.filter(x=>x.k!=='pb').map(x=>x.r)))}; pullback-resume ${cl.filter(x=>x.k==='pb').length} trades, PF ${f(pf(cl.filter(x=>x.k==='pb').map(x=>x.r)))}), account effect ${(cl.reduce((s,x)=>s+x.acct,0)*100).toFixed(1)}% at ${+(risk*100).toFixed(2)}% risk each; open now ${(op.reduce((s,x)=>s+x.acct,0)*100).toFixed(1)}%. Judge it after 20+ closed trades, not before.`:'Forward log: empty. Entries made in the last 2 days are recorded when this page is open, including ones already stopped out; judge the strategy on these, not on the backtest. (Restarted 13 Dec 2026: the old log kept only trades still open.)';
  const row=o=>`<div onclick="swingPick('${o.s}')" style="cursor:pointer;padding:5px 0;border-bottom:1px solid var(--b)"><b class="${o.g>0?'ok':'no'}">${o.g>0?'LONG':'SHORT'}</b> <b>${o.s.replace('USDT','')}</b> <span class="mut">· ${o.k==='pb'?'pullback-resume · ':'trend flip · '}${o.fresh?'<b class="ok">FRESH</b>':o.days+' days old'} · in ${fmt(o.e)} · now ${fmt(o.px)} (${(o.run*100).toFixed(1)}%)</span> · <span class="no">stop ${fmt(o.sl)}</span> (${(o.stopf*100).toFixed(1)}%) · size ≈ ${'$'}${o.size.toFixed(0)}</div>`;
  {const sel=$('swrisk');if(sel)sel.value=String(risk);if($('swodds'))$('swodds').innerHTML='<b>What happened at 0.5% risk</b> (the 50 coins that were biggest at each time, dead ones included): 2020 +10%, 2021 +142%, 2022 0%, 2023 +11%, 2024 −16%, 2025 +7%, 2026 −5%; worst drop 35%. Nearly all the profit came from 2021. About 3 trades in 4 lose.'}
  $('swing').innerHTML=`<div><b>${fr?fr+' fresh entr'+(fr>1?'ies':'y')+' (opened in the last 2 days)':'No fresh entries today: waiting is a position'}</b> · ${list.length} trends open across ${have} coins. Two entry types: <b>trend flip</b> (the trend just started) and <b>pullback-resume</b> (an established trend dipped to its 20-day average and bounced; skip it if you already hold that coin). Rule: take fresh entries only, at most 10 open at once, each sized so a stop-out costs ${+(risk*100).toFixed(2)}% of the account (${'$'}${(acc*risk).toFixed(0)}). Exit when the trend condition breaks (daily close) or the stop hits.</div>
@@ -175,11 +179,30 @@ const place=r=>{const q=r.g*(r.now-r.px)/Math.abs(r.px-r.sl);return q<=-1?null:q
 const liqDist=(L,s)=>1/L-(s==='BTCUSDT'||s==='ETHUSDT'?0.005:0.01);
 const hm=t=>new Date(t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 // rules that lost in tests get their own folded list: they never sit under Enter now or Watch this
-function lists(){const now=[],watch=[],lost=[],e=window.lastSig,acc=+$('acc').value,risk=acc*$('risk').value/100,put=(r,L)=>(r.tag==='lost'?lost:L).push(r);
+// THE PLAN (research50 section 8): carry basket, new-listing fade and bounce rule at equal risk, each sized on its swings before Dec 2025.
+// Fractions of the account at 1x. These rules were picked on the same data, so this is how to size them, not proof that they work.
+const PLAN={carry:0.085,listing:0.0072,bounce:0.028};
+// carry: a new basket every 2 days (7 open) if each coin still gets minCoin dollars, else every week (2 open), else none
+function planSizes(acc,x,minCoin=6,btcMin=50){const side=acc*PLAN.carry*x,every=side/7/6>=minCoin?2:side/2/6>=minCoin?7:0,listing=acc*PLAN.listing*x;
+ return{listing,bounce:acc*PLAN.bounce*x,side,every,coin:every?side/Math.ceil(14/every)/6:0,tier:listing>=btcMin&&every===2?'L2':every}}
+// research50 section 9 at 1x, by the legs an account can hold: [% a year, worst drop %, losing years]. L2 = with listing pairs.
+// Delisted and still-open baskets are counted, and coins whose minimum order is above the per-coin amount are left out.
+const PLAN_TEST={L2:[7.2,5.7,'1 in 10'],2:[5.0,6.2,'1 in 5'],7:[4.7,7.5,'1 in 5'],0:[2.7,5.2,'1 in 4']};
+// end of plan logic
+const planX=()=>{const v=+(localStorage.getItem('plan_x')||1);return v===2||v===3?v:1},usd=v=>'$'+(v<20?v.toFixed(1):v.toFixed(0));
+function renderPlan(){const acc=+$('acc').value,x=planX(),n=a=>a.map(q=>coin(q.s)).join(', '),btcMin=MINN.BTCUSDT||100,p=planSizes(acc,x,6,btcMin),cr=carryRows(p.coin); // the basket leaves out coins whose minimum order is above the per-coin amount
+ $('planx').value=String(x);
+ const ok=p.listing>=btcMin,t=PLAN_TEST[p.tier],gross=((p.every?2*p.side:0)+(ok?20*p.listing:0)+10*p.bounce)/acc;
+ const carry=!p.every?'too small at this account size: the amount per coin would be under $6':'add a new one every '+(p.every===2?'2 days':'week')+', '+usd(cr.L?p.side/Math.ceil(14/p.every)/cr.L.long.length:p.coin)+' per coin, close each after 14 days'+(cr.L?'. Today: buy '+n(cr.L.long)+' · short '+n(cr.L.short)+' (coins needing a bigger minimum order are left out)':' (loading today\'s coins…)');
+ const listing=p.listing<btcMin?'too small at this account size: the BTC side of a pair would be under Binance\'s $'+btcMin+' minimum':'short '+usd(p.listing)+' of the new coin and buy '+usd(p.listing)+' of BTC, stop 50% above your short price, close both after 30 days, at most 10 pairs';
+ $('plan').innerHTML='<div><b>1. Carry basket:</b> '+carry+'</div><div><b>2. New listings:</b> '+listing+'</div><div><b>3. Bounce + trend:</b> '+usd(p.bounce)+' per signal, at most 10 open (skip a coin whose minimum is higher)</div>'+
+  '<div style="margin-top:4px">Use these sizes for these rules, not the risk % sizes. Test 2022 to 2026 with only the legs your account can hold, at '+x+'x: about '+(t[0]*x).toFixed(0)+'% a year, worst drop '+(t[1]*x).toFixed(0)+'%, a losing year about '+t[2]+'. Expect worse live (half the return, twice the drop is a fair guess): the rules were picked on this same data. With every slot full this is '+gross.toFixed(1)+'x your account. Set Leverage x above to 2 or less and use cross margin (at 12x the page moves most bounce signals to Watch). At 10 to 15x the carry and listing coins are often liquidated and the bounce edge shrinks.</div>'}
+function lists(){const now=[],watch=[],lost=[],e=window.lastSig,acc=+$('acc').value,ps=planSizes(acc,planX()),risk=acc*$('risk').value/100,put=(r,L)=>(r.tag==='lost'?lost:L).push(r);
  const add=r=>{if(r.hit)return; // stop or target already reached
   let why=place(r);if(why===null)return;
   const buy=r.late?r.now:r.px,gap=Math.abs(buy-r.sl)/buy,sz=r.size??risk/gap,lev=+$('lev').value||1,liq=liqDist(lev,r.s);
   if(!why&&lev>1&&liq>0&&gap>liq/2)why=`stop ${(gap*100).toFixed(1)}% away is too wide at ${lev}x (liquidated about ${(liq*100).toFixed(1)}% away)`;
+  if(!why&&sz<(MINN[r.s]||5))why=`size ${usd(sz)} is under Binance's $${MINN[r.s]||5} minimum for this coin`;
   put({...r,text:(r.late?`1 hour late: buy at the price now · signal was ${fmt(r.px)}`:`entry ${fmt(r.px)}`)+` · now ${fmt(r.now)} · stop ${fmt(r.sl)}${r.tp?' · target '+fmt(r.tp):''}`+
    (r.tag==='lost'?` · paper only, size ≈ $${sz.toFixed(0)} for $${(sz*gap).toFixed(0)} risk, margin ≈ $${(sz/lev).toFixed(0)} at ${lev}x`:` · paper size ≈ $${sz.toFixed(0)}, loses $${(sz*gap).toFixed(0)} at the stop, margin ≈ $${(sz/lev).toFixed(0)} at ${lev}x`)+
    (why?' · '+why:'')+(r.until?' · valid until '+hm(r.until):'')+(r.exit?' · '+r.exit:'')+(r.wide?' · coin outside the tested ones':'')},why?watch:now)};
@@ -187,18 +210,18 @@ function lists(){const now=[],watch=[],lost=[],e=window.lastSig,acc=+$('acc').va
  if(e){
   e.wh.fresh.forEach(r=>add({s:r.s,g:1,tf:'1h',t:r.t,hit:r.hit,rule:'Whales adding',tag:'unproven',px:r.px,now:r.now,sl:r.pl.sl,until:r.t+3600,exit:'limit buy at the entry price, cancel if not filled by then; sell after 24 hours'}));
   e.wh.half.forEach(r=>watch.push({s:r.s,g:1,tf:'1h',rule:'Whales adding',tag:'unproven',text:`big accounts are adding longs, not unusual enough yet · now ${fmt(r.now)}`}));
-  [...e.bk.fresh,...e.bk.late].forEach(r=>add({s:r.s,g:1,tf:'1h',t:r.t,hit:r.hit,late:r.late,rule:'Bounce + trend (books)',tag:'unproven',px:r.px,now:r.now,sl:r.pl.sl,tp:r.pl.tp,until:r.t+7200,exit:'out 48 hours after the signal'}));
+  [...e.bk.fresh,...e.bk.late].forEach(r=>add({s:r.s,g:1,tf:'1h',t:r.t,hit:r.hit,late:r.late,rule:'Bounce + trend (books)',tag:'unproven',px:r.px,now:r.now,sl:r.pl.sl,tp:r.pl.tp,until:r.t+7200,size:ps.bounce,exit:'out 48 hours after the signal · size from The plan'}));
   e.bk.half.forEach(r=>watch.push({s:r.s,g:1,tf:'1h',rule:'Bounce + trend (books)',tag:'unproven',text:`half the setup is there, the other half has not fired · now ${fmt(r.now)}`}));
   e.sc.rows.forEach(r=>add({s:r.s,g:r.g,tf:'1h',t:r.t,hit:r.hit,wide:r.wide,rule:r.name==='b48'?'1h breakout':'1h pullback',tag:'lost',px:r.px,now:r.now,sl:r.pl.sl,until:r.t+3600,exit:SCALPS[r.name].exit}));
   e.br.orders.forEach(r=>{if(r.state==='nofill')put({s:r.s,g:r.g,tf:'4h',rule:'4h second entry',tag:'lost',text:`${r.g>0?'buy':'sell'} only if price reaches ${fmt(r.px)} before ${hm(r.t+14400)} · now ${fmt(r.now)} · stop ${fmt(r.pl.sl)} · target ${fmt(r.pl.tp)}${r.wide?' · coin outside the tested ones':''}`},watch);
    else if(r.state!=='sl'&&r.state!=='tp')add({s:r.s,g:r.g,tf:'4h',t:r.t,wide:r.wide,rule:'4h second entry',tag:'lost',px:r.px,now:r.now,sl:r.pl.sl,tp:r.pl.tp,exit:'out after 4 days'})});
   e.rc.fresh.forEach(r=>{if(r.state!=='sl'&&r.state!=='tp')add({s:r.s,g:r.g,tf:'1d',t:r.t,wide:r.wide,rule:'Daily box breakout',tag:'unproven',px:r.px,now:r.now,sl:r.pl.sl,tp:r.pl.tp,exit:'out after 60 days'})});
   e.rc.near.forEach(r=>watch.push({s:r.s,g:r.g,tf:'1d',rule:'Daily box breakout',tag:'unproven',text:`${r.g>0?'long if a day closes above':'short if a day closes below'} ${fmt(r.level)} · now ${fmt(r.now)}`}));
-  e.ls.fresh.forEach(r=>{if(!r.hit)now.push({s:r.s,g:-1,tf:'1d',t:r.t,rule:'New listing fade',tag:'pass',text:`short it and buy the same dollars of BTC, $${(acc*0.05).toFixed(0)} each (paper) · stop ${fmt(r.pl.sl)} · close both after 30 days`})});
+  e.ls.fresh.forEach(r=>{const btc=MINN.BTCUSDT||100,small=ps.listing<btc;if(!r.hit)(small?watch:now).push({s:r.s,g:-1,tf:'1d',t:r.t,rule:'New listing fade',tag:'pass',text:`short it and buy the same dollars of BTC, ${usd(ps.listing)} each (plan size) · stop ${fmt(r.pl.sl)} · close both after 30 days`+(small?` · too small at this account size: the BTC side is under Binance's $${btc} minimum`:'')})});
   e.ls.soon.forEach(r=>watch.push({s:r.s,g:-1,tf:'1d',rule:'New listing fade',tag:'pass',text:`short in ${r.wait} day${r.wait===1?'':'s'}`}));
   e.cme.forEach(r=>add({s:r.s,g:r.g,tf:'15m',t:r.t,rule:'Weekend gap',tag:'unproven',px:r.pl.entry,now:r.px,sl:r.pl.sl,tp:r.pl.tp,exit:'close after 24 hours'}));
  }
- const cr=carryRows();if(cr.L){const n=a=>a.map(q=>coin(q.s)).join(', ');put({basket:1,tag:'unproven',rule:'Carry basket',text:`buy ${n(cr.L.long)} · short ${n(cr.L.short)} · equal dollars in each coin, the same total on each side · hold until ${new Date((cr.today+CRY_H*86400)*1000).toLocaleDateString()}, then use that day's basket · paper size ≈ $${(acc*0.1).toFixed(0)} per side · no stop in the test, and tested without leverage: at ${+$('lev').value||1}x a coin moving ${(100*liqDist(+$('lev').value||1,'ALT')).toFixed(1)}% against you liquidates that leg · ${CRY_NOTE}`},now)}
+ const cr=carryRows();if(cr.L){const n=a=>a.map(q=>coin(q.s)).join(', ');put({basket:1,tag:'unproven',rule:'Carry basket',text:`buy ${n(cr.L.long)} · short ${n(cr.L.short)} · equal dollars in each coin, the same total on each side · close it on ${new Date((cr.today+CRY_H*86400)*1000).toLocaleDateString()} · full basket as tested; The plan lists what your size can place · no stop in the test, and tested without leverage: at ${+$('lev').value||1}x a coin moving ${(100*liqDist(+$('lev').value||1,'ALT')).toFixed(1)}% against you liquidates that leg · ${CRY_NOTE}`},now)}
  const by=(x,y)=>ORDER[x.tag]-ORDER[y.tag];return{now:now.sort(by),watch:watch.sort(by),lost,past:e?[...e.wh.past,...e.bk.past].sort((a,b)=>b.t-a.t):[],ready:!!e}}
 const levels=(e,sl,tp)=>e?`,${e},${sl},${tp??null}`:'';
 const card=r=>r.basket?`<button class="sig" type="button"><span class="tag ${r.tag}">${TAGS[r.tag]}</span><b class="ok">BASKET</b> <span class="mut">· ${r.rule}</span><div>${r.text}</div></button>`:`<button class="sig${r.g<0?' s':''}" onclick="swingPick('${r.s}','${r.tf}'${levels(r.px,r.sl,r.tp)})"><span class="tag ${r.tag}">${TAGS[r.tag]}</span><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b class="c">${coin(r.s)}</b> <span class="mut">· ${r.rule}</span><div>${r.text}</div></button>`;
@@ -211,7 +234,7 @@ function renderToday(){const L=lists();if(!L.ready)return;const have=window.last
  $('now').innerHTML=L.now.map(card).join('')||wait(`Nothing to enter right now. ${have} coins checked; hourly rules can next fire at ${hm(Math.ceil(Date.now()/36e5)*3600)}.`);
  $('watchList').innerHTML=L.watch.map(card).join('')||wait('Nothing close to a setup.');
  $('past').innerHTML=L.past.length?L.past.map(pastRow).join('')+'<div class="mut">Every signal of the whale and bounce rules (both UNPROVEN), winners and losers, also from hours when this page was closed. Worked out from the candles, after costs, without funding. For looking, not for entering.</div>':wait('No whale or bounce signal in the last 48 hours.');
- $('lost').innerHTML=L.lost.map(card).join('')||wait('None right now.')}
+ $('lost').innerHTML=L.lost.map(card).join('')||wait('None right now.');renderPlan()}
 const lines=[];
 function swingPick(s,tf,e,sl,tp){tf=tf||'1d';window.pick={s,tf,e,sl,tp};
  // a new listing may not be among the scanned coins: without this the chart would silently show another coin
@@ -350,7 +373,7 @@ function settleLate(x,R,fee){const j=R.findIndex(k=>k.t===x.t0);if(j<0){if(R.len
 // end of late logic
 // CARRY BASKET (research47, UNPROVEN, paper only): at 00:00 UTC rank the top 30 coins by their funding over the last 7 days; long the lowest fifth, short the highest fifth, equal dollars, hold 14 days from that day's open.
 // Costs: fee + 0.05% slippage on 4 trades; longs pay and shorts receive funding. Tested on 2021-03 to 2025-11, then once on 2025-12 on. Entered later than the open it is a different (untested) trade.
-const CRY_H=14,cf={},ck={},CRY_NOTE='UNPROVEN: passed the test bar once (research47), one holdout year; most of the return was the short side and 2021, 2022 lost. One basket lost money 43% of the time (typical +1% of one side, worst -53%), so the average comes from a few big winners.';
+const CRY_H=14,cf={},ck={},CRY_NOTE='UNPROVEN. It passed the test once, but only because of the day the test started counting: 1 of 14 start days clears the bar (research50). Averaged over all of them: about 45% a year on each side’s money, with about a 50% worst drop (delisted and open baskets counted). One basket lost money 43% of the time; the 22 Nov 2026 one lost 53% because one short coin tripled.';
 let cfts=0,cfday=0;
 const carryLegs=items=>{const n=items.length,k=Math.max(4,Math.floor(n/5));if(n<20)return null;const s=[...items].sort((a,b)=>b.v-a.v||(a.s<b.s?-1:1));return{long:s.slice(0,k),short:s.slice(-k)}};
 function carryPick(coins,F,KC,today){const items=[];
@@ -358,6 +381,8 @@ function carryPick(coins,F,KC,today){const items=[];
   const w=f.filter(x=>x[0]>=today-7*86400&&x[0]<today);if(w.length<18)continue; // fewer than 18 settlements in 7 days: the history has a hole
   items.push({s,v:-w.reduce((p,x)=>p+x[1],0)/7,e:c.o})}
  const L=carryLegs(items);return L&&{long:L.long.map(q=>({s:q.s,e:q.e})),short:L.short.map(q=>({s:q.s,e:q.e}))}}
+// the tested universe (research47): listed 90+ days, $2M+ a day, the 30 biggest by median dollar volume of the 30 days before today; today's pumps do not get in
+function carryUniverse(coins,KC,today){return coins.filter(s=>!/^(XAUT|PAXG)USDT$/.test(s)).map(s=>{const a=(KC[s]||[]).filter(k=>k.t<today);if(a.length<90)return null;const v=a.slice(-30).map(k=>k.v*k.c).sort((x,y)=>x-y);return[(v[14]+v[15])/2,s]}).filter(x=>x&&x[0]>=2e6).sort((a,b)=>b[0]-a[0]).slice(0,30).map(x=>x[1])}
 // % of one side's dollars. ex = exit open price, fu = funding sum per coin; a coin with either missing is dropped, as in the test
 function carryNet(L,ex,fu,fee){const side=a=>{const b=a.filter(q=>ex[q.s]!=null&&fu[q.s]!=null);return b.length?{r:b.reduce((p,q)=>p+ex[q.s]/q.e-1,0)/b.length,f:b.reduce((p,q)=>p+fu[q.s],0)/b.length}:null},l=side(L.long),s=side(L.short);
  return l&&s?100*(l.r-l.f-s.r+s.f-4*(fee+0.0005)):null}
@@ -386,14 +411,14 @@ function optLog(c){const today=Math.floor(Date.now()/864e5)*86400,o=opt[c];let L
 function renderOptions(){const f=v=>'$'+(v/1e6).toFixed(0)+'M',kf=v=>v.toLocaleString(),dt=t=>new Date(t*1000).toLocaleDateString([],{day:'numeric',month:'short'}),w=a=>a.map(x=>kf(x.k)+' '+f(x.usd)).join(' · ')||'none';
  const rows=['BTC','ETH'].filter(c=>opt[c]).map(c=>{const o=opt[c];return`<div style="margin-bottom:6px"><b>${c}</b> now ${kf(Math.round(o.spot))} · puts/calls open interest ${o.pc==null?'-':o.pc.toFixed(2)} (next 35 days)<div><span class="no">Resistance (calls)</span> ${w(o.res)}</div><div><span class="ok">Support (puts)</span> ${w(o.sup)}</div><div>Max pain ${o.maxPain?kf(o.maxPain.k)+' for the biggest expiry, '+dt(o.maxPain.t):'-'} · expiries counted: ${o.exp.map(e=>dt(e.t)).join(', ')}</div></div>`});
  $('opt').innerHTML=(rows.join('')||'Loading Deribit…')+'<div>Context, NOT a tested rule. Open interest shows where contracts are open, not who is long or short (dealers can be on either side). Deribit publishes no strike history, so nobody can back-test this; one public tally says max pain missed the last four monthly expiries by 6 to 9%. The page saves one snapshot a day (Copy options log) so it can be checked against what price did. The BTC and ETH chart shows the two biggest walls each way.</div>';$('nOpt').textContent=rows.length?'('+rows.length+')':''}
-async function loadCarry(){const today=Math.floor(Date.now()/864e5)*86400,coins=SYMS.slice(0,30);
+async function loadCarry(){const today=Math.floor(Date.now()/864e5)*86400,coins=BIG.length?BIG:SYMS;
  if(cfday===today&&Date.now()-cfts<3*36e5&&coins.every(s=>cf[s]&&ck[s]))return false;cfts=Date.now();cfday=today;
  const sg=typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(12000)}:{};
  for(let a=0;a<coins.length;a+=5)await Promise.all(coins.slice(a,a+5).map(async s=>{try{
   const r=await fetch(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${s}&startTime=${(today-8*86400)*1000}&limit=1000`,sg);if(!r.ok)throw new Error(r.status);
   cf[s]=(await r.json()).map(x=>[Math.floor(x.fundingTime/1000),+x.fundingRate]);ck[s]=await load(s,'1d')}catch{}}));
  return true}
-const carryRows=()=>{const today=Math.floor(Date.now()/864e5)*86400;return{today,L:carryPick(SYMS.slice(0,30),cf,ck,today)}};
+const carryRows=(max=Infinity)=>{const today=Math.floor(Date.now()/864e5)*86400,coins=BIG.length?BIG:SYMS;return{today,L:coins.filter(s=>cf[s]&&ck[s]).length>=0.9*coins.length?carryPick(carryUniverse(coins,ck,today).filter(s=>(MINN[s]||5)<=max),cf,ck,today):null}}; // a half-loaded list would pick a different universe
 // one paper basket per day the page is open, settled after 14 days from the daily candles and the funding history
 function trackCarry(){const r=carryRows();if(!r.L)return;const id='cry1|'+r.today;if(paper.some(x=>x.id===id))return;
  paper.push({id,s:'BASKET',tf:'1d',name:'cry1',d:1,at:Date.now()/1000,t0:r.today,L:r.L,st:'open'})}

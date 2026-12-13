@@ -1,0 +1,11 @@
+coins with spot and funding history: 369 (spot coins lacking funding history: 0); weeks 309, 2021-01-04 to 2026-11-30
+2021             net 20.1%/yr on capital (funding 20.9%), slots filled 7.9/10, round trips 34/yr | BTC+ETH always hedged 16.7%/yr
+2022             net -0.3%/yr on capital (funding -0.2%), slots filled 0.4/10, round trips 1/yr | BTC+ETH always hedged 1.2%/yr
+2023             net 3.5%/yr on capital (funding 4.1%), slots filled 5.3/10, round trips 30/yr | BTC+ETH always hedged 4.0%/yr
+2024             net 7.7%/yr on capital (funding 8.4%), slots filled 6.8/10, round trips 25/yr | BTC+ETH always hedged 6.2%/yr
+2025             net 1.0%/yr on capital (funding 1.7%), slots filled 2.9/10, round trips 25/yr | BTC+ETH always hedged 2.5%/yr
+2026             net 0.0%/yr on capital (funding 0.3%), slots filled 1.1/10, round trips 9/yr | BTC+ETH always hedged 1.4%/yr
+older half       net 7.6%/yr on capital (funding 8.1%), slots filled 4.4/10, round trips 22/yr | BTC+ETH always hedged 7.2%/yr
+newer half       net 3.3%/yr on capital (funding 3.8%), slots filled 3.8/10, round trips 20/yr | BTC+ETH always hedged 3.6%/yr
+
+STOP: 2025 and 2026 do not both clear 6% a year on capital. Not built.
