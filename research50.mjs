@@ -7,12 +7,12 @@
 // Factors: BTC; ALT = equal-weight monthly top-30 perps minus BTC; LOWBETA = research48 low-beta basket (gross). Carry: daily book regression,
 //  Newey-West 14 lags. Event rules: per-trade regression on the factor returns over the trade's own window, errors clustered by entry week.
 // Liquidation: isolated margin, distance 1/L - 1% (maintenance margin approximated at 1%; real brackets differ by size).
-// Usage: node --max-old-space-size=8192 research50.mjs
+// Usage: node --max-old-space-size=8192 research50.mjs   (DELISTED=1 adds the coins Binance removed, see research55)
 import fs from 'node:fs';
 import './books.js';
 import './whales.js';
 import {legs} from './research46.mjs';
-import {member,fsum} from './research35.mjs';
+import {member} from './research35.mjs';
 import {series} from './research38.mjs';
 import {signals,runCoin} from './research42.mjs';
 import {enter,net as whaleNet,metrics} from './research43.mjs';
@@ -43,9 +43,12 @@ const monthly=(S,from,to)=>{const m=new Map();for(const [d,v] of S)if(d>=from&&d
 const monthlyKeys=S=>{const m=new Map();for(const [d,v] of S){const k=iso(d).slice(0,7);m.set(k,(m.get(k)||0)+v)}return m};
 
 // ---- daily data: universe, BTC and ALT factors ----
-const M=JSON.parse(fs.readFileSync('klines-1d-all.json')),C={},GOLD=/^(XAUT|PAXG)USDT$/;
+const extra=f=>{if(!process.env.DELISTED)return{};const d=JSON.parse(fs.readFileSync(f));delete d.USDCUSDT;return d};
+const M={...extra('delisted-1d.json'),...JSON.parse(fs.readFileSync('klines-1d-all.json'))},C={},GOLD=/^(XAUT|PAXG)USDT$/;
 for(const [s,v] of Object.entries(M)){if(GOLD.test(s)||v.k.length<120)continue;C[s]={on:v.on,k:v.k,at:new Map(v.k.map((x,i)=>[x[0],i]))}}
-const FR=JSON.parse(fs.readFileSync('funding-all.json'));
+const FR={...extra('delisted-funding.json'),...JSON.parse(fs.readFileSync('funding-all.json'))};
+// same (a,b] funding sum as research35, over the merged rows
+const FC={},fsum=(s,a,b)=>{let c=FC[s];if(!c){const r=FR[s]||[];c=FC[s]={t:r.map(x=>x[0]),cum:[0]};for(const x of r)c.cum.push(c.cum.at(-1)+x[1])}const ub=v=>{let lo=0,hi=c.t.length;while(lo<hi){const m=(lo+hi)>>1;c.t[m]<=v?lo=m+1:hi=m}return lo};return c.cum[ub(b)]-c.cum[ub(a)]};
 const F={};for(const [s,r] of Object.entries(FR)){const d=new Map();for(const x of r){const k=Math.floor(x[0]/DAY)*DAY;d.set(k,(d.get(k)||0)+x[1])}F[s]=d}
 const dayF=(s,t0,n)=>{const d=F[s];if(!d)return null;const a=[];for(let j=1;j<=n;j++){const v=d.get(t0-j*DAY);if(v===undefined)return null;a.push(v)}return a};
 const last=Math.max(...Object.values(C).map(x=>x.k.at(-1)[0]))-DAY,median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
@@ -231,4 +234,4 @@ say('\n=== 5c. Carry with fewer baskets (a new one every k days, 14-day hold), d
 for(const k of[1,2,7,14]){const R_=[],D_=[];for(let p=0;p<k;p++){const m=new Map();for(const c of carry.cohorts){if(Math.round((c.t-T('2021-03-01'))/DAY)%k!==p||c.t+14*DAY>CUT)continue;c.path.forEach((v,d)=>{const day=c.t+d*DAY;m.set(day,(m.get(day)||0)+(v-((d===0?1:0)+(d===13?1:0))*0.002)/Math.ceil(14/k))})}
   const d=[...m.keys()].sort((a,b)=>a-b),r=d.map(x=>m.get(x));R_.push(mean(r)/sd(r)*Math.sqrt(365));D_.push(dd(r))}
  const q=[...R_].sort((a,b)=>a-b);say('every '+String(k).padStart(2)+' days ('+String(Math.ceil(14/k)).padStart(2)+' baskets open): Sharpe median '+q[q.length>>1].toFixed(2)+', range '+q[0].toFixed(2)+'..'+q.at(-1).toFixed(2)+' | worst drop median '+pct([...D_].sort((a,b)=>a-b)[D_.length>>1],0)+', worst '+pct(Math.min(...D_),0))}
-fs.writeFileSync('research50-output.txt',out.join('\n'));
+fs.writeFileSync(process.env.DELISTED?'research55-plan-output.txt':'research50-output.txt',out.join('\n'));

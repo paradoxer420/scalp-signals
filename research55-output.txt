@@ -1,0 +1,42 @@
+delisted coins added: 29; of them in a monthly top 30 at some point: 9 (EOSUSDT HNTUSDT LUNAUSDT MATICUSDT RNDRUSDT SRMUSDT SXPUSDT TOMOUSDT YFIIUSDT)
+
+OLD FILES (as published): 2107 baskets
+  baskets that lost money: 44%
+  development 2021-03 to 2025-11   43.8%/yr, Sharpe 1.04, t 2.05, worst drop -43.3%
+  holdout 2025-12 on               54.9%/yr, Sharpe 0.59, t 0.96, worst drop -49.2%
+  all                              45.8%/yr, Sharpe 0.84, t 2.24, worst drop -49.2%
+  worst basket 2026-11-22: net -53.3% of one side (short BTWUSDT -250.8%)
+  worst basket 2026-11-24: net -49.3% of one side (short BTWUSDT -262.4%)
+  worst basket 2026-11-23: net -48.9% of one side (short BTWUSDT -258.4%)
+  worst basket 2026-09-05: net -48.9% of one side (short AKEUSDT -254.0%)
+  worst basket 2026-03-09: net -47.5% of one side (short SIRENUSDT -444.2%)
+
+WITH THE DELISTED COINS: 2107 baskets
+  baskets that lost money: 46%
+  development 2021-03 to 2025-11   31.3%/yr, Sharpe 0.75, t 1.52, worst drop -54.0%
+  holdout 2025-12 on               54.9%/yr, Sharpe 0.59, t 0.96, worst drop -49.2%
+  all                              35.5%/yr, Sharpe 0.65, t 1.79, worst drop -54.0%
+  worst basket 2026-11-22: net -53.3% of one side (short BTWUSDT -250.8%)
+  worst basket 2026-11-24: net -49.3% of one side (short BTWUSDT -262.4%)
+  worst basket 2026-11-23: net -48.9% of one side (short BTWUSDT -258.4%)
+  worst basket 2026-09-05: net -48.9% of one side (short AKEUSDT -254.0%)
+  worst basket 2026-03-09: net -47.5% of one side (short SIRENUSDT -444.2%)
+
+WITH THE DELISTED COINS, closed at the last close: 2107 baskets
+  baskets that lost money: 46%
+  development 2021-03 to 2025-11   29.0%/yr, Sharpe 0.69, t 1.40, worst drop -54.6%
+  holdout 2025-12 on               54.0%/yr, Sharpe 0.58, t 0.95, worst drop -49.7%
+  all                              33.4%/yr, Sharpe 0.61, t 1.68, worst drop -54.6%
+  worst basket 2026-11-22: net -53.3% of one side (short BTWUSDT -250.8%)
+  worst basket 2026-11-24: net -49.3% of one side (short BTWUSDT -262.4%)
+  worst basket 2026-11-23: net -48.9% of one side (short BTWUSDT -258.4%)
+  worst basket 2026-09-05: net -48.9% of one side (short AKEUSDT -254.0%)
+  worst basket 2026-03-09: net -47.5% of one side (short SIRENUSDT -444.2%)
+  EOSUSDT      in 241 baskets (41 long, 200 short), added 5.5% to the book in total, worst leg short -45.4% from 2022-03-16
+  HNTUSDT      in 14 baskets (0 long, 14 short), added 3.1% to the book in total, worst leg short 1.3% from 2022-10-23
+  LUNAUSDT     in 151 baskets (70 long, 81 short), added -0.1% to the book in total, worst leg short -94.0% from 2021-11-25
+  MATICUSDT    in 289 baskets (157 long, 132 short), added -26.1% to the book in total, worst leg short -125.8% from 2021-04-22
+  RNDRUSDT     in 66 baskets (56 long, 10 short), added -2.1% to the book in total, worst leg short -42.4% from 2024-04-30
+  SRMUSDT      in 11 baskets (0 long, 11 short), added -0.2% to the book in total, worst leg short -12.4% from 2021-10-21
+  SXPUSDT      in 103 baskets (22 long, 81 short), added -13.3% to the book in total, worst leg short -77.0% from 2021-07-27
+  TOMOUSDT     in 72 baskets (26 long, 46 short), added -2.9% to the book in total, worst leg short -23.9% from 2023-07-24

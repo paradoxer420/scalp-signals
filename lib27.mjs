@@ -3,12 +3,14 @@ import fs from 'node:fs';
 export const FEE=0.0005,SLIP=0.001,SPEN=0.003,DAY=86400;
 // SRC=all (research32+): every coin perp including delisted ones, from fetch32.mjs. Default: the 25-coin file used by research27-31.
 export const ALL=process.env.SRC==='all';
-export const META=ALL?JSON.parse(fs.readFileSync('klines-1d-all.json')):null;
+// DELISTED=1 adds the coins Binance removed from its symbol list (fetch-delisted.mjs, research55)
+const extra=f=>{if(!process.env.DELISTED)return{};const d=JSON.parse(fs.readFileSync(f));delete d.USDCUSDT;return d};
+export const META=ALL?{...Object.fromEntries(Object.entries(extra('delisted-1d.json')).map(([s,v])=>[s,{st:'REMOVED',...v}])),...JSON.parse(fs.readFileSync('klines-1d-all.json'))}:null;
 export const D=ALL?Object.fromEntries(Object.entries(META).map(([s,v])=>[s,v.k])):JSON.parse(fs.readFileSync('klines-1d.json')),syms=Object.keys(D);
 export const ema=(c,n)=>{const k=2/(n+1),o=[c[0]];for(let i=1;i<c.length;i++)o.push(c[i]*k+o[i-1]*(1-k));return o};
 export const atr=K=>{const o=[];let a=0;for(let i=0;i<K.length;i++){const tr=i?Math.max(K[i][2]-K[i][3],Math.abs(K[i][2]-K[i-1][4]),Math.abs(K[i][3]-K[i-1][4])):K[i][2]-K[i][3];a=i<14?(a*i+tr)/(i+1):(a*13+tr)/14;o.push(a)}return o};
 // ---- funding (actual 8h rates; coins without a file get the 0.01%/8h default) ----
-const FUND={},FA=ALL?JSON.parse(fs.readFileSync('funding-all.json')):null;for(const s of syms){let f=[];try{f=ALL?FA[s]||[]:JSON.parse(fs.readFileSync(`funding-${s}.json`))}catch{}const t=f.map(x=>+x[0]),cum=[0];f.forEach((x,i)=>cum.push(cum[i]+ +x[1]));FUND[s]={t,cum}}
+const FUND={},FA=ALL?{...extra('delisted-funding.json'),...JSON.parse(fs.readFileSync('funding-all.json'))}:null;for(const s of syms){let f=[];try{f=ALL?FA[s]||[]:JSON.parse(fs.readFileSync(`funding-${s}.json`))}catch{}const t=f.map(x=>+x[0]),cum=[0];f.forEach((x,i)=>cum.push(cum[i]+ +x[1]));FUND[s]={t,cum}}
 const ub=(arr,v)=>{let lo=0,hi=arr.length;while(lo<hi){const m=(lo+hi)>>1;if(arr[m]<=v)lo=m+1;else hi=m}return lo};
 export const fsum=(s,a,b)=>{const F=FUND[s];if(!F.t.length)return(b-a)/(8*3600)*0.0001;return F.cum[ub(F.t,b)]-F.cum[ub(F.t,a)]};
 // ---- per-coin indicators ----

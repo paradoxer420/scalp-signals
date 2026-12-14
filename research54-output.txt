@@ -1,0 +1,31 @@
+hourly coins 258, with open interest 256
+
+=== C. Liquidation flush rebound, development 2022-01 to 2025-11, net of 0.15% a side and funding ===
+C1 3 sd, 24h: n=364 in 65 weeks, mean 2.28%, win 64%, PF 2.57, t 2.80 | older 1.67% newer 2.89%
+   alpha -0.57% (t -1.91), BTC beta 1.11, ALT beta 0.92 | random-hour 95th 0.37% | fail
+   control, price drop only: n=2160 in 146 weeks, mean 0.59%, win 54%, PF 1.29, t 1.56 | older 1.07% newer 0.10%
+   control, drop with open interest flat or up: n=1228 in 141 weeks, mean 0.31%, win 52%, PF 1.13, t 0.57 | older 0.23% newer 0.39%
+C2 3 sd, 72h: n=345 in 64 weeks, mean 3.76%, win 59%, PF 2.55, t 2.30 | older 1.92% newer 5.59%
+   alpha -0.38% (t -0.84), BTC beta 1.32, ALT beta 0.76 | random-hour 95th 0.40% | fail
+   control, price drop only: n=1784 in 145 weeks, mean 1.07%, win 51%, PF 1.35, t 1.53 | older 1.77% newer 0.36%
+   control, drop with open interest flat or up: n=1067 in 141 weeks, mean 0.96%, win 50%, PF 1.30, t 1.19 | older 0.99% newer 0.93%
+C3 2 sd, 24h: n=528 in 98 weeks, mean 1.82%, win 61%, PF 2.13, t 2.86 | older 1.35% newer 2.29%
+   alpha -0.44% (t -1.84), BTC beta 1.12, ALT beta 0.93 | random-hour 95th 0.16% | fail
+   control, price drop only: n=6200 in 159 weeks, mean 0.19%, win 51%, PF 1.09, t 0.76 | older 0.64% newer -0.25%
+   control, drop with open interest flat or up: n=4497 in 158 weeks, mean 0.15%, win 51%, PF 1.07, t 0.53 | older 0.25% newer 0.04%
+C4 2 sd, 72h: n=491 in 97 weeks, mean 3.32%, win 58%, PF 2.31, t 2.57 | older 1.74% newer 4.89%
+   alpha -0.37% (t -1.11), BTC beta 1.24, ALT beta 0.80 | random-hour 95th 0.75% | fail
+   control, price drop only: n=4248 in 159 weeks, mean 0.48%, win 48%, PF 1.14, t 0.95 | older 1.26% newer -0.30%
+   control, drop with open interest flat or up: n=3270 in 158 weeks, mean 0.43%, win 48%, PF 1.13, t 0.82 | older 0.98% newer -0.12%
+no flush variant passed, so the holdout stays unopened
+
+=== F. Funding-farmer exit, development, net of 0.15% a side ===
+F1: n=1974, mean before costs 0.270%, after -0.097%, t -1.30 | older -0.066% newer -0.127% | quiet-settlement 95th -0.235% | fail
+F2: n=1974, mean before costs 0.447%, after -0.181%, t -1.01 | older -0.199% newer -0.163% | quiet-settlement 95th -0.247% | fail
+F3: n=1984, mean before costs 0.054%, after -0.246%, t -3.41 | older 0.032% newer -0.523% | quiet-settlement 95th -0.257% | fail
+
+=== B. Screen: BTC in the last hour before the New York close, signed by the day's move (before costs) ===
+all days  before the 2x ETFs  n= 370 | 15-16h 0.078% (t 1.49) | 16-17h -0.063% (t -2.05)
+all days  after               n= 610 | 15-16h 0.045% (t 1.83) | 16-17h -0.096% (t -4.28)
+move 2%+  before the 2x ETFs  n= 181 | 15-16h 0.065% (t 0.71) | 16-17h -0.050% (t -1.23)
+move 2%+  after               n= 265 | 15-16h 0.050% (t 1.36) | 16-17h -0.123% (t -3.55)

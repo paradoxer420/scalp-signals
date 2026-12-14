@@ -1,0 +1,125 @@
+carry reproduction (research47: dev 47.0%/yr, t 3.22; holdout 74.2%/yr): dev 34.6%/yr, non-overlapping t 2.76; holdout 78.0%/yr (357 cohorts)
+
+=== 1a. Carry basket daily book regressed on BTC, ALT (alts minus BTC) and LOWBETA (net of costs and funding; Newey-West 14) ===
+development 2021-03 to 2025-11 BTC+ALT          raw 33.1%/yr | alpha 32.8%/yr (t 1.58) | BTC beta -0.04 | ALT beta -0.07 | days 1736
+development 2021-03 to 2025-11 BTC+ALT+LOWBETA  raw 33.1%/yr | alpha 34.2%/yr (t 1.62) | BTC beta -0.05 | ALT beta -0.09 | LOWBETA -0.03 | days 1736
+                               factors those days, per year: BTC 30.7%, ALT -21.6%, LOWBETA 54.7%
+holdout 2025-12 on             BTC+ALT          raw 71.4%/yr | alpha 58.9%/yr (t 1.03) | BTC beta -0.13 | ALT beta 0.42 | days 370
+holdout 2025-12 on             BTC+ALT+LOWBETA  raw 71.4%/yr | alpha 56.9%/yr (t 0.99) | BTC beta 0.02 | ALT beta 0.28 | LOWBETA 0.29 | days 370
+                               factors those days, per year: BTC -61.7%, ALT 10.7%, LOWBETA 43.2%
+since 2025-03-20               BTC+ALT          raw 40.6%/yr | alpha 36.2%/yr (t 0.93) | BTC beta -0.20 | ALT beta 0.18 | days 626
+since 2025-03-20               BTC+ALT+LOWBETA  raw 40.6%/yr | alpha 26.7%/yr (t 0.72) | BTC beta -0.04 | ALT beta 0.22 | LOWBETA 0.29 | days 626
+                               factors those days, per year: BTC -31.2%, ALT -10.6%, LOWBETA 52.5%
+all                            BTC+ALT          raw 39.8%/yr | alpha 40.7%/yr (t 2.02) | BTC beta -0.06 | ALT beta -0.00 | days 2106
+all                            BTC+ALT+LOWBETA  raw 39.8%/yr | alpha 33.2%/yr (t 1.64) | BTC beta -0.02 | ALT beta 0.04 | LOWBETA 0.14 | days 2106
+                               factors those days, per year: BTC 14.5%, ALT -16.0%, LOWBETA 52.7%
+
+reproduction: bounce 771 trades (research42: 766), PF 1.36 selected / 1.35 unseen (1.31 / 1.35)
+reproduction: whales 3819 trades (research43: 3900), PF 1.10 selected / 1.08 unseen (1.09 / 1.08)
+reproduction: listing fade 671 pairs (643), win 65%, avg 5.96%, PF 1.42 (65%, +5.9%, 1.41)
+
+=== 1b. Event rules: alpha per trade after BTC and ALT moves in the same window (clustered by week) ===
+
+new-listing fade (pair: short coin + long BTC)
+  all                        n=  671 mean 5.96% PF 1.42 | alpha 3.78% (t 2.01) | BTC beta 0.22 | ALT beta -0.66 | market in window: BTC 3.03%, ALT -2.31%
+  before 2023-07             n=  187 mean 8.23% PF 1.71 | alpha 6.23% (t 1.99) | BTC beta 0.15 | ALT beta -0.56 | market in window: BTC 4.39%, ALT -2.37%
+  from 2023-07               n=  484 mean 5.09% PF 1.33 | alpha 2.20% (t 0.93) | BTC beta 0.38 | ALT beta -0.84 | market in window: BTC 2.51%, ALT -2.28%
+  BTC up weeks   n=350 mean 3.93% PF 1.25 | BTC down weeks n=321 mean 8.18% PF 1.63
+
+bounce + trend (long)
+  selected (to 2025-05)      n=  519 mean 0.76% PF 1.36 | alpha 0.20% (t 0.90) | BTC beta 1.05 | ALT beta 0.82 | market in window: BTC 0.30%, ALT 0.29%
+  unseen (2025-06 on)        n=  252 mean 0.81% PF 1.35 | alpha 0.46% (t 0.81) | BTC beta 0.66 | ALT beta 0.76 | market in window: BTC -0.21%, ALT 0.66%
+  all                        n=  771 mean 0.78% PF 1.36 | alpha 0.32% (t 1.32) | BTC beta 0.91 | ALT beta 0.81 | market in window: BTC 0.13%, ALT 0.41%
+  BTC up weeks   n=328 mean 2.20% PF 2.34 | BTC down weeks n=443 mean -0.28% PF 0.89
+
+whales adding (long)
+  selected (to 2025-05)      n= 2345 mean 0.20% PF 1.10 | alpha -0.16% (t -1.91) | BTC beta 1.00 | ALT beta 0.97 | market in window: BTC 0.26%, ALT 0.10%
+  unseen (2025-06 on)        n= 1474 mean 0.20% PF 1.08 | alpha 0.17% (t 0.66) | BTC beta 0.94 | ALT beta 1.27 | market in window: BTC -0.07%, ALT 0.08%
+  all                        n= 3819 mean 0.20% PF 1.09 | alpha -0.03% (t -0.28) | BTC beta 0.99 | ALT beta 1.07 | market in window: BTC 0.13%, ALT 0.09%
+  BTC up weeks   n=2062 mean 0.88% PF 1.48 | BTC down weeks n=1757 mean -0.61% PF 0.76
+
+=== 2. Leverage: share of trades liquidated before the rule exits (isolated margin, distance 1/L - 1%) ===
+leverage                         2x    3x    5x    8x   10x   12x   15x
+bounce (2R, own stop)            0%    0%    1%    3%    5%    9%   16%
+whales (4 ATR stop, 24h)         0%    0%    1%    4%    7%   12%   21%
+   median stop distance: bounce 5.0%, whales 6.5%
+listing fade, coin leg only     30%   40%   55%   68%   74%   77%   83%
+listing fade pair, at closes     1%    6%   17%   30%   37%   42%   48%
+carry: each coin, isolated       6%   15%   35%   54%   63%   69%   75%
+carry: basket with any leg      40%   73%   97%  100%  100%  100%  100%
+carry: cross margin, closes      0%    0%    1%    4%    7%   11%   16%
+carry: cross, worst wicks        0%    2%    6%   26%   44%   61%   79%
+(cross-margin leverage = gross position of both sides / equity)
+
+=== 3. Correlations, 2022-01 to 2026-12-05 (daily | monthly) ===
+carry vs listing: 0.04 | -0.17
+carry vs bounce: -0.05 | -0.20
+carry vs whales: 0.06 | -0.05
+listing vs bounce: -0.08 | -0.17
+listing vs whales: -0.11 | -0.02
+bounce vs whales: 0.17 | 0.14
+carry vs BTC -0.07, vs ALT -0.01
+listing vs BTC -0.02, vs ALT -0.39
+bounce vs BTC 0.24, vs ALT 0.22
+whales vs BTC 0.42, vs ALT 0.39
+
+=== 4. Deflated Sharpe on monthly returns, selection period only. p = chance the true Sharpe beats what luck alone gives the best of N tries ===
+carry    months 57, annual Sharpe 0.68 | N=100: luck bar 1.17, p 0.14 | N=1000: 1.51, p 0.03 | N=5840: 1.73, p 0.01
+listing  months 83, annual Sharpe 0.73 | N=100: luck bar 0.97, p 0.27 | N=1000: 1.25, p 0.09 | N=5840: 1.43, p 0.03
+bounce   months 41, annual Sharpe 0.87 | N=100: luck bar 1.39, p 0.17 | N=1000: 1.78, p 0.04 | N=5840: 2.04, p 0.01
+whales   months 31, annual Sharpe 0.52 | N=100: luck bar 1.60, p 0.03 | N=1000: 2.06, p 0.00 | N=5840: 2.36, p 0.00
+carry    out of sample only (13 months): annual Sharpe 1.22, t 1.27
+bounce   out of sample only (19 months): annual Sharpe 1.12, t 1.41
+whales   out of sample only (19 months): annual Sharpe 0.58, t 0.72
+
+=== 5a. Carry gate t-stat (research47 used one of 14 start phases: cohort 0, 14, 28 ...) ===
+t by phase: 2.76 2.27 1.46 1.70 2.44 1.96 0.50 0.53 0.00 0.73 0.16 0.77 1.44 2.62
+min 0.00, median 1.45, max 2.76; phases at or above the 3.0 bar: 0 of 14; yearly mean by phase 0% to 69%
+daily book (14 overlapping baskets), development: 33.1%/yr, yearly sd 42.0%, Sharpe 0.79, t (14 lags) 1.61, worst drop -53.0% (gross position 2x equity)
+
+=== 5b. Newest carry baskets (net % of one side) and the coin that hurt most ===
+  2026-10-01 net 11.1% | worst long SOLUSDT -11.7%
+  2026-10-08 net 17.6% | worst long SOLUSDT -8.0%
+  2026-10-15 net -1.4% | worst long 龙虾USDT -34.1%
+  2026-10-22 net 11.8% | worst long TRUMPUSDT -31.4%
+  2026-10-29 net 11.5% | worst long WLDUSDT -29.9%
+  2026-11-05 net 1.4% | worst long BTWUSDT -53.8%
+  2026-11-12 net -1.1% | worst long FILUSDT -27.2%
+  2026-11-19 net 67.1% | worst long INJUSDT -13.8%
+  2026-11-22 net -53.3% | worst short BTWUSDT -252.4%
+  five worst baskets ever: 2026-11-22 -53%, 2026-09-05 -49%, 2026-03-09 -47%, 2026-03-10 -42%, 2026-03-12 -40%
+
+=== 6. The two hourly rules at leverage (isolated margin; a liquidation loses the whole margin; result per trade as % of margin) ===
+bounce  1x mean 0.8% PF 1.36 | 3x mean 2.3% PF 1.36 | 5x mean 3.7% PF 1.34 | 10x mean 5.5% PF 1.25 | 12x mean 5.3% PF 1.20 | 15x mean 5.0% PF 1.15
+whales  1x mean 0.2% PF 1.09 | 3x mean 0.7% PF 1.10 | 5x mean 0.9% PF 1.08 | 10x mean 0.4% PF 1.02 | 12x mean 0.1% PF 1.00 | 15x mean -1.4% PF 0.96
+
+=== 7. Is it timing? The market move inside each trade's window against the average move over the same number of hours ===
+average hour since 2022: BTC 0.0016%, ALT minus BTC -0.0045%
+bounce  mean trade 0.78% | just holding the market those hours would give -0.07% | edge above that 0.85% (t 2.22), 33 h average hold
+whales  mean trade 0.20% | just holding the market those hours would give -0.07% | edge above that 0.27% (t 1.51), 22 h average hold
+
+=== 8. Combining the rules: each sized once, on its volatility before 2025-12, to 10% a year (equal risk, returns never used to set weights) ===
+size multiplier on each rule's standard position: carry 0.25, listing 0.42, bounce 0.87, whales 0.34 (standard: carry 1x each side across 14 baskets; listing 5% a side, 10 pairs; hourly rules 10% per trade, 10 open)
+carry alone                6.1%/yr, sd 13.8%, Sharpe 0.44, t 1.14, worst drop -15.1% | since 2025-12: Sharpe 0.77 | 2022 -12%, 2023 4%, 2024 13%, 2025 6%, 2026 18%
+listing alone              7.1%/yr, sd 9.8%, Sharpe 0.73, t 1.64, worst drop -11.1% | since 2025-12: Sharpe 0.04 | 2022 6%, 2023 13%, 2024 9%, 2025 3%, 2026 3%
+bounce alone               9.0%/yr, sd 10.5%, Sharpe 0.85, t 1.89, worst drop -12.6% | since 2025-12: Sharpe 0.94 | 2022 1%, 2023 10%, 2024 8%, 2025 20%, 2026 4%
+whales alone               5.0%/yr, sd 10.6%, Sharpe 0.47, t 1.11, worst drop -13.4% | since 2025-12: Sharpe 0.41 | 2022 1%, 2023 3%, 2024 11%, 2025 8%, 2026 -0%
+carry + listing            6.6%/yr, sd 8.6%, Sharpe 0.77, t 1.99, worst drop -6.4% | since 2025-12: Sharpe 0.75 | 2022 -3%, 2023 9%, 2024 11%, 2025 5%, 2026 11%
+carry + listing + bounce   7.4%/yr, sd 6.5%, Sharpe 1.14, t 3.02, worst drop -5.4% | since 2025-12: Sharpe 1.09 | 2022 -2%, 2023 9%, 2024 11%, 2025 10%, 2026 9%
+all four                   6.8%/yr, sd 5.7%, Sharpe 1.18, t 3.07, worst drop -4.3% | since 2025-12: Sharpe 1.08 | 2022 -1%, 2023 8%, 2024 11%, 2025 10%, 2026 7%
+
+=== 9. The plan card by account size (1x; delisted and open baskets counted; all carry start days, middle value; 1-year draws from 30-day blocks) ===
+carry daily book alone, all coins: 35.4%/yr on each side, sd 54.4%, worst drop -54.0%, since 2025-12 54.7%/yr, 2107 baskets
+carry daily book alone, minimum order $5 coins only: 37.9%/yr on each side, sd 64.6%, worst drop -63.1%, since 2025-12 64.9%/yr, 2107 baskets
+daily carry + listing + bounce, all coins: 6.9%/yr, sd 6.5%, worst drop -5.6% (worst start day -5.6%), since 2025-12 8.5%/yr | losing year 8%, 1 year in 20 below -1.1%, 1 in 20 drops past -6.8%
+L2 $7k+: 2-day carry + listing + bounce, all coins: 6.9%/yr, sd 6.5%, worst drop -5.7% (worst start day -6.3%), since 2025-12 8.5%/yr | losing year 9%, 1 year in 20 below -1.6%, 1 in 20 drops past -6.9%
+L2 $7k+: same, $5-minimum coins: 6.9%/yr, sd 7.1%, worst drop -7.4% (worst start day -7.8%), since 2025-12 9.5%/yr | losing year 12%, 1 year in 20 below -2.5%, 1 in 20 drops past -7.9%
+2 $3k-7k: 2-day carry + bounce, $5-minimum coins: 4.5%/yr, sd 6.4%, worst drop -8.3% (worst start day -8.7%), since 2025-12 9.4%/yr | losing year 23%, 1 year in 20 below -4.4%, 1 in 20 drops past -8.7%
+7 $850-3k: weekly carry + bounce, $5-minimum coins: 4.3%/yr, sd 6.5%, worst drop -8.7% (worst start day -10.0%), since 2025-12 11.2%/yr | losing year 24%, 1 year in 20 below -5.0%, 1 in 20 drops past -9.5%
+0 under $850: bounce only: 3.0%/yr, sd 3.5%, worst drop -4.4% (worst start day -4.4%), since 2025-12 3.9%/yr | losing year 22%, 1 year in 20 below -3.0%, 1 in 20 drops past -5.2%
+
+=== 5c. Carry with fewer baskets (a new one every k days, 14-day hold), development, all start days ===
+every  1 days (14 baskets open): Sharpe median 0.82, range 0.82..0.82 | worst drop median -53%, worst -53%
+every  2 days ( 7 baskets open): Sharpe median 0.88, range 0.74..0.88 | worst drop median -47%, worst -59%
+every  7 days ( 2 baskets open): Sharpe median 0.85, range 0.49..0.98 | worst drop median -55%, worst -73%
+every 14 days ( 1 baskets open): Sharpe median 0.71, range 0.00..1.33 | worst drop median -63%, worst -87%

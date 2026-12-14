@@ -13,7 +13,7 @@ export const NAMES=['past 1h','past 4h','past 24h','past 3d','past 7d','stretch 
 
 // one continuous hourly series per coin from the two downloads, cut at `end`
 export function series(end){const out={};
- for(const f of['klines-1h-old.json','klines-1h-long.json']){const J=JSON.parse(fs.readFileSync(f));for(const [s,R] of Object.entries(J)){const m=out[s]??=new Map();for(const k of R)if(k[0]<end)m.set(k[0],k)}}
+ for(const f of['klines-1h-old.json','klines-1h-long.json',...(process.env.DELISTED?['delisted-1h.json']:[])]){const J=JSON.parse(fs.readFileSync(f));for(const [s,R] of Object.entries(J)){const m=out[s]??=new Map();for(const k of R)if(k[0]<end)m.set(k[0],k)}}
  for(const s of Object.keys(out))out[s]=[...out[s].values()].sort((a,b)=>a[0]-b[0]);return out}
 
 const FR=JSON.parse(fs.readFileSync('funding-all.json'));

@@ -185,9 +185,9 @@ const PLAN={carry:0.085,listing:0.0072,bounce:0.028};
 // carry: a new basket every 2 days (7 open) if each coin still gets minCoin dollars, else every week (2 open), else none
 function planSizes(acc,x,minCoin=6,btcMin=50){const side=acc*PLAN.carry*x,every=side/7/6>=minCoin?2:side/2/6>=minCoin?7:0,listing=acc*PLAN.listing*x;
  return{listing,bounce:acc*PLAN.bounce*x,side,every,coin:every?side/Math.ceil(14/every)/6:0,tier:listing>=btcMin&&every===2?'L2':every}}
-// research50 section 9 at 1x, by the legs an account can hold: [% a year, worst drop %, losing years]. L2 = with listing pairs.
+// research50 section 9 at 1x with the removed coins (research55-plan-output.txt), by the legs an account can hold: [% a year, worst drop %, losing years]. L2 = with listing pairs.
 // Delisted and still-open baskets are counted, and coins whose minimum order is above the per-coin amount are left out.
-const PLAN_TEST={L2:[7.2,5.7,'1 in 10'],2:[5.0,6.2,'1 in 5'],7:[4.7,7.5,'1 in 5'],0:[2.7,5.2,'1 in 4']};
+const PLAN_TEST={L2:[6.9,7.4,'1 in 8'],2:[4.5,8.3,'1 in 4'],7:[4.3,8.7,'1 in 4'],0:[3.0,4.4,'1 in 5']};
 // end of plan logic
 const planX=()=>{const v=+(localStorage.getItem('plan_x')||1);return v===2||v===3?v:1},usd=v=>'$'+(v<20?v.toFixed(1):v.toFixed(0));
 function renderPlan(){const acc=+$('acc').value,x=planX(),n=a=>a.map(q=>coin(q.s)).join(', '),btcMin=MINN.BTCUSDT||100,p=planSizes(acc,x,6,btcMin),cr=carryRows(p.coin); // the basket leaves out coins whose minimum order is above the per-coin amount
@@ -195,8 +195,8 @@ function renderPlan(){const acc=+$('acc').value,x=planX(),n=a=>a.map(q=>coin(q.s
  const ok=p.listing>=btcMin,t=PLAN_TEST[p.tier],gross=((p.every?2*p.side:0)+(ok?20*p.listing:0)+10*p.bounce)/acc;
  const carry=!p.every?'too small at this account size: the amount per coin would be under $6':'add a new one every '+(p.every===2?'2 days':'week')+', '+usd(cr.L?p.side/Math.ceil(14/p.every)/cr.L.long.length:p.coin)+' per coin, close each after 14 days'+(cr.L?'. Today: buy '+n(cr.L.long)+' · short '+n(cr.L.short)+' (coins needing a bigger minimum order are left out)':' (loading today\'s coins…)');
  const listing=p.listing<btcMin?'too small at this account size: the BTC side of a pair would be under Binance\'s $'+btcMin+' minimum':'short '+usd(p.listing)+' of the new coin and buy '+usd(p.listing)+' of BTC, stop 50% above your short price, close both after 30 days, at most 10 pairs';
- $('plan').innerHTML='<div><b>1. Carry basket:</b> '+carry+'</div><div><b>2. New listings:</b> '+listing+'</div><div><b>3. Bounce + trend:</b> '+usd(p.bounce)+' per signal, at most 10 open (skip a coin whose minimum is higher)</div>'+
-  '<div style="margin-top:4px">Use these sizes for these rules, not the risk % sizes. Test 2022 to 2026 with only the legs your account can hold, at '+x+'x: about '+(t[0]*x).toFixed(0)+'% a year, worst drop '+(t[1]*x).toFixed(0)+'%, a losing year about '+t[2]+'. Expect worse live (half the return, twice the drop is a fair guess): the rules were picked on this same data. With every slot full this is '+gross.toFixed(1)+'x your account. Set Leverage x above to 2 or less and use cross margin (at 12x the page moves most bounce signals to Watch). At 10 to 15x the carry and listing coins are often liquidated and the bounce edge shrinks.</div>'}
+ $('plan').innerHTML='<div><b>1. Carry basket</b> (<span class="no">fails its own test</span>, paper only): '+carry+'</div><div><b>2. New listings:</b> '+listing+'</div><div><b>3. Bounce + trend:</b> '+usd(p.bounce)+' per signal, at most 10 open (skip a coin whose minimum is higher)</div>'+
+  '<div style="margin-top:4px">Use these sizes for these rules, not the risk % sizes. Test 2022 to 2026, removed coins counted, with only the legs your account can hold, at '+x+'x: about '+(t[0]*x).toFixed(0)+'% a year, worst drop '+(t[1]*x).toFixed(0)+'%, a losing year about '+t[2]+'. Expect worse live (half the return, twice the drop is a fair guess): the rules were picked on this same data. With every slot full this is '+gross.toFixed(1)+'x your account. Set Leverage x above to 2 or less and use cross margin (at 12x the page moves most bounce signals to Watch). At 10 to 15x the carry and listing coins are often liquidated and the bounce edge shrinks.</div>'}
 function lists(){const now=[],watch=[],lost=[],e=window.lastSig,acc=+$('acc').value,ps=planSizes(acc,planX()),risk=acc*$('risk').value/100,put=(r,L)=>(r.tag==='lost'?lost:L).push(r);
  const add=r=>{if(r.hit)return; // stop or target already reached
   let why=place(r);if(why===null)return;
@@ -373,7 +373,7 @@ function settleLate(x,R,fee){const j=R.findIndex(k=>k.t===x.t0);if(j<0){if(R.len
 // end of late logic
 // CARRY BASKET (research47, UNPROVEN, paper only): at 00:00 UTC rank the top 30 coins by their funding over the last 7 days; long the lowest fifth, short the highest fifth, equal dollars, hold 14 days from that day's open.
 // Costs: fee + 0.05% slippage on 4 trades; longs pay and shorts receive funding. Tested on 2021-03 to 2025-11, then once on 2025-12 on. Entered later than the open it is a different (untested) trade.
-const CRY_H=14,cf={},ck={},CRY_NOTE='UNPROVEN. It passed the test once, but only because of the day the test started counting: 1 of 14 start days clears the bar (research50). Averaged over all of them: about 45% a year on each side’s money, with about a 50% worst drop (delisted and open baskets counted). One basket lost money 43% of the time; the 22 Nov 2026 one lost 53% because one short coin tripled.';
+const CRY_H=14,cf={},ck={},CRY_NOTE='FAILS ITS OWN TEST, paper only. It passed once, but that price history was missing coins Binance had removed. With them counted, 0 of 14 start days clears the bar (research55). Past average: about 35% a year on each side’s money, worst drop about 54% (63% with only coins that have a $5 minimum order), and 46% of baskets lost money; the 22 Nov 2026 one lost 53% because one short coin more than tripled.';
 let cfts=0,cfday=0;
 const carryLegs=items=>{const n=items.length,k=Math.max(4,Math.floor(n/5));if(n<20)return null;const s=[...items].sort((a,b)=>b.v-a.v||(a.s<b.s?-1:1));return{long:s.slice(0,k),short:s.slice(-k)}};
 function carryPick(coins,F,KC,today){const items=[];

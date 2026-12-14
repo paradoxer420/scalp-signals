@@ -17,7 +17,8 @@
 // Usage: node research35.mjs fetch   (older 1h candles -> klines-1h-old.json)   then   node research35.mjs
 import fs from 'node:fs';
 const API='https://fapi.binance.com/fapi/v1/',OLD0=Date.parse('2022-01-01')/1000,NEW0=Date.parse('2025-06-01')/1000,DAY=86400,sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const D=JSON.parse(fs.readFileSync('klines-1d-all.json'));
+// DELISTED=1 adds the coins Binance removed from its symbol list (fetch-delisted.mjs, research55)
+const D={...(process.env.DELISTED?JSON.parse(fs.readFileSync('delisted-1d.json')):{}),...JSON.parse(fs.readFileSync('klines-1d-all.json'))};delete D.USDCUSDT;
 const top=new Map();
 for(let y=2022;y<=2026;y++)for(let m=0;m<12;m++){const t=Date.UTC(y,m,1)/1000;if(t*1000>Date.now())continue;const a=[];
  for(const [s,v] of Object.entries(D)){const k=v.k;let lo=0,hi=k.length;while(lo<hi){const x=(lo+hi)>>1;k[x][0]<t?lo=x+1:hi=x}if(lo<60||k[lo-1][0]<t-3*DAY)continue;let q=0;for(let i=lo-30;i<lo;i++)q+=k[i][5];a.push([q,s])}
