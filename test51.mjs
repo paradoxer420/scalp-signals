@@ -33,16 +33,14 @@ assert(!u.includes('PUMP'),"today's volume does not count");
 assert(!u.includes('THIN'),'under $2M a day: out');
 console.log('test51 PASS');
 
-// the plan's sizes: research50 section 8 multipliers on the account; a basket often enough only if each coin clears the minimum order
+// the plan's sizes: research50 section 8 multipliers on the account; the listing leg only if its BTC side clears the minimum order
 const {planSizes,PLAN_TEST}=new Function(grab('const PLAN=','// end of plan logic')+';return{planSizes,PLAN_TEST}')();
-const a=planSizes(1000,1);assert(Math.abs(a.side-85)<1e-9&&a.every===7&&Math.abs(a.coin-85/2/6)<1e-9&&Math.abs(a.listing-7.2)<1e-9&&Math.abs(a.bounce-28)<1e-9,'$1000 at 1x: weekly baskets');
-const b=planSizes(10000,3);assert(b.every===2&&Math.abs(b.coin-2550/7/6)<1e-9,'a big account adds one every 2 days');
-assert(planSizes(100,1).every===0,'too small: no basket');
-for(const [acc,t] of[[500,0],[1000,7],[3000,2],[10000,'L2']])assert(planSizes(acc,1).tier===t,'tier at $'+acc);
-assert(planSizes(10000,1,6,100).tier===2,'a $100 BTC minimum pushes $10k back to no listing');
+const a=planSizes(1000,1);assert(Math.abs(a.listing-7.2)<1e-9&&Math.abs(a.bounce-28)<1e-9&&a.tier===0,'$1000 at 1x: bounce only');
+for(const [acc,t] of[[500,0],[1000,0],[3000,0],[10000,'L']])assert(planSizes(acc,1).tier===t,'tier at $'+acc);
+assert(planSizes(10000,1,100).tier===0,'a $100 BTC minimum pushes $10k back to no listing');
 // the figures shown are the ones research50 measured with the removed coins
 const lines=fs.readFileSync('research55-plan-output.txt','utf8').split('\n');
-for(const[t,head]of[['L2','L2 $7k+: same, $5-minimum coins:'],['2','2 $3k-7k:'],['7','7 $850-3k:'],['0','0 under $850:']]){
+for(const[t,head]of[['L','L listing + bounce, no carry:'],['0','0 under $850:']]){
  const m=lines.find(l=>l.startsWith(head)).match(/: ([\d.]+)%\/yr.*?worst drop -([\d.]+)%.*?losing year (\d+)%/);
  assert.deepStrictEqual(PLAN_TEST[t],[+m[1],+m[2],'1 in '+Math.round(100/m[3])],'plan figures, tier '+t)}
 console.log('test51 plan PASS');

@@ -49,10 +49,10 @@ main[data-v=scalp] .vs,main[data-v=sig] .vsc{display:none}
 <div class="vs">
 <h2>Enter now <span id="nNow" aria-live="polite"></span></h2><div id="now" class="mut">Loading candles…</div>
 <h2>Watch this <span id="nWatch" aria-live="polite"></span></h2><div id="watchList" class="mut">Loading candles…</div>
-<h2>The plan: three rules together <span class="mut"><b style="color:var(--y)">UNPROVEN</b>, paper</span></h2><div class="mut"><label>Size <select id="planx" onchange="localStorage.setItem('plan_x',this.value);renderToday()"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option></select></label></div><div id="plan" class="mut">Loading candles…</div>
+<h2>The plan: two rules together <span class="mut"><b style="color:var(--y)">UNPROVEN</b>, paper</span></h2><div class="mut"><label>Size <select id="planx" onchange="localStorage.setItem('plan_x',this.value);renderToday()"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option></select></label></div><div id="plan" class="mut">Loading candles…</div>
 <details class="fold"><summary>Options levels, BTC and ETH: context, not a tested rule <span id="nOpt"></span></summary><div id="opt" class="mut">Loading Deribit…</div></details>
 <h2>Last 48 hours <span id="nPast"></span></h2><div id="past" class="mut">Loading candles…</div>
-<details class="fold"><summary>Practice only, rules that lost in tests <span id="nLost"></span></summary><div id="lost" class="mut"></div></details>
+<details class="fold"><summary>Practice only, rules that lost or failed their tests <span id="nLost"></span></summary><div id="lost" class="mut"></div></details>
 <div class="mut" style="margin-top:8px">Paper-trade everything: no rule has a live record yet. <b class="ok">TESTED</b> passed on past data. <b style="color:var(--y)">UNPROVEN</b> has shown no reliable edge: too little evidence, or about zero in recent years. <b class="no">LOST IN TESTS</b> lost money after fees.</div>
 </div>
 <div class="vsc" id="scalpTab">
@@ -178,25 +178,23 @@ const place=r=>{const q=r.g*(r.now-r.px)/Math.abs(r.px-r.sl);return q<=-1?null:q
 // leverage: isolated-margin liquidation is about 1/L minus the maintenance margin (about 0.5% on BTC/ETH, 1% on other coins; approximate, the exact figure depends on position size). A stop beyond half of it is too wide.
 const liqDist=(L,s)=>1/L-(s==='BTCUSDT'||s==='ETHUSDT'?0.005:0.01);
 const hm=t=>new Date(t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-// rules that lost in tests get their own folded list: they never sit under Enter now or Watch this
-// THE PLAN (research50 section 8): carry basket, new-listing fade and bounce rule at equal risk, each sized on its swings before Dec 2025.
+// rules that lost or failed their tests get their own folded list: they never sit under Enter now or Watch this
+// THE PLAN (research50 section 8): new-listing fade and bounce rule, each sized on its swings before Dec 2025 (sizes kept from the three-rule plan). The carry basket was dropped from the plan on 2026-12-15 because it fails its own test; it stays as a paper card.
 // Fractions of the account at 1x. These rules were picked on the same data, so this is how to size them, not proof that they work.
-const PLAN={carry:0.085,listing:0.0072,bounce:0.028};
-// carry: a new basket every 2 days (7 open) if each coin still gets minCoin dollars, else every week (2 open), else none
-function planSizes(acc,x,minCoin=6,btcMin=50){const side=acc*PLAN.carry*x,every=side/7/6>=minCoin?2:side/2/6>=minCoin?7:0,listing=acc*PLAN.listing*x;
- return{listing,bounce:acc*PLAN.bounce*x,side,every,coin:every?side/Math.ceil(14/every)/6:0,tier:listing>=btcMin&&every===2?'L2':every}}
-// research50 section 9 at 1x with the removed coins (research55-plan-output.txt), by the legs an account can hold: [% a year, worst drop %, losing years]. L2 = with listing pairs.
-// Delisted and still-open baskets are counted, and coins whose minimum order is above the per-coin amount are left out.
-const PLAN_TEST={L2:[6.9,7.4,'1 in 8'],2:[4.5,8.3,'1 in 4'],7:[4.3,8.7,'1 in 4'],0:[3.0,4.4,'1 in 5']};
+const PLAN={listing:0.0072,bounce:0.028};
+// the listing leg needs a BTC side of at least btcMin dollars; below that the plan is the bounce rule alone
+function planSizes(acc,x,btcMin=50){const listing=acc*PLAN.listing*x;
+ return{listing,bounce:acc*PLAN.bounce*x,tier:listing>=btcMin?'L':0}}
+// research50 section 9 at 1x with the removed coins (research55-plan-output.txt), by the legs an account can hold: [% a year, worst drop %, losing years]. L = listing pairs and bounce, 0 = bounce alone.
+const PLAN_TEST={L:[5.4,4.0,'1 in 8'],0:[3.0,4.4,'1 in 5']};
 // end of plan logic
 const planX=()=>{const v=+(localStorage.getItem('plan_x')||1);return v===2||v===3?v:1},usd=v=>'$'+(v<20?v.toFixed(1):v.toFixed(0));
-function renderPlan(){const acc=+$('acc').value,x=planX(),n=a=>a.map(q=>coin(q.s)).join(', '),btcMin=MINN.BTCUSDT||100,p=planSizes(acc,x,6,btcMin),cr=carryRows(p.coin); // the basket leaves out coins whose minimum order is above the per-coin amount
+function renderPlan(){const acc=+$('acc').value,x=planX(),btcMin=MINN.BTCUSDT||100,p=planSizes(acc,x,btcMin);
  $('planx').value=String(x);
- const ok=p.listing>=btcMin,t=PLAN_TEST[p.tier],gross=((p.every?2*p.side:0)+(ok?20*p.listing:0)+10*p.bounce)/acc;
- const carry=!p.every?'too small at this account size: the amount per coin would be under $6':'add a new one every '+(p.every===2?'2 days':'week')+', '+usd(cr.L?p.side/Math.ceil(14/p.every)/cr.L.long.length:p.coin)+' per coin, close each after 14 days'+(cr.L?'. Today: buy '+n(cr.L.long)+' · short '+n(cr.L.short)+' (coins needing a bigger minimum order are left out)':' (loading today\'s coins…)');
+ const ok=p.listing>=btcMin,t=PLAN_TEST[p.tier],gross=((ok?20*p.listing:0)+10*p.bounce)/acc;
  const listing=p.listing<btcMin?'too small at this account size: the BTC side of a pair would be under Binance\'s $'+btcMin+' minimum':'short '+usd(p.listing)+' of the new coin and buy '+usd(p.listing)+' of BTC, stop 50% above your short price, close both after 30 days, at most 10 pairs';
- $('plan').innerHTML='<div><b>1. Carry basket</b> (<span class="no">fails its own test</span>, paper only): '+carry+'</div><div><b>2. New listings:</b> '+listing+'</div><div><b>3. Bounce + trend:</b> '+usd(p.bounce)+' per signal, at most 10 open (skip a coin whose minimum is higher)</div>'+
-  '<div style="margin-top:4px">Use these sizes for these rules, not the risk % sizes. Test 2022 to 2026, removed coins counted, with only the legs your account can hold, at '+x+'x: about '+(t[0]*x).toFixed(0)+'% a year, worst drop '+(t[1]*x).toFixed(0)+'%, a losing year about '+t[2]+'. Expect worse live (half the return, twice the drop is a fair guess): the rules were picked on this same data. With every slot full this is '+gross.toFixed(1)+'x your account. Set Leverage x above to 2 or less and use cross margin (at 12x the page moves most bounce signals to Watch). At 10 to 15x the carry and listing coins are often liquidated and the bounce edge shrinks.</div>'}
+ $('plan').innerHTML='<div><b>1. New listings:</b> '+listing+'</div><div><b>2. Bounce + trend:</b> '+usd(p.bounce)+' per signal, at most 10 open (skip a coin whose minimum is higher)</div>'+
+  '<div style="margin-top:4px">Use these sizes for these rules, not the risk % sizes. Test 2022 to 2026, removed coins counted, with only the legs your account can hold, at '+x+'x: about '+(t[0]*x).toFixed(0)+'% a year, worst drop '+(t[1]*x).toFixed(0)+'%, a losing year about '+t[2]+'. Expect worse live (half the return, twice the drop is a fair guess): the rules were picked on this same data. With every slot full this is '+gross.toFixed(1)+'x your account. Set Leverage x above to 2 or less and use cross margin (at 12x the page moves most bounce signals to Watch). At 10 to 15x the listing coins are often liquidated and the bounce edge shrinks. The carry basket was taken out of the plan because it fails its own test; it stays as a paper card under Practice only.</div>'}
 function lists(){const now=[],watch=[],lost=[],e=window.lastSig,acc=+$('acc').value,ps=planSizes(acc,planX()),risk=acc*$('risk').value/100,put=(r,L)=>(r.tag==='lost'?lost:L).push(r);
  const add=r=>{if(r.hit)return; // stop or target already reached
   let why=place(r);if(why===null)return;
@@ -221,7 +219,7 @@ function lists(){const now=[],watch=[],lost=[],e=window.lastSig,acc=+$('acc').va
   e.ls.soon.forEach(r=>watch.push({s:r.s,g:-1,tf:'1d',rule:'New listing fade',tag:'pass',text:`short in ${r.wait} day${r.wait===1?'':'s'}`}));
   e.cme.forEach(r=>add({s:r.s,g:r.g,tf:'15m',t:r.t,rule:'Weekend gap',tag:'unproven',px:r.pl.entry,now:r.px,sl:r.pl.sl,tp:r.pl.tp,exit:'close after 24 hours'}));
  }
- const cr=carryRows();if(cr.L){const n=a=>a.map(q=>coin(q.s)).join(', ');put({basket:1,tag:'unproven',rule:'Carry basket',text:`buy ${n(cr.L.long)} · short ${n(cr.L.short)} · equal dollars in each coin, the same total on each side · close it on ${new Date((cr.today+CRY_H*86400)*1000).toLocaleDateString()} · full basket as tested; The plan lists what your size can place · no stop in the test, and tested without leverage: at ${+$('lev').value||1}x a coin moving ${(100*liqDist(+$('lev').value||1,'ALT')).toFixed(1)}% against you liquidates that leg · ${CRY_NOTE}`},now)}
+ const cr=carryRows();if(cr.L){const n=a=>a.map(q=>coin(q.s)).join(', ');lost.push({basket:1,tag:'unproven',rule:'Carry basket',text:`buy ${n(cr.L.long)} · short ${n(cr.L.short)} · equal dollars in each coin, the same total on each side · close it on ${new Date((cr.today+CRY_H*86400)*1000).toLocaleDateString()} · full basket as tested; paper only, not part of the plan · no stop in the test, and tested without leverage: at ${+$('lev').value||1}x a coin moving ${(100*liqDist(+$('lev').value||1,'ALT')).toFixed(1)}% against you liquidates that leg · ${CRY_NOTE}`})}
  const by=(x,y)=>ORDER[x.tag]-ORDER[y.tag];return{now:now.sort(by),watch:watch.sort(by),lost,past:e?[...e.wh.past,...e.bk.past].sort((a,b)=>b.t-a.t):[],ready:!!e}}
 const levels=(e,sl,tp)=>e?`,${e},${sl},${tp??null}`:'';
 const card=r=>r.basket?`<button class="sig" type="button"><span class="tag ${r.tag}">${TAGS[r.tag]}</span><b class="ok">BASKET</b> <span class="mut">· ${r.rule}</span><div>${r.text}</div></button>`:`<button class="sig${r.g<0?' s':''}" onclick="swingPick('${r.s}','${r.tf}'${levels(r.px,r.sl,r.tp)})"><span class="tag ${r.tag}">${TAGS[r.tag]}</span><b class="${r.g>0?'ok':'no'}">${r.g>0?'LONG':'SHORT'}</b> <b class="c">${coin(r.s)}</b> <span class="mut">· ${r.rule}</span><div>${r.text}</div></button>`;

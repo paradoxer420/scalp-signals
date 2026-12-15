@@ -117,6 +117,7 @@ L2 $7k+: same, $5-minimum coins: 7.2%/yr, sd 7.1%, worst drop -5.7% (worst start
 2 $3k-7k: 2-day carry + bounce, $5-minimum coins: 5.0%/yr, sd 6.4%, worst drop -6.2% (worst start day -6.8%), since 2025-12 9.3%/yr | losing year 20%, 1 year in 20 below -3.8%, 1 in 20 drops past -8.3%
 7 $850-3k: weekly carry + bounce, $5-minimum coins: 4.7%/yr, sd 6.6%, worst drop -7.5% (worst start day -9.6%), since 2025-12 11.2%/yr | losing year 19%, 1 year in 20 below -4.6%, 1 in 20 drops past -9.2%
 0 under $850: bounce only: 2.7%/yr, sd 3.5%, worst drop -5.2% (worst start day -5.2%), since 2025-12 3.8%/yr | losing year 25%, 1 year in 20 below -3.4%, 1 in 20 drops past -5.3%
+L listing + bounce, no carry: 4.9%/yr, sd 4.6%, worst drop -4.0% (worst start day -4.0%), since 2025-12 3.9%/yr | losing year 13%, 1 year in 20 below -2.2%, 1 in 20 drops past -6.2%
 
 === 5c. Carry with fewer baskets (a new one every k days, 14-day hold), development, all start days ===
 every  1 days (14 baskets open): Sharpe median 1.11, range 1.11..1.11 | worst drop median -43%, worst -43%
