@@ -1,0 +1,56 @@
+coins 265, pieces 368, BTC candles 137183, last candle 2025-11-30T23:45:00.000Z
+
+B market flush, buy: 538 trades (1443 signals), before costs 0.06%, after -0.24%, PF 0.84, wins 41%, stopped 47%, day-clustered t -0.80, days 137, median stop 2.46%
+   2022-01 to 2023-09       n   324  mean  -0.27%  PF 0.81
+   2023-09 to 2025-05       n   159  mean   0.39%  PF 1.30
+   judge 2025-06 to 11      n    55  mean  -1.86%  PF 0.19
+   one candle late          n   486  mean  -0.26%  PF 0.78
+   year 2022                n   153  mean  -0.76%  PF 0.57
+   year 2023                n   199  mean   0.15%  PF 1.14
+   year 2024                n    92  mean   0.11%  PF 1.07
+   year 2025                n    94  mean  -0.54%  PF 0.70
+   narrow stops (calm)      n   179  mean  -0.11%  PF 0.89
+   middle                   n   179  mean  -0.35%  PF 0.76
+   wide stops (wild)        n   180  mean  -0.25%  PF 0.87
+   without its best 5 days: mean -0.67%, PF 0.56
+   random times: average -0.38%, 95th percentile -0.19%
+   FAILS: gross, periods, t, best5, placebo, late
+
+C coin-only flush, buy: 200 trades (227 signals), before costs -0.37%, after -0.62%, PF 0.68, wins 37%, stopped 54%, day-clustered t -1.49, days 153, median stop 2.77%
+   2022-01 to 2023-09       n    92  mean  -0.34%  PF 0.78
+   2023-09 to 2025-05       n    82  mean  -0.77%  PF 0.67
+   judge 2025-06 to 11      n    26  mean  -1.17%  PF 0.46
+   one candle late          n   182  mean  -0.13%  PF 0.93
+   year 2022                n    49  mean  -0.73%  PF 0.57
+   year 2023                n    72  mean  -0.07%  PF 0.95
+   year 2024                n    31  mean  -0.21%  PF 0.88
+   year 2025                n    48  mean  -1.61%  PF 0.45
+   narrow stops (calm)      n    66  mean  -0.34%  PF 0.70
+   middle                   n    66  mean  -0.15%  PF 0.90
+   wide stops (wild)        n    68  mean  -1.35%  PF 0.57
+   without its best 5 days: mean -1.19%, PF 0.43
+   random times: average -0.34%, 95th percentile 0.06%
+   FAILS: gross, periods, t, best5, placebo, late
+
+D ignition, follow: 771 trades (840 signals), before costs 0.06%, after -0.20%, PF 0.89, wins 26%, stopped 69%, day-clustered t -1.05, days 503, median stop 1.87%
+   2022-01 to 2023-09       n   379  mean  -0.23%  PF 0.87
+   2023-09 to 2025-05       n   287  mean   0.01%  PF 1.00
+   judge 2025-06 to 11      n   105  mean  -0.65%  PF 0.61
+   one candle late          n   585  mean  -0.26%  PF 0.85
+   year 2022                n   211  mean   0.09%  PF 1.05
+   year 2023                n   249  mean  -0.46%  PF 0.73
+   year 2024                n   142  mean  -0.09%  PF 0.95
+   year 2025                n   169  mean  -0.25%  PF 0.86
+   long                     n   653  mean  -0.08%  PF 0.96
+   short                    n   118  mean  -0.86%  PF 0.50
+   narrow stops (calm)      n   257  mean  -0.26%  PF 0.75
+   middle                   n   257  mean   0.06%  PF 1.04
+   wide stops (wild)        n   257  mean  -0.39%  PF 0.86
+   without its best 5 days: mean -0.42%, PF 0.76
+   random times: average -0.19%, 95th percentile 0.00%
+   FAILS: gross, periods, t, best5, placebo, late
+
+A timed bounce: 576 signals, original mean 0.78% PF 1.36; limit filled 41%, per signal 0.26%, per fill 0.62% PF 1.30; difference -0.52% t -1.64
+   2022-01 to 2023-09       n 281  original 0.28%  limit -0.24%
+   2023-09 to 2025-05       n 232  original 1.32%  limit 0.78%
+   judge 2025-06 to 11      n 63  original 1.03%  limit 0.56%

@@ -375,3 +375,16 @@ Ideas where someone is forced to trade, rules written before each run, holdout n
 It fails the bar it was admitted on (research55), so the plan card now holds two rules: the new-listing fade and the bounce rule, with the sizes they had in the three-rule plan. The basket's signal card moved to Practice only and the paper log keeps recording it, so it can earn its way back with live trades.
 - **Figures at 1x with the removed coins (research50 section 9, last two rows of research55-plan-output.txt):** listing pairs plus bounce (accounts of about $7,000 and up): **5.4% a year, worst drop 4.0%, losing year about 1 in 8** (with carry it was 6.9%, 7.4%, 1 in 8). Bounce alone (everyone else): **3.0%, 4.4%, 1 in 5** (with carry at $850 to $7,000: 4.3 to 4.5%, 8.3 to 8.7%).
 - **The trade-off:** since December 2025 the plan with carry did better (9 to 11% a year against about 4%). That is one year, t 0.95, and carry fails the longer test, so one good year is not a reason to put it back; the paper log is where it gets its evidence.
+
+## 2026-12-22: 15-minute signals (research56): nothing passed
+Four rules, one setting each, written down before the run; 15-minute candles from January 2022 to November 2025, the 30 busiest coins of each month out of 265, removed coins included (`fetch56.mjs`). The period from December 2025 was kept for a rule that passed; none did, so it was not opened. Costs counted: taker fees and slippage, worse on stops. Research on past data, not advice.
+
+| Rule | Trades | Before costs | After costs | Profit factor | June to Nov 2025 |
+|---|---|---|---|---|---|
+| Buy a market-wide crash | 538 | +0.06% | -0.24% | 0.84 | 0.19 (55 trades) |
+| Buy a crash in one coin only | 200 | -0.37% | -0.62% | 0.68 | 0.46 (26 trades) |
+| Follow a sudden volume burst | 771 | +0.06% | -0.20% | 0.89 | 0.61 (105 trades) |
+
+- **Fourth rule: a better-timed entry for the 1h bounce.** A limit order one third of the way to the stop, in 15-minute candles, made 0.26% a signal against 0.78% for buying at once (576 signals): it filled 41% of the time and missed the good ones. Worse in all three periods.
+- **Why:** a round trip costs about 0.25 to 0.3%, and the move after these patterns is 0.06% at best. Published work finds the same size: about 0.013% a trade gross for 15-minute reversals (arXiv 2608.21888). More settings cannot close that gap, so no second batch was run. Variants tried in this project so far: about 5,854.
+- **What the phone widget shows instead:** the 1h bounce rule (unproven, paper only), the shortest rule that held up on past data, on the 30 busiest coins with prices rechecked about every 15 minutes. It has its own copy of the rule: after any change to `books.js` or to the late-entry limits in `index.html`, run `test57.mjs` and update the widget too.
