@@ -1,0 +1,60 @@
+
+C unseen coins, ranks 31 to 100: slippage 0.10% a side, day-clustered t -0.76, 391 coins, 623 days, 0 trades without a funding record
+   all                            n  1609  win  43%  mean  -0.26%  PF 0.91
+   older half                     n   778  win  42%  mean  -0.32%  PF 0.88
+   newer half                     n   831  win  45%  mean  -0.20%  PF 0.93
+   year 2022                      n   203  win  38%  mean  -0.66%  PF 0.80
+   year 2023                      n   372  win  41%  mean  -0.38%  PF 0.84
+   year 2024                      n   396  win  52%  mean   0.46%  PF 1.18
+   year 2025                      n   284  win  40%  mean  -0.54%  PF 0.83
+   year 2026                      n   354  win  43%  mean  -0.48%  PF 0.85
+   calm coins                     n   536  win  41%  mean  -0.43%  PF 0.78
+   middle                         n   536  win  45%  mean  -0.08%  PF 0.97
+   jumpy coins                    n   537  win  44%  mean  -0.27%  PF 0.94
+   stop fits 12x                  n   309  win  44%  mean   0.05%  PF 1.04
+   stop too wide for 12x          n  1300  win  43%  mean  -0.33%  PF 0.90
+   random times: average -0.69%, 95th percentile -0.05%
+   FAILS: halves, placebo
+
+  ranks 31 to 50 alone: slippage 0.10% a side, day-clustered t -0.76, 179 coins, 303 days, 0 trades without a funding record
+   all                            n   502  win  43%  mean  -0.32%  PF 0.89
+   older half                     n   250  win  40%  mean  -0.16%  PF 0.94
+   newer half                     n   252  win  46%  mean  -0.47%  PF 0.85
+   year 2022                      n    67  win  37%  mean  -0.14%  PF 0.95
+   year 2023                      n   126  win  40%  mean  -0.42%  PF 0.83
+   year 2024                      n   116  win  55%  mean   0.96%  PF 1.43
+   year 2025                      n    91  win  41%  mean  -0.57%  PF 0.82
+   year 2026                      n   102  win  40%  mean  -1.53%  PF 0.61
+   calm coins                     n   167  win  41%  mean  -0.36%  PF 0.81
+   middle                         n   167  win  44%  mean  -0.06%  PF 0.98
+   jumpy coins                    n   168  win  45%  mean  -0.53%  PF 0.88
+   stop fits 12x                  n   107  win  41%  mean  -0.09%  PF 0.95
+   stop too wide for 12x          n   395  win  44%  mean  -0.38%  PF 0.88
+   random times: average -0.85%, 95th percentile -0.37%
+   FAILS: halves
+
+T unseen time, top 30, June 2020 to 2021: slippage 0.05% a side, day-clustered t 1.68, 54 coins, 107 days, 0 trades without a funding record
+   all                            n   181  win  51%  mean   1.33%  PF 1.44
+   older half                     n    88  win  53%  mean   1.90%  PF 1.74
+   newer half                     n    93  win  49%  mean   0.78%  PF 1.23
+   year 2020                      n    61  win  44%  mean   0.29%  PF 1.10
+   year 2021                      n   120  win  55%  mean   1.85%  PF 1.60
+   calm coins                     n    60  win  52%  mean   1.12%  PF 1.66
+   middle                         n    60  win  57%  mean   2.84%  PF 2.31
+   jumpy coins                    n    61  win  46%  mean   0.04%  PF 1.01
+   stop fits 12x                  n    23  win  39%  mean  -0.36%  PF 0.80
+   stop too wide for 12x          n   158  win  53%  mean   1.57%  PF 1.49
+   random times: average 0.05%, 95th percentile 1.05%
+   FAILS: trades
+
+  same with 0.10% slippage: slippage 0.10% a side, day-clustered t 1.56, 54 coins, 107 days, 0 trades without a funding record
+   all                            n   181  win  49%  mean   1.24%  PF 1.40
+   older half                     n    88  win  50%  mean   1.81%  PF 1.69
+   newer half                     n    93  win  48%  mean   0.69%  PF 1.20
+   calm coins                     n    60  win  48%  mean   1.03%  PF 1.59
+   middle                         n    60  win  57%  mean   2.76%  PF 2.25
+   jumpy coins                    n    61  win  43%  mean  -0.05%  PF 0.99
+   stop fits 12x                  n    23  win  35%  mean  -0.44%  PF 0.76
+   stop too wide for 12x          n   158  win  51%  mean   1.48%  PF 1.46
+   random times: average -0.04%, 95th percentile 0.95%
+   FAILS: trades

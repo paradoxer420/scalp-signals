@@ -42,8 +42,10 @@ assert.deepEqual(L.watch.map(r=>r.s),['FARUSDT'],'ran ahead goes to watch');
 assert.equal(L.lost.length,1,'a losing rule goes to its own list, and not once stopped');
 // bounce cards use the plan size: 0.028 of a $1000 account is $28, so a 2% stop loses about $1
 assert(L.now[0].text.includes('paper size ≈ $28, loses $1 at the stop')&&L.now[1].text.startsWith('1 hour late'),'card text');
-// leverage guard: at 60x a 1% stop is beyond half the liquidation distance (about 0.7%), so no card stays in Enter now; at 12x they did (above)
-val.lev.value=60;const H=lists();assert(H.now.every(r=>r.basket)&&H.watch.some(r=>/too wide at 60x/.test(r.text)),'stop too wide for the leverage goes to watch with the reason');val.lev.value=12;
+// a stop too wide for the chosen leverage does not hide the entry (research57: that hid the winners); the card names its own highest leverage, and the margin uses it
+win.lastSig.bk.fresh.push(row({s:'WIDEUSDT',pl:{sl:94,tp:112}}),row({s:'BTCUSDT',pl:{sl:94,tp:112}}));const H=lists(),wide=s=>H.now.find(r=>r.s===s)?.text||'';
+assert(/<b>7x at most<\/b>, stop 6\.0% away/.test(wide('WIDEUSDT'))&&/at 7x/.test(wide('WIDEUSDT'))&&/<b>8x at most/.test(wide('BTCUSDT')),'wide stop: shown with its highest leverage');
+assert(/<b>10x at most/.test(wide('AAAUSDT'))&&/at 10x/.test(wide('AAAUSDT')),'narrow stop: never above 10x');
 // the carry basket fails its test: it is a practice card, never under Enter now or Watch this
 CR={today:0,L:{long:[{s:'AAAUSDT'}],short:[{s:'BBBUSDT'}]}};const B=lists();
 assert(B.lost.some(r=>r.basket)&&!B.now.some(r=>r.basket)&&!B.watch.some(r=>r.basket),'the carry basket is a practice card');CR={today:0,L:null};

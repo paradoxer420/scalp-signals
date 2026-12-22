@@ -1,0 +1,18 @@
+G GUARD, top 30, 2022 on
+   all                            n   771  win  47%  mean   0.78%  PF 1.36
+   from June 2025                 n   252  win  46%  mean   0.81%  PF 1.35
+   10x: shown (narrow stop)       n   339  win  44%  mean  -0.04%  PF 0.97
+   10x: hidden (wide stop)        n   432  win  50%  mean   1.42%  PF 1.53
+   10x: shown, from June 2025     n   113  win  46%  mean   0.04%  PF 1.03
+   12x: shown (narrow stop)       n   232  win  45%  mean  -0.07%  PF 0.94
+   12x: hidden (wide stop)        n   539  win  48%  mean   1.14%  PF 1.45
+   12x: shown, from June 2025     n    74  win  45%  mean  -0.08%  PF 0.93
+   15x: shown (narrow stop)       n   141  win  47%  mean  -0.04%  PF 0.97
+   15x: hidden (wide stop)        n   630  win  47%  mean   0.96%  PF 1.40
+   15x: shown, from June 2025     n    49  win  43%  mean   0.14%  PF 1.13
+   stop 0.5% to 3.0%              n   154  win  46%  mean  -0.06%  PF 0.95
+   stop 3.0% to 4.3%              n   154  win  44%  mean   0.10%  PF 1.06
+   stop 4.3% to 5.7%              n   154  win  41%  mean   0.17%  PF 1.08
+   stop 5.7% to 7.8%              n   154  win  52%  mean   1.29%  PF 1.59
+   stop 7.8% to 31.8%             n   155  win  53%  mean   2.38%  PF 1.67
+   in risk units (R): shown at 12x 0.033R, hidden 0.119R; trades without a funding record 0

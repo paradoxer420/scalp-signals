@@ -2,7 +2,7 @@
 import assert from 'node:assert';import fs from 'node:fs';import './books.js';
 if(!fs.existsSync('widget-signals/widget.js')){console.log('test57 skipped: no widget folder');process.exit(0)}
 const w=fs.readFileSync('widget-signals/widget.js','utf8'),part=w.slice(w.indexOf('// RULE START'),w.indexOf('// RULE END'));
-const {ruleState,kindOf}=new Function('const HOUR=3600000,LEV=12;'+part+w.slice(w.indexOf('function kindOf'),w.indexOf('widget = {'))+';return{ruleState,kindOf}')();
+const {ruleState,kindOf,maxLev}=new Function('const HOUR=3600000;'+part+w.slice(w.indexOf('const buyAt'),w.indexOf('widget = {'))+';return{ruleState,kindOf,maxLev}')();
 const h=fs.readFileSync('index.html','utf8'),bookState=new Function(h.slice(h.indexOf('const asBars='),h.indexOf('function settleBook'))+';return bookState')();
 const count={fire:0,open:0,half:0,trend:0,none:0};
 // real hourly candles: every hour a signal fires and the 3 after it, plus every 97th hour
@@ -15,8 +15,10 @@ for(const s of busy){const R=H1[s].slice(-6000).map(k=>({t:k[0],o:k[1],h:k[2],l:
   assert.equal(b.k==='trend'?'none':b.k,want,`${s} ${end}`);
   if(b.k==='fire'){assert(Math.abs(b.e-q.e)+Math.abs(b.sl-q.sl)+Math.abs(b.tp-q.tp)<1e-9*q.e);assert.equal(b.t0,q.t0*1000)}}}
 assert(count.fire>=10&&count.half>=10&&count.open>=50,JSON.stringify(count));
-// what the widget shows for a signal: in time, too late, stopped, ran ahead, stop too wide for 12x leverage
+// what the widget shows for a signal: in time, too late, stopped, ran ahead, and the highest leverage of a wide stop, as on the page
 const r={s:'SOL',k:'fire',t0:0,e:100,sl:98,tp:104,now:100},H=3600000;
 assert.equal(kindOf(r,1)[0],'enter');assert.equal(kindOf(r,2*H)[0],'none');assert.equal(kindOf({...r,now:98},1)[0],'none');assert.equal(kindOf({...r,hit:true},1)[0],'none');
-assert.equal(kindOf({...r,now:101},1)[1],'ran ahead');assert.equal(kindOf({...r,now:98.8},1)[1],'near its stop');assert.equal(kindOf({...r,sl:95,tp:110},1)[1],'wide stop');
+assert.equal(kindOf({...r,now:101},1)[1],'ran ahead');assert.equal(kindOf({...r,now:98.8},1)[1],'near its stop');assert.equal(kindOf({...r,sl:95,tp:110},1)[0],'enter');
+const pageLev=new Function(h.slice(h.indexOf('const maxLev='),h.indexOf('const hm='))+';return maxLev')();
+for(const s of ['SOL','BTC'])for(const sl of [99,98,94,88,68])assert.equal(maxLev({...r,s,sl},1),pageLev((100-sl)/100,s+'USDT'));assert.equal(maxLev({...r,sl:94},1),7);
 console.log('test57 ok',JSON.stringify(count));
