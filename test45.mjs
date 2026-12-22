@@ -45,8 +45,8 @@ assert(L.now[0].text.includes('paper size ≈ $28, loses $1 at the stop')&&L.now
 // a stop too wide for the chosen leverage does not hide the entry (research57: that hid the winners); the card names its own highest leverage, and the margin uses it
 win.lastSig.bk.fresh.push(row({s:'WIDEUSDT',pl:{sl:94,tp:112}}),row({s:'BTCUSDT',pl:{sl:94,tp:112}}));const H=lists(),wide=s=>H.now.find(r=>r.s===s)?.text||'';
 assert(/<b>7x at most<\/b>, stop 6\.0% away/.test(wide('WIDEUSDT'))&&/at 7x/.test(wide('WIDEUSDT'))&&/<b>8x at most/.test(wide('BTCUSDT')),'wide stop: shown with its highest leverage');
-// the owner's condition: at least 1.6 reward for 1 risk at the price now, else Watch with the price to wait for
-win.lastSig.bk.fresh=[row({s:'OKUSDT',now:100.3}),row({s:'LOWUSDT',now:100.4})];{const Q=lists(),t=Q.watch.find(r=>r.s==='LOWUSDT')?.text;assert(/risk 1 : reward 1\.6</.test(Q.now.find(r=>r.s==='OKUSDT').text)&&/only 1\.5 reward for 1 risk at this price: wait for 100\.30/.test(t),t)}
+// the owner's condition: at least 1.5 reward for 1 risk at the price now, else Watch with the price to wait for
+win.lastSig.bk.fresh=[row({s:'OKUSDT',now:100.39}),row({s:'LOWUSDT',now:100.45})];{const Q=lists(),t=Q.watch.find(r=>r.s==='LOWUSDT')?.text;assert(/risk 1 : reward 1\.5</.test(Q.now.find(r=>r.s==='OKUSDT').text)&&/only 1\.4 reward for 1 risk at this price: wait for 100\.4/.test(t),t)}
 assert(/<b>10x at most/.test(wide('AAAUSDT'))&&/at 10x/.test(wide('AAAUSDT')),'narrow stop: never above 10x');
 // the carry basket fails its test: it is a practice card, never under Enter now or Watch this
 CR={today:0,L:{long:[{s:'AAAUSDT'}],short:[{s:'BBBUSDT'}]}};const B=lists();
