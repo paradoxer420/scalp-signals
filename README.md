@@ -396,3 +396,19 @@ The Scalp tab showed two rules that had failed, while the only short rule that h
 - **Unseen time (top 30, June 2020 to 2021): too few trades.** 181 trades (200 needed), +1.33% each, profit factor 1.44 (halves 1.74, 1.23), above the 95th percentile of random-time entries (1.05%), t 1.68. Encouraging, not proof.
 - **Narrow stops are not a separate filter.** They lost in the top 30 in both periods, but on ranks 31 to 100 they did better than wide ones (1.04 against 0.90), so by the rule written beforehand narrow-stop entries are not removed.
 - Variants tried so far: about 5,856. The rule stays UNPROVEN, paper only, until 20+ closed live trades.
+
+## 2026-12-22: zero-fee scalps (research58): all 12 lost, so fees are not the only enemy
+Every scalp here had died on 0.2 to 0.3% of costs. On Binance's USDC perps a regular user's limit order costs 0% and a market order 0.04% (fee page read 2026-12-22; a promotion "until further notice"). So six new setups entered and took profit with resting limit orders, each with a stop loss and a take profit of 1.6R or 2.5R (the owner's condition: at least 1.6). Research on past data, not advice.
+- **Data:** 1-minute candles of BTC ETH SOL XRP BNB DOGE, 2021 to 2023 (USDT perps) to choose, 2024 to June 2025 (real USDC perps) to judge. A fill needs price to trade 0.02% beyond the order; stops cost 0.04% plus 0.05 to 0.10%. July 2025 on was kept for a variant that passed; none did, so it stays unopened.
+
+| Setup (long and mirrored) | Trades | Profit factor to 2023 | After | Take profit hit |
+|---|---|---|---|---|
+| Dip in a 4h trend, 1.6R / 2.5R | 14,846 / 14,135 | 0.84 / 0.85 | 0.80 / 0.79 | 29% / 15% |
+| Deep wick catch | 4,270 / 4,204 | 0.77 / 0.75 | 0.80 / 0.83 | 25% / 11% |
+| Sweep of the previous day's low or high | 11,453 / 10,927 | 0.77 / 0.77 | 0.77 / 0.81 | 35% / 25% |
+| New York opening range, retest | 4,243 / 4,243 | 0.84 / 0.86 | 0.70 / 0.76 | 36% / 26% |
+| Squeeze breakout, retest | 5,710 / 5,486 | 0.81 / 0.80 | 0.75 / 0.77 | 34% / 23% |
+| Stretch from the day's average | 38,308 / 35,673 | 0.77 / 0.76 | 0.72 / 0.72 | 35% / 24% |
+
+- **Why:** a limit order fills mostly when price is about to go on through it (the same finding as arXiv 2502.18625 for orders at the touch). Every year of every version lost. A 1 : 1.6 ratio needs about 39% winners to break even before costs; it is not an edge by itself. No second batch was run. Variants tried so far: about 5,868.
+- **What changed on the page and the widget:** a bounce entry is shown under Enter now only while it still offers 1.6 reward for 1 risk at the price now (the rule itself aims at 2). Before, a price that had run ahead could leave 1.4. Otherwise it waits under Watch with the price to wait for. The paper log still records the tested rule, late entries included. The tab also says where a USDC contract makes the same trade cheaper.

@@ -18,7 +18,8 @@ assert(count.fire>=10&&count.half>=10&&count.open>=50,JSON.stringify(count));
 // what the widget shows for a signal: in time, too late, stopped, ran ahead, and the highest leverage of a wide stop, as on the page
 const r={s:'SOL',k:'fire',t0:0,e:100,sl:98,tp:104,now:100},H=3600000;
 assert.equal(kindOf(r,1)[0],'enter');assert.equal(kindOf(r,2*H)[0],'none');assert.equal(kindOf({...r,now:98},1)[0],'none');assert.equal(kindOf({...r,hit:true},1)[0],'none');
-assert.equal(kindOf({...r,now:101},1)[1],'ran ahead');assert.equal(kindOf({...r,now:98.8},1)[1],'near its stop');assert.equal(kindOf({...r,sl:95,tp:110},1)[0],'enter');
+assert.equal(kindOf({...r,now:101},1)[1],'ran ahead');assert.equal(kindOf({...r,now:100.3},1)[0],'enter');assert.equal(kindOf({...r,now:100.32},1)[1],'ran ahead'); // under 1.6 reward for 1 risk
+assert.equal(kindOf({...r,now:98.8},1)[1],'near its stop');assert.equal(kindOf({...r,sl:95,tp:110},1)[0],'enter');
 const pageLev=new Function(h.slice(h.indexOf('const maxLev='),h.indexOf('const hm='))+';return maxLev')();
 for(const s of ['SOL','BTC'])for(const sl of [99,98,94,88,68])assert.equal(maxLev({...r,s,sl},1),pageLev((100-sl)/100,s+'USDT'));assert.equal(maxLev({...r,sl:94},1),7);
 console.log('test57 ok',JSON.stringify(count));

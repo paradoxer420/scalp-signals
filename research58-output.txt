@@ -1,0 +1,206 @@
+
+1 trend dip, target 1.6R: 275 trades a month, median stop 1.05%, targets hit 29%, t -7.12
+   choose 2021 to 2023        n   9719  win  39%  mean  -0.124%  PF 0.84
+     2021                     n   3058  win  39%  mean  -0.128%  PF 0.87
+     2022                     n   3261  win  39%  mean  -0.146%  PF 0.81
+     2023                     n   3400  win  40%  mean  -0.101%  PF 0.82
+   judge 2024-01 to 2025-06   n   5127  win  38%  mean  -0.142%  PF 0.80
+     first half               n   2497  win  37%  mean  -0.174%  PF 0.74
+     second half              n   2630  win  38%  mean  -0.111%  PF 0.85
+   judge, 5 minutes late      n   5081  win  38%  mean  -0.137%  PF 0.80
+   long                       n   7878  win  39%  mean  -0.115%  PF 0.85
+   short                      n   6968  win  39%  mean  -0.147%  PF 0.80
+   calm (narrow stops)        n   4948  win  38%  mean  -0.111%  PF 0.74
+   middle                     n   4948  win  38%  mean  -0.163%  PF 0.77
+   wild (wide stops)          n   4950  win  41%  mean  -0.117%  PF 0.90
+   at USDT fees               n  14846  win  39%  mean  -0.163%  PF 0.79
+   FAILS: choose, judge, t, late
+
+1 trend dip, target 2.5R: 262 trades a month, median stop 1.05%, targets hit 15%, t -6.14
+   choose 2021 to 2023        n   9285  win  36%  mean  -0.118%  PF 0.85
+     2021                     n   2924  win  37%  mean  -0.116%  PF 0.89
+     2022                     n   3105  win  36%  mean  -0.143%  PF 0.82
+     2023                     n   3256  win  36%  mean  -0.096%  PF 0.84
+   judge 2024-01 to 2025-06   n   4850  win  34%  mean  -0.157%  PF 0.79
+     first half               n   2383  win  34%  mean  -0.182%  PF 0.74
+     second half              n   2467  win  34%  mean  -0.132%  PF 0.83
+   judge, 5 minutes late      n   4807  win  34%  mean  -0.153%  PF 0.79
+   long                       n   7478  win  36%  mean  -0.125%  PF 0.84
+   short                      n   6657  win  35%  mean  -0.138%  PF 0.82
+   calm (narrow stops)        n   4711  win  34%  mean  -0.119%  PF 0.74
+   middle                     n   4711  win  35%  mean  -0.151%  PF 0.79
+   wild (wide stops)          n   4713  win  38%  mean  -0.123%  PF 0.90
+   at USDT fees               n  14135  win  35%  mean  -0.163%  PF 0.80
+   FAILS: choose, judge, t, late
+
+2 wick catch, target 1.6R: 79 trades a month, median stop 1.34%, targets hit 25%, t -5.53
+   choose 2021 to 2023        n   2912  win  40%  mean  -0.217%  PF 0.77
+     2021                     n    622  win  38%  mean  -0.371%  PF 0.72
+     2022                     n    949  win  38%  mean  -0.283%  PF 0.71
+     2023                     n   1341  win  41%  mean  -0.098%  PF 0.86
+   judge 2024-01 to 2025-06   n   1358  win  38%  mean  -0.181%  PF 0.80
+     first half               n    746  win  38%  mean  -0.172%  PF 0.80
+     second half              n    612  win  37%  mean  -0.192%  PF 0.79
+   judge, 5 minutes late      n   1335  win  38%  mean  -0.182%  PF 0.79
+   long                       n   2326  win  40%  mean  -0.169%  PF 0.81
+   short                      n   1944  win  38%  mean  -0.249%  PF 0.73
+   calm (narrow stops)        n   1423  win  39%  mean  -0.132%  PF 0.75
+   middle                     n   1423  win  39%  mean  -0.203%  PF 0.76
+   wild (wide stops)          n   1424  win  40%  mean  -0.281%  PF 0.80
+   at USDT fees               n   4270  win  39%  mean  -0.238%  PF 0.74
+   FAILS: choose, judge, t, late
+
+2 wick catch, target 2.5R: 78 trades a month, median stop 1.34%, targets hit 11%, t -5.26
+   choose 2021 to 2023        n   2866  win  38%  mean  -0.242%  PF 0.75
+     2021                     n    617  win  37%  mean  -0.386%  PF 0.71
+     2022                     n    931  win  35%  mean  -0.337%  PF 0.67
+     2023                     n   1318  win  39%  mean  -0.107%  PF 0.85
+   judge 2024-01 to 2025-06   n   1338  win  36%  mean  -0.159%  PF 0.83
+     first half               n    733  win  36%  mean  -0.195%  PF 0.78
+     second half              n    605  win  36%  mean  -0.115%  PF 0.88
+   judge, 5 minutes late      n   1316  win  36%  mean  -0.161%  PF 0.82
+   long                       n   2290  win  38%  mean  -0.178%  PF 0.81
+   short                      n   1914  win  35%  mean  -0.260%  PF 0.73
+   calm (narrow stops)        n   1401  win  36%  mean  -0.137%  PF 0.75
+   middle                     n   1401  win  37%  mean  -0.192%  PF 0.78
+   wild (wide stops)          n   1402  win  38%  mean  -0.317%  PF 0.77
+   at USDT fees               n   4204  win  37%  mean  -0.247%  PF 0.74
+   FAILS: choose, judge, t, late
+
+3 day sweep, target 1.6R: 212 trades a month, median stop 0.45%, targets hit 35%, t -10.29
+   choose 2021 to 2023        n   7904  win  37%  mean  -0.109%  PF 0.77
+     2021                     n   3313  win  37%  mean  -0.127%  PF 0.77
+     2022                     n   2764  win  36%  mean  -0.098%  PF 0.77
+     2023                     n   1827  win  38%  mean  -0.093%  PF 0.76
+   judge 2024-01 to 2025-06   n   3549  win  35%  mean  -0.096%  PF 0.77
+     first half               n   1660  win  36%  mean  -0.093%  PF 0.77
+     second half              n   1889  win  35%  mean  -0.100%  PF 0.77
+   judge, 5 minutes late      n   2263  win  34%  mean  -0.128%  PF 0.69
+   long                       n   5737  win  37%  mean  -0.102%  PF 0.78
+   short                      n   5716  win  36%  mean  -0.108%  PF 0.76
+   calm (narrow stops)        n   3817  win  34%  mean  -0.109%  PF 0.57
+   middle                     n   3817  win  37%  mean  -0.096%  PF 0.74
+   wild (wide stops)          n   3819  win  38%  mean  -0.110%  PF 0.85
+   at USDT fees               n  11453  win  36%  mean  -0.138%  PF 0.71
+   FAILS: choose, judge, t, late
+
+3 day sweep, target 2.5R: 202 trades a month, median stop 0.46%, targets hit 25%, t -8.54
+   choose 2021 to 2023        n   7509  win  29%  mean  -0.121%  PF 0.77
+     2021                     n   3113  win  28%  mean  -0.157%  PF 0.75
+     2022                     n   2627  win  28%  mean  -0.102%  PF 0.79
+     2023                     n   1769  win  32%  mean  -0.084%  PF 0.80
+   judge 2024-01 to 2025-06   n   3418  win  28%  mean  -0.089%  PF 0.81
+     first half               n   1604  win  29%  mean  -0.089%  PF 0.81
+     second half              n   1814  win  28%  mean  -0.089%  PF 0.81
+   judge, 5 minutes late      n   2205  win  27%  mean  -0.130%  PF 0.72
+   long                       n   5465  win  29%  mean  -0.113%  PF 0.78
+   short                      n   5462  win  29%  mean  -0.109%  PF 0.78
+   calm (narrow stops)        n   3642  win  26%  mean  -0.118%  PF 0.60
+   middle                     n   3642  win  29%  mean  -0.099%  PF 0.76
+   wild (wide stops)          n   3643  win  31%  mean  -0.116%  PF 0.86
+   at USDT fees               n  10927  win  29%  mean  -0.143%  PF 0.73
+   FAILS: choose, judge, t, late
+
+4 NY range, target 1.6R: 79 trades a month, median stop 0.55%, targets hit 36%, t -4.63
+   choose 2021 to 2023        n   2801  win  40%  mean  -0.073%  PF 0.84
+     2021                     n   1040  win  40%  mean  -0.072%  PF 0.86
+     2022                     n    934  win  38%  mean  -0.121%  PF 0.76
+     2023                     n    827  win  44%  mean  -0.019%  PF 0.94
+   judge 2024-01 to 2025-06   n   1442  win  37%  mean  -0.146%  PF 0.70
+     first half               n    671  win  38%  mean  -0.115%  PF 0.74
+     second half              n    771  win  36%  mean  -0.173%  PF 0.68
+   judge, 5 minutes late      n    992  win  37%  mean  -0.134%  PF 0.72
+   long                       n   2059  win  38%  mean  -0.125%  PF 0.74
+   short                      n   2184  win  40%  mean  -0.071%  PF 0.85
+   calm (narrow stops)        n   1414  win  40%  mean  -0.057%  PF 0.78
+   middle                     n   1414  win  39%  mean  -0.076%  PF 0.81
+   wild (wide stops)          n   1415  win  38%  mean  -0.159%  PF 0.79
+   at USDT fees               n   4243  win  39%  mean  -0.131%  PF 0.73
+   FAILS: choose, judge, t, late
+
+4 NY range, target 2.5R: 79 trades a month, median stop 0.55%, targets hit 26%, t -3.56
+   choose 2021 to 2023        n   2801  win  33%  mean  -0.071%  PF 0.86
+     2021                     n   1040  win  31%  mean  -0.073%  PF 0.88
+     2022                     n    934  win  31%  mean  -0.129%  PF 0.77
+     2023                     n    827  win  35%  mean  -0.002%  PF 0.99
+   judge 2024-01 to 2025-06   n   1442  win  31%  mean  -0.130%  PF 0.76
+     first half               n    671  win  33%  mean  -0.074%  PF 0.84
+     second half              n    771  win  30%  mean  -0.178%  PF 0.70
+   judge, 5 minutes late      n    992  win  32%  mean  -0.108%  PF 0.79
+   long                       n   2059  win  32%  mean  -0.118%  PF 0.77
+   short                      n   2184  win  33%  mean  -0.065%  PF 0.88
+   calm (narrow stops)        n   1414  win  32%  mean  -0.052%  PF 0.82
+   middle                     n   1414  win  31%  mean  -0.068%  PF 0.85
+   wild (wide stops)          n   1415  win  33%  mean  -0.152%  PF 0.81
+   at USDT fees               n   4243  win  32%  mean  -0.123%  PF 0.77
+   FAILS: choose, judge, t, late
+
+5 squeeze, target 1.6R: 106 trades a month, median stop 0.69%, targets hit 34%, t -6.42
+   choose 2021 to 2023        n   3690  win  36%  mean  -0.117%  PF 0.81
+     2021                     n   1326  win  39%  mean  -0.038%  PF 0.95
+     2022                     n   1213  win  34%  mean  -0.196%  PF 0.69
+     2023                     n   1151  win  35%  mean  -0.125%  PF 0.72
+   judge 2024-01 to 2025-06   n   2020  win  36%  mean  -0.130%  PF 0.75
+     first half               n    989  win  36%  mean  -0.137%  PF 0.72
+     second half              n   1031  win  37%  mean  -0.123%  PF 0.77
+   judge, 5 minutes late      n   1347  win  36%  mean  -0.128%  PF 0.75
+   long                       n   2984  win  36%  mean  -0.139%  PF 0.76
+   short                      n   2726  win  37%  mean  -0.103%  PF 0.83
+   calm (narrow stops)        n   1903  win  35%  mean  -0.113%  PF 0.65
+   middle                     n   1903  win  37%  mean  -0.115%  PF 0.78
+   wild (wide stops)          n   1904  win  37%  mean  -0.137%  PF 0.85
+   at USDT fees               n   5710  win  36%  mean  -0.155%  PF 0.74
+   FAILS: choose, judge, t, late
+
+5 squeeze, target 2.5R: 102 trades a month, median stop 0.69%, targets hit 23%, t -5.81
+   choose 2021 to 2023        n   3551  win  29%  mean  -0.139%  PF 0.80
+     2021                     n   1278  win  32%  mean  -0.061%  PF 0.93
+     2022                     n   1172  win  27%  mean  -0.200%  PF 0.71
+     2023                     n   1101  win  27%  mean  -0.164%  PF 0.67
+   judge 2024-01 to 2025-06   n   1935  win  30%  mean  -0.126%  PF 0.77
+     first half               n    956  win  30%  mean  -0.114%  PF 0.78
+     second half              n    979  win  30%  mean  -0.138%  PF 0.77
+   judge, 5 minutes late      n   1305  win  30%  mean  -0.113%  PF 0.79
+   long                       n   2856  win  29%  mean  -0.146%  PF 0.77
+   short                      n   2630  win  29%  mean  -0.122%  PF 0.81
+   calm (narrow stops)        n   1828  win  27%  mean  -0.121%  PF 0.66
+   middle                     n   1828  win  30%  mean  -0.126%  PF 0.78
+   wild (wide stops)          n   1830  win  31%  mean  -0.156%  PF 0.85
+   at USDT fees               n   5486  win  29%  mean  -0.167%  PF 0.75
+   FAILS: choose, judge, t, late
+
+6 VWAP stretch, target 1.6R: 709 trades a month, median stop 0.58%, targets hit 35%, t -16.69
+   choose 2021 to 2023        n  25220  win  36%  mean  -0.126%  PF 0.77
+     2021                     n   8526  win  36%  mean  -0.128%  PF 0.82
+     2022                     n   8652  win  35%  mean  -0.133%  PF 0.74
+     2023                     n   8042  win  35%  mean  -0.117%  PF 0.72
+   judge 2024-01 to 2025-06   n  13088  win  35%  mean  -0.129%  PF 0.72
+     first half               n   6378  win  34%  mean  -0.131%  PF 0.71
+     second half              n   6710  win  35%  mean  -0.127%  PF 0.74
+   judge, 5 minutes late      n   6473  win  33%  mean  -0.156%  PF 0.68
+   long                       n  19776  win  35%  mean  -0.123%  PF 0.77
+   short                      n  18532  win  35%  mean  -0.132%  PF 0.75
+   calm (narrow stops)        n  12769  win  34%  mean  -0.117%  PF 0.61
+   middle                     n  12769  win  35%  mean  -0.137%  PF 0.70
+   wild (wide stops)          n  12770  win  37%  mean  -0.128%  PF 0.84
+   at USDT fees               n  38308  win  35%  mean  -0.161%  PF 0.71
+   FAILS: choose, judge, t, late
+
+6 VWAP stretch, target 2.5R: 661 trades a month, median stop 0.57%, targets hit 24%, t -15.30
+   choose 2021 to 2023        n  23526  win  27%  mean  -0.150%  PF 0.76
+     2021                     n   7954  win  27%  mean  -0.166%  PF 0.80
+     2022                     n   8115  win  27%  mean  -0.150%  PF 0.74
+     2023                     n   7457  win  27%  mean  -0.134%  PF 0.71
+   judge 2024-01 to 2025-06   n  12147  win  26%  mean  -0.145%  PF 0.72
+     first half               n   5970  win  26%  mean  -0.146%  PF 0.71
+     second half              n   6177  win  26%  mean  -0.143%  PF 0.74
+   judge, 5 minutes late      n   6289  win  25%  mean  -0.171%  PF 0.68
+   long                       n  18405  win  27%  mean  -0.145%  PF 0.76
+   short                      n  17268  win  27%  mean  -0.151%  PF 0.74
+   calm (narrow stops)        n  11891  win  26%  mean  -0.127%  PF 0.62
+   middle                     n  11891  win  27%  mean  -0.152%  PF 0.70
+   wild (wide stops)          n  11891  win  28%  mean  -0.165%  PF 0.82
+   at USDT fees               n  35673  win  27%  mean  -0.181%  PF 0.71
+   FAILS: choose, judge, t, late
+
+PASSED before the holdout: nothing

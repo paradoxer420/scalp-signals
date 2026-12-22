@@ -10,10 +10,10 @@ const BASE='https://data.binance.vision/data/futures/um/daily/metrics/',DAY=8640
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 // first file inside a zip, found through the central directory
-export function unzip(b){let e=b.length-22;while(e>=0&&b.readUInt32LE(e)!==0x06054b50)e--;assert(e>=0,'not a zip');
+export function unzip(b,max=5e6){let e=b.length-22;while(e>=0&&b.readUInt32LE(e)!==0x06054b50)e--;assert(e>=0,'not a zip');
  const c=b.readUInt32LE(e+16);assert.equal(b.readUInt32LE(c),0x02014b50,'bad directory');
  const method=b.readUInt16LE(c+10),size=b.readUInt32LE(c+20),l=b.readUInt32LE(c+42),at=l+30+b.readUInt16LE(l+26)+b.readUInt16LE(l+28),data=b.subarray(at,at+size);
- return(method===8?zlib.inflateRawSync(data,{maxOutputLength:5e6}):data).toString('utf8')}
+ return(method===8?zlib.inflateRawSync(data,{maxOutputLength:max}):data).toString('utf8')}
 // csv text -> [[hourOpen, oi, top, crowd]]
 export function hourly(csv){const L=csv.trim().split(/\r?\n/),head=L[0].split(','),col=n=>{const i=head.indexOf(n);assert(i>=0,'missing column '+n);return i};
  const T=col('create_time'),O=col('sum_open_interest'),P=col('sum_toptrader_long_short_ratio'),C=col('count_long_short_ratio'),m=new Map();
