@@ -1,0 +1,27 @@
+   check: days 8 to 38 (D1)   n   671  win  65%  mean   5.96%  PF 1.42  t 2.86  stopped 29%
+Months 2 to 12 of a coin's life, halves cut at 2025-03
+   all                        n  6867  win  58%  mean  -0.94%  PF 0.93  t -0.66  stopped 24%
+   older half                 n  3429  win  61%  mean   2.02%  PF 1.19  t 1.03  stopped 24%
+   newer half                 n  3438  win  56%  mean  -3.89%  PF 0.74  t -2.08  stopped 25%
+   double slippage            n  6867  win  58%  mean  -1.34%  PF 0.90  t -0.94  stopped 24%
+     2020                     n   291  win  63%  mean  12.21%  PF 2.20  t 1.78  stopped 32%
+     2021                     n   776  win  44%  mean  -9.17%  PF 0.47  t -2.37  stopped 41%
+     2022                     n   360  win  61%  mean   0.83%  PF 1.09  t 0.22  stopped 15%
+     2023                     n   570  win  62%  mean   1.64%  PF 1.19  t 0.65  stopped 16%
+     2024                     n  1073  win  64%  mean   4.10%  PF 1.44  t 1.49  stopped 21%
+     2025                     n  2196  win  62%  mean   0.67%  PF 1.05  t 0.22  stopped 22%
+     2026                     n  1601  win  54%  mean  -6.25%  PF 0.62  t -3.62  stopped 26%
+     month 2 of life          n   669  win  61%  mean   2.61%  PF 1.20  t 1.22  stopped 23%
+     month 3 of life          n   665  win  61%  mean   1.36%  PF 1.10  t 0.62  stopped 27%
+     month 4 of life          n   657  win  58%  mean  -1.08%  PF 0.92  t -0.54  stopped 28%
+     month 5 of life          n   652  win  56%  mean  -2.41%  PF 0.83  t -1.10  stopped 27%
+     month 6 of life          n   644  win  57%  mean  -3.24%  PF 0.77  t -1.76  stopped 29%
+     month 7 of life          n   629  win  55%  mean  -1.82%  PF 0.86  t -0.82  stopped 24%
+     month 8 of life          n   617  win  59%  mean  -2.15%  PF 0.83  t -1.14  stopped 23%
+     month 9 of life          n   603  win  60%  mean  -1.07%  PF 0.91  t -0.47  stopped 21%
+     month 10 of life         n   594  win  58%  mean  -1.60%  PF 0.87  t -0.79  stopped 22%
+     month 11 of life         n   577  win  54%  mean  -1.80%  PF 0.86  t -0.83  stopped 24%
+     month 12 of life         n   560  win  63%  mean   0.65%  PF 1.06  t 0.35  stopped 22%
+   control: old coins         n  7055  win  63%  mean   1.30%  PF 1.17  t 0.89  stopped 13%
+   young minus old, same month: -0.99% over 58 months, t -0.63; halves 1.11%, -4.97%
+   FAILS: newer, t, slippage, control

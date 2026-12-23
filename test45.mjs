@@ -10,7 +10,7 @@ const html=fs.readFileSync('index.html','utf8').replace(/\r\n/g,'\n'),cut=(a,b)=
 const SYMS=['X'],cache={},clock={t:0};
 const {bookState,bookRows,settleLate}=new Function('SYMS','cache','P','Date',cut('const asBars=','// end of whale logic')+cut('function settleLate','// end of late logic')+';return{bookState,bookRows,settleLate}')(SYMS,cache,()=>({fee:0.0005}),{now:()=>clock.t*1000});
 const win={},val={acc:{value:1000},risk:{value:1},lev:{value:12}};
-let CR={today:0,L:null};const lists=new Function('window','$','fmt','SCALPS','carryRows','CRY_H','CRY_NOTE','localStorage','MINN',cut('const TAGS=','const lines=[]')+';return lists')(win,id=>val[id],v=>String(v),{s1h:{exit:'x'},b48:{exit:'x'}},()=>CR,14,'',{getItem:()=>null},{});
+let CR={today:0,L:null},WC=null;const lists=new Function('window','$','fmt','SCALPS','carryRows','CRY_H','CRY_NOTE','localStorage','MINN','weekendCard','weekendPast',cut('const TAGS=','const lines=[]')+';return lists')(win,id=>val[id],v=>String(v),{s1h:{exit:'x'},b48:{exit:'x'}},()=>CR,14,'',{getItem:()=>null},{},()=>WC,()=>[{s:'NVDAUSDT',t:9e9,rule:'Weekend reopening'}]);
 
 const obj=k=>({t:k[0],o:k[1],h:k[2],l:k[3],c:k[4],v:k[5]});
 let checked=0,offered=0,settled=0;
@@ -51,4 +51,6 @@ assert(/<b>10x at most/.test(wide('AAAUSDT'))&&/at 10x/.test(wide('AAAUSDT')),'n
 // the carry basket fails its test: it is a practice card, never under Enter now or Watch this
 CR={today:0,L:{long:[{s:'AAAUSDT'}],short:[{s:'BBBUSDT'}]}};const B=lists();
 assert(B.lost.some(r=>r.basket)&&!B.now.some(r=>r.basket)&&!B.watch.some(r=>r.basket),'the carry basket is a practice card');CR={today:0,L:null};
+// the weekend group: last under Watch on ordinary days, first under Enter now while it can be entered, first under Watch before and after that
+{const w=(p,now)=>{WC={basket:1,tag:'unproven',rule:'Weekend',p,now,text:'x'};return lists()};let Q=w('wait');assert.equal(Q.watch.at(-1),WC);assert(!Q.now.includes(WC));Q=w('enter',1);assert.equal(Q.now[0],WC);assert(!Q.watch.includes(WC));Q=w('hold');assert.equal(Q.watch[0],WC);assert.equal(Q.past[0].rule,'Weekend reopening');WC=null;assert(!lists().watch.some(r=>r.p))}
 console.log('PASS: page lists and late entry');

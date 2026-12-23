@@ -1,0 +1,9 @@
+Step 2: weekends 16 May to 30 Aug 2026
+   V1                                 n  130 on 15 weekends  win  75%  before costs   0.94%  net   0.76%  PF 5.14  t 6.33
+     Saturday, same clock             n   96 on 14 weekends  win  23%  before costs   0.01%  net  -0.18%  PF 0.38  t -2.49
+     0.10% slippage                   n  130 on 15 weekends  win  72%  before costs   0.94%  net   0.66%  PF 4.13  t 5.50
+   V1 is above 0
+   V2                                 n  128 on 16 weekends  win  77%  before costs   1.20%  net   1.01%  PF 6.18  t 7.29
+     Saturday, same clock             n   98 on 14 weekends  win  45%  before costs   0.18%  net  -0.02%  PF 0.94  t -0.21
+     0.10% slippage                   n  128 on 16 weekends  win  75%  before costs   1.20%  net   0.91%  PF 5.16  t 6.57
+   V2 is above 0
